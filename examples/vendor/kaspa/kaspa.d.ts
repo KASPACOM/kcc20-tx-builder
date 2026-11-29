@@ -14,13 +14,6 @@
  */
 export function covenantId(genesis_outpoint: ITransactionOutpoint | TransactionOutpoint, auth_outputs: ICovenantAuthorizedOutput[]): Hash;
 /**
- * Returns the address encoded in a script public key.
- * @param script_public_key - The script public key ({@link ScriptPublicKey}).
- * @param network - The network type.
- * @category Wallet SDK
- */
-export function addressFromScriptPublicKey(script_public_key: ScriptPublicKey | HexString, network: NetworkType | NetworkId | string): Address | undefined;
-/**
  * Returns true if the script passed is a pay-to-script-hash (P2SH) format, false otherwise.
  * @param script - The script ({@link HexString} or Uint8Array).
  * @category Wallet SDK
@@ -33,17 +26,18 @@ export function isScriptPayToScriptHash(script: HexString | Uint8Array): boolean
  */
 export function isScriptPayToPubkeyECDSA(script: HexString | Uint8Array): boolean;
 /**
- * Takes a script and returns an equivalent pay-to-script-hash script.
- * @param redeem_script - The redeem script ({@link HexString} or Uint8Array).
- * @category Wallet SDK
- */
-export function payToScriptHashScript(redeem_script: HexString | Uint8Array): ScriptPublicKey;
-/**
  * Returns true if the script passed is a pay-to-pubkey.
  * @param script - The script ({@link HexString} or Uint8Array).
  * @category Wallet SDK
  */
 export function isScriptPayToPubkey(script: HexString | Uint8Array): boolean;
+/**
+ * Returns the address encoded in a script public key.
+ * @param script_public_key - The script public key ({@link ScriptPublicKey}).
+ * @param network - The network type.
+ * @category Wallet SDK
+ */
+export function addressFromScriptPublicKey(script_public_key: ScriptPublicKey | HexString, network: NetworkType | NetworkId | string): Address | undefined;
 /**
  * Generates a signature script that fits a pay-to-script-hash script.
  * @param redeem_script - The redeem script ({@link HexString} or Uint8Array).
@@ -51,6 +45,12 @@ export function isScriptPayToPubkey(script: HexString | Uint8Array): boolean;
  * @category Wallet SDK
  */
 export function payToScriptHashSignatureScript(redeem_script: HexString | Uint8Array, signature: HexString | Uint8Array): HexString;
+/**
+ * Takes a script and returns an equivalent pay-to-script-hash script.
+ * @param redeem_script - The redeem script ({@link HexString} or Uint8Array).
+ * @category Wallet SDK
+ */
+export function payToScriptHashScript(redeem_script: HexString | Uint8Array): ScriptPublicKey;
 /**
  * Creates a new script to pay a transaction output to the specified address.
  * @category Wallet SDK
@@ -63,34 +63,21 @@ export function payToAddressScript(address: Address | string): ScriptPublicKey;
  */
 export function calculateTarget(difficulty: number): bigint;
 /**
- * WASM32 binding for `SHA256` hash function.
- * @param {string} text - The text string to hash.
- * @category Encryption
+ * a borsh-encoded `Groth16Receipt<ReceiptClaim>` to the
+ * compressed ark-groth16 proof bytes (hex), without touching a builder.
  */
-export function sha256FromText(text: string): HexString;
+export function prepareR0Groth16Proof(receipt: HexString | Uint8Array): HexString;
 /**
- * WASM32 binding for `decryptXChaCha20Poly1305` function.
- * @category Encryption
+ * a borsh-encoded `SuccinctReceipt<ReceiptClaim>` to its four
+ * on-stack witness byte vectors (hex), without touching a builder.
  */
-export function decryptXChaCha20Poly1305(base64string: string, password: string): string;
+export function prepareR0SuccinctWitness(receipt: HexString | Uint8Array): R0SuccinctWitnessParts;
 /**
- * WASM32 binding for `SHA256d` hash function.
- * @param {string} text - The text string to hash.
+ * WASM32 binding for `argon2sha256iv` hash function.
+ * @param text - The text string to hash.
  * @category Encryption
  */
-export function sha256dFromText(text: string): HexString;
-/**
- * WASM32 binding for `SHA256` hash function.
- * @param data - The data to hash ({@link HexString} or Uint8Array).
- * @category Encryption
- */
-export function sha256FromBinary(data: HexString | Uint8Array): HexString;
-/**
- * WASM32 binding for `encryptXChaCha20Poly1305` function.
- * @returns The encrypted text as a base64 string.
- * @category Encryption
- */
-export function encryptXChaCha20Poly1305(plainText: string, password: string): string;
+export function argon2sha256ivFromText(text: string, byteLength: number): HexString;
 /**
  * WASM32 binding for `argon2sha256iv` hash function.
  * @param data - The data to hash ({@link HexString} or Uint8Array).
@@ -99,40 +86,49 @@ export function encryptXChaCha20Poly1305(plainText: string, password: string): s
 export function argon2sha256ivFromBinary(data: HexString | Uint8Array, hashLength: number): HexString;
 /**
  * WASM32 binding for `SHA256d` hash function.
+ * @param {string} text - The text string to hash.
+ * @category Encryption
+ */
+export function sha256dFromText(text: string): HexString;
+/**
+ * WASM32 binding for `SHA256d` hash function.
  * @param data - The data to hash ({@link HexString} or Uint8Array).
  * @category Encryption
  */
 export function sha256dFromBinary(data: HexString | Uint8Array): HexString;
 /**
- * WASM32 binding for `argon2sha256iv` hash function.
- * @param text - The text string to hash.
+ * WASM32 binding for `SHA256` hash function.
+ * @param {string} text - The text string to hash.
  * @category Encryption
  */
-export function argon2sha256ivFromText(text: string, byteLength: number): HexString;
+export function sha256FromText(text: string): HexString;
 /**
- * @category Wallet SDK
+ * WASM32 binding for `SHA256` hash function.
+ * @param data - The data to hash ({@link HexString} or Uint8Array).
+ * @category Encryption
  */
-export function createMultisigAddress(minimum_signatures: number, keys: (PublicKey | string)[], network_type: NetworkType, ecdsa?: boolean | null, account_kind?: AccountKind | null): Address;
+export function sha256FromBinary(data: HexString | Uint8Array): HexString;
+/**
+ * WASM32 binding for `decryptXChaCha20Poly1305` function.
+ * @category Encryption
+ */
+export function decryptXChaCha20Poly1305(base64string: string, password: string): string;
+/**
+ * WASM32 binding for `encryptXChaCha20Poly1305` function.
+ * @returns The encrypted text as a base64 string.
+ * @category Encryption
+ */
+export function encryptXChaCha20Poly1305(plainText: string, password: string): string;
 /**
  * @category Wallet SDK
  */
 export function createAddress(key: PublicKey | string, network: NetworkType | NetworkId | string, ecdsa?: boolean | null, account_kind?: AccountKind | null): Address;
 /**
- *
- * Convert Sompi to a string representation of the amount in Kaspa.
- *
  * @category Wallet SDK
  */
-export function sompiToKaspaString(sompi: bigint | number | HexString): string;
+export function createMultisigAddress(minimum_signatures: number, keys: (PublicKey | string)[], network_type: NetworkType, ecdsa?: boolean | null, account_kind?: AccountKind | null): Address;
 export function getTransactionMaturityProgress(blockDaaScore: bigint, currentDaaScore: bigint, networkId: NetworkId | string, isCoinbase: boolean): string;
 export function getNetworkParams(networkId: NetworkId | string): INetworkParams;
-/**
- * Convert a Kaspa string to Sompi represented by bigint.
- * This function provides correct precision handling and
- * can be used to parse user input.
- * @category Wallet SDK
- */
-export function kaspaToSompi(kaspa: string): bigint | undefined;
 /**
  *
  * Format a Sompi amount to a string representation of the amount in Kaspa with a suffix
@@ -143,19 +139,19 @@ export function kaspaToSompi(kaspa: string): bigint | undefined;
  */
 export function sompiToKaspaStringWithSuffix(sompi: bigint | number | HexString, network: NetworkType | NetworkId | string): string;
 /**
+ *
+ * Convert Sompi to a string representation of the amount in Kaspa.
+ *
  * @category Wallet SDK
  */
-export function signScriptHash(script_hash: any, privkey: PrivateKey): string;
+export function sompiToKaspaString(sompi: bigint | number | HexString): string;
 /**
- * `signTransaction()` is a helper function to sign a transaction using a private key array or a signer array.
+ * Convert a Kaspa string to Sompi represented by bigint.
+ * This function provides correct precision handling and
+ * can be used to parse user input.
  * @category Wallet SDK
  */
-export function signTransaction(tx: Transaction, signer: (PrivateKey | HexString | Uint8Array)[], verify_sig: boolean): Transaction;
-/**
- * `createInputSignature()` is a helper function to sign a transaction input with a specific SigHash type using a private key.
- * @category Wallet SDK
- */
-export function createInputSignature(tx: Transaction, input_index: number, private_key: PrivateKey, sighash_type?: SighashType | null): HexString;
+export function kaspaToSompi(kaspa: string): bigint | undefined;
 /**
  * Verifies with a public key the signature of the given message
  * @category Message Signing
@@ -167,15 +163,30 @@ export function verifyMessage(value: IVerifyMessage): boolean;
  */
 export function signMessage(value: ISignMessage): HexString;
 /**
- * `maximumStandardTransactionMass()` returns the maximum transaction
- * size allowed by the network.
+ * `calculateStorageMass()` is a helper function to compute the storage mass of inputs and outputs.
+ * This function can be use to calculate the storage mass of transaction inputs and outputs.
+ * Note that the storage mass is only a component of the total transaction mass. You are not
+ * meant to use this function by itself and should use `calculateTransactionMass()` instead.
+ * This function purely exists for diagnostic purposes and to help with complex algorithms that
+ * may require a manual UTXO selection for identifying UTXOs and outputs needed for low storage mass.
  *
  * @category Wallet SDK
+ * @see {@link maximumStandardTransactionMass}
+ * @see {@link calculateTransactionMass}
+ */
+export function calculateStorageMass(network_id: NetworkId | string, input_values: Array<number>, output_values: Array<number>): bigint | undefined;
+/**
+ * `calculateTransactionFee()` returns minimum fees needed for the transaction to be
+ * accepted by the network. If the transaction is invalid or the mass can not be calculated,
+ * the function throws an error. If the mass exceeds the maximum standard transaction mass,
+ * the function returns `undefined`.
+ *
+ * @category Wallet SDK
+ * @see {@link maximumStandardTransactionMass}
  * @see {@link calculateTransactionMass}
  * @see {@link updateTransactionMass}
- * @see {@link calculateTransactionFee}
  */
-export function maximumStandardTransactionMass(): bigint;
+export function calculateTransactionFee(network_id: NetworkId | string, tx: ITransaction | Transaction, minimum_signatures?: number | null): bigint | undefined;
 /**
  * `updateTransactionMass()` updates the mass property of the passed transaction.
  * If the transaction is invalid, the function throws an error.
@@ -193,31 +204,6 @@ export function maximumStandardTransactionMass(): bigint;
  */
 export function updateTransactionMass(network_id: NetworkId | string, tx: Transaction, minimum_signatures?: number | null): boolean;
 /**
- * `calculateTransactionFee()` returns minimum fees needed for the transaction to be
- * accepted by the network. If the transaction is invalid or the mass can not be calculated,
- * the function throws an error. If the mass exceeds the maximum standard transaction mass,
- * the function returns `undefined`.
- *
- * @category Wallet SDK
- * @see {@link maximumStandardTransactionMass}
- * @see {@link calculateTransactionMass}
- * @see {@link updateTransactionMass}
- */
-export function calculateTransactionFee(network_id: NetworkId | string, tx: ITransaction | Transaction, minimum_signatures?: number | null): bigint | undefined;
-/**
- * `calculateStorageMass()` is a helper function to compute the storage mass of inputs and outputs.
- * This function can be use to calculate the storage mass of transaction inputs and outputs.
- * Note that the storage mass is only a component of the total transaction mass. You are not
- * meant to use this function by itself and should use `calculateTransactionMass()` instead.
- * This function purely exists for diagnostic purposes and to help with complex algorithms that
- * may require a manual UTXO selection for identifying UTXOs and outputs needed for low storage mass.
- *
- * @category Wallet SDK
- * @see {@link maximumStandardTransactionMass}
- * @see {@link calculateTransactionMass}
- */
-export function calculateStorageMass(network_id: NetworkId | string, input_values: Array<number>, output_values: Array<number>): bigint | undefined;
-/**
  * `calculateTransactionMass()` returns the mass of the passed transaction.
  * If the transaction is invalid, or the mass can not be calculated
  * the function throws an error.
@@ -230,10 +216,15 @@ export function calculateStorageMass(network_id: NetworkId | string, input_value
  */
 export function calculateTransactionMass(network_id: NetworkId | string, tx: ITransaction | Transaction, minimum_signatures?: number | null): bigint;
 /**
- * Create a basic transaction without any mass limit checks.
+ * `maximumStandardTransactionMass()` returns the maximum transaction
+ * size allowed by the network.
+ *
  * @category Wallet SDK
+ * @see {@link calculateTransactionMass}
+ * @see {@link updateTransactionMass}
+ * @see {@link calculateTransactionFee}
  */
-export function createTransaction(utxo_entry_source: IUtxoEntry[], outputs: IPaymentOutput[], priority_fee: bigint, payload?: HexString | Uint8Array | null, sig_op_count?: number | null): Transaction;
+export function maximumStandardTransactionMass(): bigint;
 /**
  * Helper function that creates an estimate using the transaction {@link Generator}
  * by producing only the {@link GeneratorSummary} containing the estimate.
@@ -248,20 +239,24 @@ export function estimateTransactions(settings: IGeneratorSettingsObject): Promis
  */
 export function createTransactions(settings: IGeneratorSettingsObject): Promise<ICreateTransactions>;
 /**
- * Set the name of the default wallet file name
- * or the `localStorage` key.  If `Wallet::open`
- * is called without a wallet file name, this name
- * will be used.  Please note that this name
- * will be suffixed with `.wallet` suffix.
- *
- * This function should be called before using any
- * other wallet SDK functions.
- *
- * @param {String} folder - the name to the wallet file or key.
- *
- * @category Wallet API
+ * Create a basic transaction without any mass limit checks.
+ * @category Wallet SDK
  */
-export function setDefaultWalletFile(folder: string): void;
+export function createTransaction(utxo_entry_source: IUtxoEntry[], outputs: IPaymentOutput[], priority_fee: bigint, payload?: HexString | Uint8Array | null, sig_op_count?: number | null): Transaction;
+/**
+ * @category Wallet SDK
+ */
+export function signScriptHash(script_hash: any, privkey: PrivateKey): string;
+/**
+ * `createInputSignature()` is a helper function to sign a transaction input with a specific SigHash type using a private key.
+ * @category Wallet SDK
+ */
+export function createInputSignature(tx: Transaction, input_index: number, private_key: PrivateKey, sighash_type?: SighashType | null): HexString;
+/**
+ * `signTransaction()` is a helper function to sign a transaction using a private key array or a signer array.
+ * @category Wallet SDK
+ */
+export function signTransaction(tx: Transaction, signer: (PrivateKey | HexString | Uint8Array)[], verify_sig: boolean): Transaction;
 /**
  * Set a custom storage folder for the wallet SDK
  * subsystem.  Encrypted wallet files and transaction
@@ -282,6 +277,21 @@ export function setDefaultWalletFile(folder: string): void;
  */
 export function setDefaultStorageFolder(folder: string): void;
 /**
+ * Set the name of the default wallet file name
+ * or the `localStorage` key.  If `Wallet::open`
+ * is called without a wallet file name, this name
+ * will be used.  Please note that this name
+ * will be suffixed with `.wallet` suffix.
+ *
+ * This function should be called before using any
+ * other wallet SDK functions.
+ *
+ * @param {String} folder - the name to the wallet file or key.
+ *
+ * @category Wallet API
+ */
+export function setDefaultWalletFile(folder: string): void;
+/**
  * Returns the version of the Rusty Kaspa framework.
  * @category General
  */
@@ -292,12 +302,6 @@ export function version(): string;
  * @category General
  */
 export function setLogLevel(level: "off" | "error" | "warn" | "info" | "debug" | "trace"): void;
-/**
- * Configuration for the WASM32 bindings runtime interface.
- * @see {@link IWASM32BindingsConfig}
- * @category General
- */
-export function initWASM32Bindings(config: IWASM32BindingsConfig): void;
 /**
  * r" Deferred promise - an object that has `resolve()` and `reject()`
  * r" functions that can be called outside of the promise body.
@@ -337,6 +341,12 @@ export function initBrowserPanicHook(): void;
  * @category General
  */
 export function presentPanicHookLogs(): void;
+/**
+ * Configuration for the WASM32 bindings runtime interface.
+ * @see {@link IWASM32BindingsConfig}
+ * @category General
+ */
+export function initWASM32Bindings(config: IWASM32BindingsConfig): void;
 /**
  * @category Wallet API
  */
@@ -738,89 +748,6 @@ export enum SighashType {
 }
 
 /**
- * Interface defining the structure of a block header.
- *
- * @category Consensus
- */
-export interface IHeader {
-    hash: HexString;
-    version: number;
-    parentsByLevel: Array<Array<HexString>>;
-    hashMerkleRoot: HexString;
-    acceptedIdMerkleRoot: HexString;
-    utxoCommitment: HexString;
-    timestamp: bigint;
-    bits: number;
-    nonce: bigint;
-    daaScore: bigint;
-    blueWork: bigint | HexString;
-    blueScore: bigint;
-    pruningPoint: HexString;
-}
-
-/**
- * Interface defining the structure of a raw block header.
- *
- * This interface is explicitly used by GetBlockTemplate and SubmitBlock RPCs
- * and unlike `IHeader`, does not include a hash.
- *
- * @category Consensus
- */
-export interface IRawHeader {
-    version: number;
-    parentsByLevel: Array<Array<HexString>>;
-    hashMerkleRoot: HexString;
-    acceptedIdMerkleRoot: HexString;
-    utxoCommitment: HexString;
-    timestamp: bigint;
-    bits: number;
-    nonce: bigint;
-    daaScore: bigint;
-    blueWork: bigint | HexString;
-    blueScore: bigint;
-    pruningPoint: HexString;
-}
-
-
-
-/**
- * Interface defining the structure of a transaction output.
- * 
- * @category Consensus
- */
-export interface ITransactionOutput {
-    value: bigint;
-    scriptPublicKey: IScriptPublicKey | HexString;
-
-    /** Optional verbose data provided by RPC */
-    verboseData?: ITransactionOutputVerboseData;
-}
-
-/**
- * TransactionOutput verbose data.
- * 
- * @category Node RPC
- */
-export interface ITransactionOutputVerboseData {
-    scriptPublicKeyType : string;
-    scriptPublicKeyAddress : string;
-}
-
-
-
-/**
- * An output authorized by the genesis outpoint for covenant ID derivation.
- *
- * @category Consensus
- */
-export interface ICovenantAuthorizedOutput {
-    index: number;
-    output: ITransactionOutput | TransactionOutput;
-}
-
-
-
-/**
  * Represents a block header where all fields are optional.
  *
  * @category Consensus
@@ -839,6 +766,30 @@ export interface IOptionalHeader {
     blueWork?: bigint | HexString;
     blueScore?: bigint;
     pruningPoint?: HexString;
+}
+
+
+
+/**
+ * An output authorized by the genesis outpoint for covenant ID derivation.
+ *
+ * @category Consensus
+ */
+export interface ICovenantAuthorizedOutput {
+    index: number;
+    output: ITransactionOutput | TransactionOutput;
+}
+
+
+
+/**
+ * Interface defines the structure of a transaction outpoint (used by transaction input).
+ * 
+ * @category Consensus
+ */
+export interface ITransactionOutpoint {
+    transactionId: HexString;
+    index: number;
 }
 
 
@@ -864,6 +815,56 @@ export interface IUtxoEntry {
 }
 
 
+
+
+/**
+ * Interface defining the structure of a transaction.
+ *
+ * @category Consensus
+ */
+export interface ITransaction {
+    version: number;
+    inputs: ITransactionInput[];
+    outputs: ITransactionOutput[];
+    lockTime: bigint;
+    subnetworkId: HexString;
+    gas: bigint;
+    payload: HexString;
+
+    /**
+     * @deprecated since version 1.3.0, use `storageMass`
+    */
+    mass?: bigint;
+
+    /** The mass of the transaction (the mass is undefined or zero unless explicitly set or obtained from the node) */
+    storageMass?: bigint;
+
+    /** Optional verbose data provided by RPC */
+    verboseData?: ITransactionVerboseData;
+}
+
+/**
+ * Optional transaction verbose data.
+ *
+ * @category Node RPC
+ */
+export interface ITransactionVerboseData {
+    transactionId : HexString;
+    hash : HexString;
+    computeMass : bigint;
+    blockHash : HexString;
+    blockTime : bigint;
+}
+
+
+
+/**
+ * Block Color
+ *
+ * @category Consensus
+ */
+ export type BlockColor = "blue" | "red" | "unknown";
+ 
 
 
 /**
@@ -894,60 +895,26 @@ export interface ITransactionInputVerboseData { }
 
 
 /**
- * A genesis covenant group for bulk covenant binding population.
- *
- * @category Consensus
- */
-export interface IGenesisCovenantGroup {
-    authorizingInput: number;
-    outputs: number[];
-}
-
-
-
-/**
- * A covenant binding binds a transaction output to the covenant and input authorizing its creation.
- *
- * @category Consensus
- */
-export interface ICovenantBinding {
-    authorizingInput: number;
-    covenantId: HexString;
-}
-
-
-
-/**
- * Interface defining the structure of a transaction.
+ * Interface defining the structure of a transaction output.
  * 
  * @category Consensus
  */
-export interface ITransaction {
-    version: number;
-    inputs: ITransactionInput[];
-    outputs: ITransactionOutput[];
-    lockTime: bigint;
-    subnetworkId: HexString;
-    gas: bigint;
-    payload: HexString;
-    /** The mass of the transaction (the mass is undefined or zero unless explicitly set or obtained from the node) */
-    mass?: bigint;
+export interface ITransactionOutput {
+    value: bigint;
+    scriptPublicKey: IScriptPublicKey | HexString;
 
     /** Optional verbose data provided by RPC */
-    verboseData?: ITransactionVerboseData;
+    verboseData?: ITransactionOutputVerboseData;
 }
 
 /**
- * Optional transaction verbose data.
+ * TransactionOutput verbose data.
  * 
  * @category Node RPC
  */
-export interface ITransactionVerboseData {
-    transactionId : HexString;
-    hash : HexString;
-    computeMass : bigint;
-    blockHash : HexString;
-    blockTime : bigint;
+export interface ITransactionOutputVerboseData {
+    scriptPublicKeyType : string;
+    scriptPublicKeyAddress : string;
 }
 
 
@@ -978,6 +945,7 @@ export interface ISerializableTransactionInput {
     index: number;
     sequence: bigint;
     sigOpCount: number;
+    computeBudget?: number;
     signatureScript?: HexString;
     utxo: ISerializableUtxoEntry;
 }
@@ -1028,13 +996,71 @@ export interface ISerializableTransaction {
 
 
 /**
- * Interface defines the structure of a transaction outpoint (used by transaction input).
- * 
+ * Interface defining the structure of a block header.
+ *
  * @category Consensus
  */
-export interface ITransactionOutpoint {
-    transactionId: HexString;
-    index: number;
+export interface IHeader {
+    hash: HexString;
+    version: number;
+    parentsByLevel: Array<Array<HexString>>;
+    hashMerkleRoot: HexString;
+    acceptedIdMerkleRoot: HexString;
+    utxoCommitment: HexString;
+    timestamp: bigint;
+    bits: number;
+    nonce: bigint;
+    daaScore: bigint;
+    blueWork: bigint | HexString;
+    blueScore: bigint;
+    pruningPoint: HexString;
+}
+
+/**
+ * Interface defining the structure of a raw block header.
+ *
+ * This interface is explicitly used by GetBlockTemplate and SubmitBlock RPCs
+ * and unlike `IHeader`, does not include a hash.
+ *
+ * @category Consensus
+ */
+export interface IRawHeader {
+    version: number;
+    parentsByLevel: Array<Array<HexString>>;
+    hashMerkleRoot: HexString;
+    acceptedIdMerkleRoot: HexString;
+    utxoCommitment: HexString;
+    timestamp: bigint;
+    bits: number;
+    nonce: bigint;
+    daaScore: bigint;
+    blueWork: bigint | HexString;
+    blueScore: bigint;
+    pruningPoint: HexString;
+}
+
+
+
+/**
+ * A covenant binding binds a transaction output to the covenant and input authorizing its creation.
+ *
+ * @category Consensus
+ */
+export interface ICovenantBinding {
+    authorizingInput: number;
+    covenantId: HexString;
+}
+
+
+
+/**
+ * A genesis covenant group for bulk covenant binding population.
+ *
+ * @category Consensus
+ */
+export interface IGenesisCovenantGroup {
+    authorizingInput: number;
+    outputs: number[];
 }
 
 
@@ -1049,6 +1075,1120 @@ export interface IScriptPublicKey {
     script: HexString;
 }
 
+
+
+/**
+* Return interface for the {@link RpcClient.getUtxoReturnAddress} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetUtxoReturnAddressResponse {
+        returnAddress: Address;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getVirtualChainFromBlock} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetVirtualChainFromBlockResponse {
+        removedChainBlockHashes : HexString[];
+        addedChainBlockHashes : HexString[];
+        acceptedTransactionIds : IAcceptedTransactionIds[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getVirtualChainFromBlock} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetVirtualChainFromBlockRequest {
+        startHash : HexString;
+        includeAcceptedTransactionIds: boolean;
+/**
+* If passed, this request will only return blocks that have at least minConfirmationCount number of confirmations. Confirmation is counted through the distance from virtual chain tip.
+* If not passed, it will be interpreted as 0.
+*/
+        minConfirmationCount?: number;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getUtxosByAddresses} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetUtxosByAddressesResponse {
+        entries : UtxoEntryReference[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getUtxosByAddresses} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetUtxosByAddressesRequest {
+        addresses : Address[] | string[]
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getHeaders} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetHeadersResponse {
+        headers : IHeader[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getHeaders} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetHeadersRequest {
+        startHash : HexString;
+        limit : bigint;
+        isAscending : boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getCurrentNetwork} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetCurrentNetworkResponse {
+        network : string;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getCurrentNetwork} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetCurrentNetworkRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getDaaScoreTimestampEstimate} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetDaaScoreTimestampEstimateResponse {
+        timestamps : bigint[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getDaaScoreTimestampEstimate} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetDaaScoreTimestampEstimateRequest {
+        daaScores : bigint[];
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBlockRewardInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetBlockRewardInfoResponse {
+        header: IHeader;
+        blockColor: BlockColor;
+        confirmationCount?: bigint;
+        mergingChainBlockHash?: HexString;
+        rewardAmount?: bigint;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBlockRewardInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetBlockRewardInfoRequest {
+        hash: HexString;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getCurrentBlockColor} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetCurrentBlockColorResponse {
+        blue: boolean;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getUtxoReturnAddress} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetUtxoReturnAddressRequest {
+        txid: HexString;
+        acceptingBlockDaaScore: bigint;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getSubnetwork} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetSubnetworkResponse {
+        gasLimit : bigint;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getSubnetwork} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetSubnetworkRequest {
+        subnetworkId : HexString;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getMempoolEntry} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetMempoolEntryResponse {
+        mempoolEntry : IMempoolEntry;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getMempoolEntry} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetMempoolEntryRequest {
+        transactionId : HexString;
+        includeOrphanPool? : boolean;
+        filterTransactionPool? : boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getMempoolEntriesByAddresses} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetMempoolEntriesByAddressesResponse {
+        entries : IMempoolEntry[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getMempoolEntriesByAddresses} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetMempoolEntriesByAddressesRequest {
+        addresses : Address[] | string[];
+/** Whether or not to include the orphan pool (transactions which inputs are not known at this time) */
+        includeOrphanPool: boolean;
+/** Whether or not to filter out the transaction pool */
+        filterTransactionPool: boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getMempoolEntries} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetMempoolEntriesResponse {
+        mempoolEntries : IMempoolEntry[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getMempoolEntries} RPC method.
+* @category Node RPC
+*/
+    export interface IGetMempoolEntriesRequest {
+/** Whether or not to include the orphan pool (transactions which inputs are not known at this time) */
+        includeOrphanPool: boolean;
+/** Whether or not to filter out the transaction pool */
+        filterTransactionPool: boolean;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getCurrentBlockColor} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetCurrentBlockColorRequest {
+        hash: HexString;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBlockTemplate} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBlockTemplateResponse {
+        block : IRawBlock;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBlockTemplate} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBlockTemplateRequest {
+        payAddress : Address | string;
+/**
+* `extraData` can contain a user-supplied plain text or a byte array represented by `Uint8array`.
+*/
+        extraData? : string | Uint8Array;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.estimateNetworkHashesPerSecond} RPC method.
+* @category Node RPC
+*/
+    export interface IEstimateNetworkHashesPerSecondRequest {
+        windowSize : number;
+        startHash? : HexString;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.ban} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IBanResponse { }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.ban} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IBanRequest {
+/**
+* IPv4 or IPv6 address to ban.
+*/
+        ip : string;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.addPeer} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IAddPeerResponse { }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.addPeer} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IAddPeerRequest {
+        peerAddress : INetworkAddress;
+        isPermanent : boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getSyncStatus} RPC method.
+* @category Node RPC
+*/
+    export interface IGetSyncStatusResponse {
+        isSynced : boolean;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getSyncStatus} RPC method.
+* @category Node RPC
+*/
+    export interface IGetSyncStatusRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getServerInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetServerInfoResponse {
+        rpcApiVersion : number[];
+        serverVersion : string;
+        networkId : string;
+        hasUtxoIndex : boolean;
+        isSynced : boolean;
+        virtualDaaScore : bigint;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getServerInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetServerInfoRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBlocks} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBlocksResponse {
+        blockHashes : HexString[];
+        blocks : IBlock[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBlocks} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBlocksRequest {
+        lowHash? : HexString;
+        includeBlocks : boolean;
+        includeTransactions : boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBlock} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBlockResponse {
+        block : IBlock;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBlock} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBlockRequest {
+        hash : HexString;
+        includeTransactions : boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBalancesByAddresses} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IBalancesByAddressesEntry {
+        address : Address;
+        balance : bigint;
+    }
+/**
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBalancesByAddressesResponse {
+        entries : IBalancesByAddressesEntry[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBalancesByAddresses} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBalancesByAddressesRequest {
+        addresses : Address[] | string[];
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBalanceByAddress} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetBalanceByAddressResponse {
+        balance : bigint;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBalanceByAddress} RPC method.
+* @category Node RPC
+*/
+    export interface IGetBalanceByAddressRequest {
+        address : Address | string;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.estimateNetworkHashesPerSecond} RPC method.
+* @category Node RPC
+*/
+    export interface IEstimateNetworkHashesPerSecondResponse {
+        networkHashesPerSecond : bigint;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.shutdown} RPC method.
+* @category Node RPC
+*/
+    export interface IShutdownResponse { }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.shutdown} RPC method.
+* @category Node RPC
+*/
+    export interface IShutdownRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getSinkBlueScore} RPC method.
+* @category Node RPC
+*/
+    export interface IGetSinkBlueScoreResponse {
+        blueScore : bigint;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetInfoResponse {
+        p2pId : string;
+        mempoolSize : bigint;
+        serverVersion : string;
+        isUtxoIndexed : boolean;
+        isSynced : boolean;
+/** GRPC ONLY */
+        hasNotifyCommand : boolean;
+/** GRPC ONLY */
+        hasMessageId : boolean;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetInfoRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getConnectedPeerInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetConnectedPeerInfoResponse {
+        [key: string]: any
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getConnectedPeerInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetConnectedPeerInfoRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getCoinSupply} RPC method.
+* @category Node RPC
+*/
+    export interface IGetCoinSupplyResponse {
+        maxSompi: bigint;
+        circulatingSompi: bigint;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getCoinSupply} RPC method.
+* @category Node RPC
+*/
+    export interface IGetCoinSupplyRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBlockDagInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetBlockDagInfoResponse {
+        network: string;
+        blockCount: bigint;
+        headerCount: bigint;
+        tipHashes: HexString[];
+        difficulty: number;
+        pastMedianTime: bigint;
+        virtualParentHashes: HexString[];
+        pruningPointHash: HexString;
+        virtualDaaScore: bigint;
+        sink: HexString;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBlockDagInfo} RPC method.
+* @category Node RPC
+*/
+    export interface IGetBlockDagInfoRequest { }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getSinkBlueScore} RPC method.
+* @category Node RPC
+*/
+    export interface IGetSinkBlueScoreRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getSink} RPC method.
+* @category Node RPC
+*/
+    export interface IGetSinkResponse {
+        sink : HexString;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getSink} RPC method.
+* @category Node RPC
+*/
+    export interface IGetSinkRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getConnections} RPC method.
+* @category Node RPC
+*/
+    export interface IGetConnectionsResponse {
+        [key: string]: any
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getConnections} RPC method.
+* @category Node RPC
+*/
+    export interface IGetConnectionsRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getMetrics} RPC method.
+* @category Node RPC
+*/
+    export interface IGetMetricsResponse {
+        [key: string]: any
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getMetrics} RPC method.
+* @category Node RPC
+*/
+    export interface IGetMetricsRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getPeerAddresses} RPC method.
+* @category Node RPC
+*/
+    export interface IGetPeerAddressesResponse {
+        [key: string]: any
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getPeerAddresses} RPC method.
+* @category Node RPC
+*/
+    export interface IGetPeerAddressesRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getBlockCount} RPC method.
+* @category Node RPC
+*/
+    export interface IGetBlockCountResponse {
+        headerCount : bigint;
+        blockCount : bigint;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getBlockCount} RPC method.
+* @category Node RPC
+*/
+    export interface IGetBlockCountRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.ping} RPC method.
+* @category Node RPC
+*/
+    export interface IPingResponse {
+        message?: string;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.ping} RPC method.
+* @category Node RPC
+*/
+    export interface IPingRequest {
+        message?: string;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getFeeEstimateExperimental} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetFeeEstimateExperimentalResponse {
+        estimate : IFeeEstimate;
+        verbose? : IFeeEstimateVerboseExperimentalData
+    }
+    
+
+
+    /**
+     * Data Verbosity level
+     *
+     * @category Node RPC
+     */
+    export type DataVerbosityLevel = "None" | "Low" | "High" | "Full";
+
+
+
+    /**
+     * Accepted Acceptance Data
+     *
+     * @category Node RPC
+     */
+    export interface IChainBlockAddedTransactions {
+        chainBlockHeader: IOptionalHeader;
+        // small hack because wasm doesn't define OptionalTransaction utility
+        acceptedTransactions: Partial<ITransaction>[];
+    }
+
+
+
+    /**
+     * Accepted transaction IDs.
+     *
+     * @category Node RPC
+     */
+    export interface IAcceptedTransactionIds {
+        acceptingBlockHash : HexString;
+        acceptedTransactionIds : HexString[];
+    }
+
+
+
+/**
+* Argument interface for the {@link RpcClient.getFeeEstimateExperimental} RPC method.
+* Get fee estimate from the node.
+*
+* @category Node RPC
+*/
+    export interface IGetFeeEstimateExperimentalRequest { }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.submitTransactionReplacement} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface ISubmitTransactionReplacementResponse {
+        transactionId : HexString;
+        replacedTransaction: Transaction;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.submitTransactionReplacement} RPC method.
+* Submit transaction replacement to the node.
+*
+* @category Node RPC
+*/
+    export interface ISubmitTransactionReplacementRequest {
+        transaction : Transaction,
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.submitBlock} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface ISubmitBlockResponse {
+        report : ISubmitBlockReport;
+    }
+    
+
+
+    /**
+     *
+     * @category Node RPC
+     */
+    export enum SubmitBlockRejectReason {
+        /**
+         * The block is invalid.
+         */
+        BlockInvalid = "BlockInvalid",
+        /**
+         * The node is not synced.
+         */
+        IsInIBD = "IsInIBD",
+        /**
+         * Route is full.
+         */
+        RouteIsFull = "RouteIsFull",
+    }
+
+    /**
+     *
+     * @category Node RPC
+     */
+    export interface ISubmitBlockReport {
+        type : "success" | "reject";
+        reason? : SubmitBlockRejectReason;
+    }
+
+
+
+/**
+* Argument interface for the {@link RpcClient.submitBlock} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface ISubmitBlockRequest {
+        block : IRawBlock;
+        allowNonDAABlocks: boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.resolveFinalityConflict} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IResolveFinalityConflictResponse { }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.resolveFinalityConflict} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IResolveFinalityConflictRequest {
+        finalityBlockHash: HexString;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getVirtualChainFromBlockV2} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetVirtualChainFromBlockV2Response {
+        removedChainBlockHashes : HexString[];
+        addedChainBlockHashes : HexString[];
+        chainBlockAcceptedTransactions : IChainBlockAddedTransactions[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getVirtualChainFromBlockV2} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetVirtualChainFromBlockV2Request {
+        startHash : HexString;
+        dataVerbosityLevel?: DataVerbosityLevel;
+/**
+* If passed, this request will only return blocks that have at least minConfirmationCount number of confirmations. Confirmation is counted through the distance from virtual chain tip.
+* If not passed, it will be interpreted as 0.
+*/
+        minConfirmationCount?: number;
+    }
+    
+
+
+    /**
+     *
+     *
+     * @category Node RPC
+     */
+    export interface IFeeEstimateVerboseExperimentalData {
+        mempoolReadyTransactionsCount : bigint;
+        mempoolReadyTransactionsTotalMass : bigint;
+        networkMassPerSecond : bigint;
+        nextBlockTemplateFeerateMin : number;
+        nextBlockTemplateFeerateMedian : number;
+        nextBlockTemplateFeerateMax : number;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.getFeeEstimate} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IGetFeeEstimateResponse {
+        estimate : IFeeEstimate;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.getFeeEstimate} RPC method.
+* Get fee estimate from the node.
+*
+* @category Node RPC
+*/
+    export interface IGetFeeEstimateRequest { }
+    
+
+
+    /**
+     *
+     *
+     * @category Node RPC
+     */
+    export interface IFeeEstimate {
+        /**
+         * *Top-priority* feerate bucket. Provides an estimation of the feerate required for sub-second DAG inclusion.
+         *
+         * Note: for all buckets, feerate values represent fee/mass of a transaction in `sompi/gram` units.
+         * Given a feerate value recommendation, calculate the required fee by
+         * taking the transaction mass and multiplying it by feerate: `fee = feerate * mass(tx)`
+         */
+
+        priorityBucket : IFeerateBucket;
+        /**
+         * A vector of *normal* priority feerate values. The first value of this vector is guaranteed to exist and
+         * provide an estimation for sub-*minute* DAG inclusion. All other values will have shorter estimation
+         * times than all `low_bucket` values. Therefor by chaining `[priority] | normal | low` and interpolating
+         * between them, one can compose a complete feerate function on the client side. The API makes an effort
+         * to sample enough "interesting" points on the feerate-to-time curve, so that the interpolation is meaningful.
+         */
+
+        normalBuckets : IFeerateBucket[];
+        /**
+        * An array of *low* priority feerate values. The first value of this vector is guaranteed to
+        * exist and provide an estimation for sub-*hour* DAG inclusion.
+        */
+        lowBuckets : IFeerateBucket[];
+    }
+    
+
+
+    /**
+     *
+     *
+     * @category Node RPC
+     */
+    export interface IFeerateBucket {
+        /**
+         * The fee/mass ratio estimated to be required for inclusion time <= estimated_seconds
+         */
+        feerate : number;
+        /**
+         * The estimated inclusion time for a transaction with fee/mass = feerate
+         */
+        estimatedSeconds : number;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.unban} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IUnbanResponse { }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.unban} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface IUnbanRequest {
+/**
+* IPv4 or IPv6 address to unban.
+*/
+        ip : string;
+    }
+    
+
+
+/**
+* Return interface for the {@link RpcClient.submitTransaction} RPC method.
+*
+*
+* @category Node RPC
+*/
+    export interface ISubmitTransactionResponse {
+        transactionId : HexString;
+    }
+    
+
+
+/**
+* Argument interface for the {@link RpcClient.submitTransaction} RPC method.
+* Submit transaction to the node.
+*
+* @category Node RPC
+*/
+    export interface ISubmitTransactionRequest {
+        transaction : Transaction,
+        allowOrphan? : boolean
+    }
+    
 
 
             /**
@@ -1111,1091 +2251,27 @@ export interface IScriptPublicKey {
 
 
 /**
-* Return interface for the {@link RpcClient.getMetrics} RPC method.
-* @category Node RPC
-*/
-    export interface IGetMetricsResponse {
-        [key: string]: any
-    }
-    
+ * Script builder engine flags.
+ *
+ * @category TxScript
+ */
+export interface ScriptBuilderFlags {
+    /** @deprecated Covenant opcodes and their script limits are always enabled. This option has no effect and will be removed in a future major version. */
+    covenantsEnabled?: boolean;
+    /** Script units charged for each signature operation. Defaults to the native engine default. */
+    sigopScriptUnits?: bigint | number;
+}
+
+/**
+ * Script builder options.
+ *
+ * @category TxScript
+ */
+export interface ScriptBuilderOptions {
+    /** Engine flags used by the underlying native ScriptBuilder. */
+    flags?: ScriptBuilderFlags;
+}
 
-
-/**
-* Argument interface for the {@link RpcClient.submitBlock} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface ISubmitBlockRequest {
-        block : IRawBlock;
-        allowNonDAABlocks: boolean;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getSyncStatus} RPC method.
-* @category Node RPC
-*/
-    export interface IGetSyncStatusResponse {
-        isSynced : boolean;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getVirtualChainFromBlock} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetVirtualChainFromBlockRequest {
-        startHash : HexString;
-        includeAcceptedTransactionIds: boolean;
-/**
-* If passed, this request will only return blocks that have at least minConfirmationCount number of confirmations. Confirmation is counted through the distance from virtual chain tip.
-* If not passed, it will be interpreted as 0.
-*/
-        minConfirmationCount?: number;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getVirtualChainFromBlock} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetVirtualChainFromBlockResponse {
-        removedChainBlockHashes : HexString[];
-        addedChainBlockHashes : HexString[];
-        acceptedTransactionIds : IAcceptedTransactionIds[];
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getBlockDagInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetBlockDagInfoRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.submitTransaction} RPC method.
-* Submit transaction to the node.
-*
-* @category Node RPC
-*/
-    export interface ISubmitTransactionRequest {
-        transaction : Transaction,
-        allowOrphan? : boolean
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getMempoolEntries} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetMempoolEntriesResponse {
-        mempoolEntries : IMempoolEntry[];
-    }
-    
-
-
-    /**
-     * Accepted Acceptance Data
-     *
-     * @category Node RPC
-     */
-    export interface IChainBlockAddedTransactions {
-        chainBlockHeader: IOptionalHeader;
-        // small hack because wasm doesn't define OptionalTransaction utility
-        acceptedTransactions: Partial<ITransaction>[];
-    }
-
-
-
-/**
-* Argument interface for the {@link RpcClient.getBalancesByAddresses} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBalancesByAddressesRequest {
-        addresses : Address[] | string[];
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getFeeEstimate} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetFeeEstimateResponse {
-        estimate : IFeeEstimate;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getBlockCount} RPC method.
-* @category Node RPC
-*/
-    export interface IGetBlockCountResponse {
-        headerCount : bigint;
-        blockCount : bigint;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getDaaScoreTimestampEstimate} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetDaaScoreTimestampEstimateRequest {
-        daaScores : bigint[];
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getConnectedPeerInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetConnectedPeerInfoRequest { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.submitTransactionReplacement} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface ISubmitTransactionReplacementResponse {
-        transactionId : HexString;
-        replacedTransaction: Transaction;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getFeeEstimateExperimental} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetFeeEstimateExperimentalResponse {
-        estimate : IFeeEstimate;
-        verbose? : IFeeEstimateVerboseExperimentalData
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getBlockTemplate} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBlockTemplateRequest {
-        payAddress : Address | string;
-/**
-* `extraData` can contain a user-supplied plain text or a byte array represented by `Uint8array`.
-*/
-        extraData? : string | Uint8Array;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getSubnetwork} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetSubnetworkRequest {
-        subnetworkId : HexString;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getHeaders} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetHeadersResponse {
-        headers : IHeader[];
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.unban} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IUnbanResponse { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetInfoRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getBlockCount} RPC method.
-* @category Node RPC
-*/
-    export interface IGetBlockCountRequest { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getCurrentNetwork} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetCurrentNetworkResponse {
-        network : string;
-    }
-    
-
-
-    /**
-     *
-     *
-     * @category Node RPC
-     */
-    export interface IFeerateBucket {
-        /**
-         * The fee/mass ratio estimated to be required for inclusion time <= estimated_seconds
-         */
-        feerate : number;
-        /**
-         * The estimated inclusion time for a transaction with fee/mass = feerate
-         */
-        estimatedSeconds : number;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getCoinSupply} RPC method.
-* @category Node RPC
-*/
-    export interface IGetCoinSupplyRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getServerInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetServerInfoRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getFeeEstimateExperimental} RPC method.
-* Get fee estimate from the node.
-*
-* @category Node RPC
-*/
-    export interface IGetFeeEstimateExperimentalRequest { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getUtxosByAddresses} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetUtxosByAddressesResponse {
-        entries : UtxoEntryReference[];
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.shutdown} RPC method.
-* @category Node RPC
-*/
-    export interface IShutdownRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getHeaders} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetHeadersRequest {
-        startHash : HexString;
-        limit : bigint;
-        isAscending : boolean;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getPeerAddresses} RPC method.
-* @category Node RPC
-*/
-    export interface IGetPeerAddressesResponse {
-        [key: string]: any
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getUtxoReturnAddress} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetUtxoReturnAddressRequest {
-        txid: HexString;
-        acceptingBlockDaaScore: bigint;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getConnectedPeerInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetConnectedPeerInfoResponse {
-        [key: string]: any
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getCurrentBlockColor} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetCurrentBlockColorResponse {
-        blue: boolean;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getCoinSupply} RPC method.
-* @category Node RPC
-*/
-    export interface IGetCoinSupplyResponse {
-        maxSompi: bigint;
-        circulatingSompi: bigint;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getSink} RPC method.
-* @category Node RPC
-*/
-    export interface IGetSinkRequest { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getBalanceByAddress} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBalanceByAddressResponse {
-        balance : bigint;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getMempoolEntry} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetMempoolEntryRequest {
-        transactionId : HexString;
-        includeOrphanPool? : boolean;
-        filterTransactionPool? : boolean;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getBlocks} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBlocksRequest {
-        lowHash? : HexString;
-        includeBlocks : boolean;
-        includeTransactions : boolean;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.addPeer} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IAddPeerResponse { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getBlock} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBlockResponse {
-        block : IBlock;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getBlockDagInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetBlockDagInfoResponse {
-        network: string;
-        blockCount: bigint;
-        headerCount: bigint;
-        tipHashes: HexString[];
-        difficulty: number;
-        pastMedianTime: bigint;
-        virtualParentHashes: HexString[];
-        pruningPointHash: HexString;
-        virtualDaaScore: bigint;
-        sink: HexString;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getMempoolEntriesByAddresses} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetMempoolEntriesByAddressesResponse {
-        entries : IMempoolEntry[];
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getSink} RPC method.
-* @category Node RPC
-*/
-    export interface IGetSinkResponse {
-        sink : HexString;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getSinkBlueScore} RPC method.
-* @category Node RPC
-*/
-    export interface IGetSinkBlueScoreResponse {
-        blueScore : bigint;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getBlocks} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBlocksResponse {
-        blockHashes : HexString[];
-        blocks : IBlock[];
-    }
-    
-
-
-    /**
-     * Accepted transaction IDs.
-     *
-     * @category Node RPC
-     */
-    export interface IAcceptedTransactionIds {
-        acceptingBlockHash : HexString;
-        acceptedTransactionIds : HexString[];
-    }
-
-
-
-/**
-* Argument interface for the {@link RpcClient.getBlock} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBlockRequest {
-        hash : HexString;
-        includeTransactions : boolean;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.ban} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IBanResponse { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getSubnetwork} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetSubnetworkResponse {
-        gasLimit : bigint;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.submitBlock} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface ISubmitBlockResponse {
-        report : ISubmitBlockReport;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getConnections} RPC method.
-* @category Node RPC
-*/
-    export interface IGetConnectionsResponse {
-        [key: string]: any
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getMetrics} RPC method.
-* @category Node RPC
-*/
-    export interface IGetMetricsRequest { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.submitTransaction} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface ISubmitTransactionResponse {
-        transactionId : HexString;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.resolveFinalityConflict} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IResolveFinalityConflictRequest {
-        finalityBlockHash: HexString;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getVirtualChainFromBlockV2} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetVirtualChainFromBlockV2Request {
-        startHash : HexString;
-        dataVerbosityLevel?: DataVerbosityLevel;
-/**
-* If passed, this request will only return blocks that have at least minConfirmationCount number of confirmations. Confirmation is counted through the distance from virtual chain tip.
-* If not passed, it will be interpreted as 0.
-*/
-        minConfirmationCount?: number;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.ping} RPC method.
-* @category Node RPC
-*/
-    export interface IPingRequest {
-        message?: string;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getBalancesByAddresses} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IBalancesByAddressesEntry {
-        address : Address;
-        balance : bigint;
-    }
-/**
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBalancesByAddressesResponse {
-        entries : IBalancesByAddressesEntry[];
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.estimateNetworkHashesPerSecond} RPC method.
-* @category Node RPC
-*/
-    export interface IEstimateNetworkHashesPerSecondRequest {
-        windowSize : number;
-        startHash? : HexString;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getMempoolEntriesByAddresses} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetMempoolEntriesByAddressesRequest {
-        addresses : Address[] | string[];
-        includeOrphanPool? : boolean;
-        filterTransactionPool? : boolean;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getVirtualChainFromBlockV2} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetVirtualChainFromBlockV2Response {
-        removedChainBlockHashes : HexString[];
-        addedChainBlockHashes : HexString[];
-        chainBlockAcceptedTransactions : IChainBlockAddedTransactions[];
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetInfoResponse {
-        p2pId : string;
-        mempoolSize : bigint;
-        serverVersion : string;
-        isUtxoIndexed : boolean;
-        isSynced : boolean;
-/** GRPC ONLY */
-        hasNotifyCommand : boolean;
-/** GRPC ONLY */
-        hasMessageId : boolean;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.unban} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IUnbanRequest {
-/**
-* IPv4 or IPv6 address to unban.
-*/
-        ip : string;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getUtxoReturnAddress} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetUtxoReturnAddressResponse {
-        returnAddress: Address;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getCurrentNetwork} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetCurrentNetworkRequest { }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.estimateNetworkHashesPerSecond} RPC method.
-* @category Node RPC
-*/
-    export interface IEstimateNetworkHashesPerSecondResponse {
-        networkHashesPerSecond : bigint;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getCurrentBlockColor} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetCurrentBlockColorRequest {
-        hash: HexString;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.ping} RPC method.
-* @category Node RPC
-*/
-    export interface IPingResponse {
-        message?: string;
-    }
-    
-
-
-    /**
-     * Data Verbosity level
-     *
-     * @category Node RPC
-     */
-    export type DataVerbosityLevel = "None" | "Low" | "High" | "Full";
-
-
-
-/**
-* Argument interface for the {@link RpcClient.getUtxosByAddresses} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetUtxosByAddressesRequest {
-        addresses : Address[] | string[]
-    }
-    
-
-
-    /**
-     *
-     *
-     * @category Node RPC
-     */
-    export interface IFeeEstimateVerboseExperimentalData {
-        mempoolReadyTransactionsCount : bigint;
-        mempoolReadyTransactionsTotalMass : bigint;
-        networkMassPerSecond : bigint;
-        nextBlockTemplateFeerateMin : number;
-        nextBlockTemplateFeerateMedian : number;
-        nextBlockTemplateFeerateMax : number;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getDaaScoreTimestampEstimate} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetDaaScoreTimestampEstimateResponse {
-        timestamps : bigint[];
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getSyncStatus} RPC method.
-* @category Node RPC
-*/
-    export interface IGetSyncStatusRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getSinkBlueScore} RPC method.
-* @category Node RPC
-*/
-    export interface IGetSinkBlueScoreRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getBalanceByAddress} RPC method.
-* @category Node RPC
-*/
-    export interface IGetBalanceByAddressRequest {
-        address : Address | string;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.resolveFinalityConflict} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IResolveFinalityConflictResponse { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.ban} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IBanRequest {
-/**
-* IPv4 or IPv6 address to ban.
-*/
-        ip : string;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getConnections} RPC method.
-* @category Node RPC
-*/
-    export interface IGetConnectionsRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getFeeEstimate} RPC method.
-* Get fee estimate from the node.
-*
-* @category Node RPC
-*/
-    export interface IGetFeeEstimateRequest { }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.submitTransactionReplacement} RPC method.
-* Submit transaction replacement to the node.
-*
-* @category Node RPC
-*/
-    export interface ISubmitTransactionReplacementRequest {
-        transaction : Transaction,
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.shutdown} RPC method.
-* @category Node RPC
-*/
-    export interface IShutdownResponse { }
-    
-
-
-    /**
-     *
-     *
-     * @category Node RPC
-     */
-    export interface IFeeEstimate {
-        /**
-         * *Top-priority* feerate bucket. Provides an estimation of the feerate required for sub-second DAG inclusion.
-         *
-         * Note: for all buckets, feerate values represent fee/mass of a transaction in `sompi/gram` units.
-         * Given a feerate value recommendation, calculate the required fee by
-         * taking the transaction mass and multiplying it by feerate: `fee = feerate * mass(tx)`
-         */
-
-        priorityBucket : IFeerateBucket;
-        /**
-         * A vector of *normal* priority feerate values. The first value of this vector is guaranteed to exist and
-         * provide an estimation for sub-*minute* DAG inclusion. All other values will have shorter estimation
-         * times than all `low_bucket` values. Therefor by chaining `[priority] | normal | low` and interpolating
-         * between them, one can compose a complete feerate function on the client side. The API makes an effort
-         * to sample enough "interesting" points on the feerate-to-time curve, so that the interpolation is meaningful.
-         */
-
-        normalBuckets : IFeerateBucket[];
-        /**
-        * An array of *low* priority feerate values. The first value of this vector is guaranteed to
-        * exist and provide an estimation for sub-*hour* DAG inclusion.
-        */
-        lowBuckets : IFeerateBucket[];
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getPeerAddresses} RPC method.
-* @category Node RPC
-*/
-    export interface IGetPeerAddressesRequest { }
-    
-
-
-    /**
-     *
-     * @category Node RPC
-     */
-    export enum SubmitBlockRejectReason {
-        /**
-         * The block is invalid.
-         */
-        BlockInvalid = "BlockInvalid",
-        /**
-         * The node is not synced.
-         */
-        IsInIBD = "IsInIBD",
-        /**
-         * Route is full.
-         */
-        RouteIsFull = "RouteIsFull",
-    }
-
-    /**
-     *
-     * @category Node RPC
-     */
-    export interface ISubmitBlockReport {
-        type : "success" | "reject";
-        reason? : SubmitBlockRejectReason;
-    }
-
-
-
-/**
-* Argument interface for the {@link RpcClient.addPeer} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IAddPeerRequest {
-        peerAddress : INetworkAddress;
-        isPermanent : boolean;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getMempoolEntry} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetMempoolEntryResponse {
-        mempoolEntry : IMempoolEntry;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getBlockTemplate} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetBlockTemplateResponse {
-        block : IRawBlock;
-    }
-    
-
-
-/**
-* Return interface for the {@link RpcClient.getServerInfo} RPC method.
-* @category Node RPC
-*/
-    export interface IGetServerInfoResponse {
-        rpcApiVersion : number[];
-        serverVersion : string;
-        networkId : string;
-        hasUtxoIndex : boolean;
-        isSynced : boolean;
-        virtualDaaScore : bigint;
-    }
-    
-
-
-/**
-* Argument interface for the {@link RpcClient.getMempoolEntries} RPC method.
-*
-*
-* @category Node RPC
-*/
-    export interface IGetMempoolEntriesRequest {
-        includeOrphanPool? : boolean;
-        filterTransactionPool? : boolean;
-    }
-    
 
 
     /**
@@ -2213,6 +2289,227 @@ export interface IScriptPublicKey {
          */
         port?: number;
     }
+
+
+
+
+export interface IPrvKeyDataArgs {
+    prvKeyDataId: HexString;
+    paymentSecret?: string;
+}
+
+export interface IAccountCreateArgsBip32 {
+    accountName?: string;
+    accountIndex?: number;
+}
+
+/**
+ * @category Wallet API
+ */
+export interface IAccountCreateArgs {
+    type : "bip32";
+    args : IAccountCreateArgsBip32;
+    prvKeyDataArgs? : IPrvKeyDataArgs;
+}
+
+
+
+    /**
+     * 
+     * 
+     * @category Wallet API
+     */
+    export interface IAccountDescriptor {
+        kind : AccountKind,
+        accountId : HexString,
+        accountName? : string,
+        receiveAddress? : Address,
+        changeAddress? : Address,
+        addresses? : Address[],
+        prvKeyDataIds : HexString[],
+        // balance? : Balance,
+        [key: string]: any
+    }
+    
+
+
+    /**
+     * 
+     * @category Wallet SDK
+     */
+    export interface IFees {
+        amount: bigint;
+        source?: FeeSource;
+    }
+    
+
+
+    /**
+     * Private key data information.
+     * @category Wallet API
+     */
+    export interface IPrvKeyDataInfo {
+        /** Deterministic wallet id of the private key */
+        id: HexString;
+        /** Optional name of the private key */
+        name?: string;
+        /** 
+         * Indicates if the key requires additional payment or a recovery secret
+         * to perform wallet operations that require access to it.
+         * For BIP39 keys this indicates that the key was created with a BIP39 passphrase.
+         */
+        isEncrypted: boolean;
+    }
+    
+
+
+
+/**
+ * Type of a binding record.
+ * @see {@link IBinding}, {@link ITransactionDataVariant}, {@link ITransactionRecord}
+ * @category Wallet SDK
+ */
+export enum BindingType {
+    /**
+     * The data structure is associated with a user-supplied id.
+     * @see {@link IBinding}
+     */
+    Custom = "custom",
+    /**
+     * The data structure is associated with a wallet account.
+     * @see {@link IBinding}, {@link Account}
+     */
+    Account = "account",
+}
+
+/**
+ * Internal transaction data contained within the transaction record.
+ * @see {@link ITransactionRecord}
+ * @category Wallet SDK
+ */
+export interface IBinding {
+    type : BindingType;
+    id : HexString;
+}
+
+
+
+/**
+ * {@link UtxoContext} (wallet account) balance.
+ * @category Wallet SDK
+ */
+export interface IBalance {
+    /**
+     * Total amount of Kaspa (in SOMPI) available for 
+     * spending.
+     */
+    mature: bigint;
+    /**
+     * Total amount of Kaspa (in SOMPI) that has been 
+     * received and is pending confirmation.
+     */
+    pending: bigint;
+    /**
+     * Total amount of Kaspa (in SOMPI) currently 
+     * being sent as a part of the outgoing transaction
+     * but has not yet been accepted by the network.
+     */
+    outgoing: bigint;
+    /**
+     * Number of UTXOs available for spending.
+     */
+    matureUtxoCount: number;
+    /**
+     * Number of UTXOs that have been received and 
+     * are pending confirmation.
+     */
+    pendingUtxoCount: number;
+    /**
+     * Number of UTXOs currently in stasis (coinbase 
+     * transactions received as a result of mining).
+     * Unlike regular user transactions, coinbase 
+     * transactions go through `stasis->pending->mature`
+     * stages. Client applications should ignore `stasis`
+     * stages and should process transactions only when
+     * they have reached the `pending` stage. However, 
+     * `stasis` information can be used for informative 
+     * purposes to indicate that coinbase transactions
+     * have arrived.
+     */
+    stasisUtxoCount: number;
+}
+
+
+
+    /**
+     * UtxoContext constructor arguments.
+     * 
+     * @see {@link UtxoProcessor}, {@link UtxoContext}, {@link RpcClient}
+     * @category Wallet SDK
+     */
+    export interface IUtxoContextArgs {
+        /**
+         * Associated UtxoProcessor.
+         */
+        processor: UtxoProcessor;
+        /**
+         * Optional id for the UtxoContext.
+         * **The id must be a valid 32-byte hex string.**
+         * You can use {@link sha256FromBinary} or {@link sha256FromText} to generate a valid id.
+         * 
+         * If not provided, a random id will be generated.
+         * The IDs are deterministic, based on the order UtxoContexts are created.
+         */
+        id?: HexString;
+    }
+    
+
+
+/**
+ * Interface declaration for {@link verifyMessage} function arguments.
+ *
+ * @category Message Signing
+ */
+export interface IVerifyMessage {
+    message: string;
+    signature: HexString;
+    publicKey: PublicKey | string;
+}
+
+
+
+/**
+ * Interface declaration for {@link signMessage} function arguments.
+ *
+ * @category Message Signing
+ */
+export interface ISignMessage {
+    message: string;
+    privateKey: PrivateKey | string;
+    noAuxRand?: boolean;
+}
+
+
+
+/**
+ * Wallet storage information.
+ * 
+ * @category Wallet API
+ */
+export interface IWalletDescriptor {
+    title?: string;
+    filename: string;
+}
+
+
+
+/**
+ * Wallet storage information.
+ */
+export interface IStorageDescriptor {
+    kind: string;
+    data: string;
+}
 
 
 
@@ -2488,76 +2785,163 @@ export interface ITransactionRecord {
 
 
 
-
 /**
- * Type of a binding record.
- * @see {@link IBinding}, {@link ITransactionDataVariant}, {@link ITransactionRecord}
+ * 
+ * Defines a single payment output.
+ * 
+ * @see {@link IGeneratorSettingsObject}, {@link Generator}
  * @category Wallet SDK
  */
-export enum BindingType {
+export interface IPaymentOutput {
     /**
-     * The data structure is associated with a user-supplied id.
-     * @see {@link IBinding}
+     * Destination address. The address prefix must match the network
+     * you are transacting on (e.g. `kaspa:` for mainnet, `kaspatest:` for testnet, etc).
      */
-    Custom = "custom",
+    address: Address | string;
     /**
-     * The data structure is associated with a wallet account.
-     * @see {@link IBinding}, {@link Account}
+     * Output amount in SOMPI.
      */
-    Account = "account",
-}
-
-/**
- * Internal transaction data contained within the transaction record.
- * @see {@link ITransactionRecord}
- * @category Wallet SDK
- */
-export interface IBinding {
-    type : BindingType;
-    id : HexString;
+    amount: bigint;
 }
 
 
 
-    /**
-     * Private key data information.
-     * @category Wallet API
+/**
+ * Configuration for the transaction {@link Generator}. This interface
+ * allows you to specify UTXO sources, transaction outputs, change address,
+ * priority fee, and other transaction parameters.
+ * 
+ * If the total number of UTXOs needed to satisfy the transaction outputs
+ * exceeds maximum allowed number of UTXOs per transaction (limited by
+ * the maximum transaction mass), the {@link Generator} will produce 
+ * multiple chained transactions to the change address and then used these
+ * transactions as a source for the "final" transaction.
+ * 
+ * @see 
+ *      {@link kaspaToSompi},
+ *      {@link Generator}, 
+ *      {@link PendingTransaction}, 
+ *      {@link UtxoContext}, 
+ *      {@link UtxoEntry},
+ *      {@link createTransactions},
+ *      {@link estimateTransactions}
+ * @category Wallet SDK
+ */
+interface IGeneratorSettingsObject {
+    /** 
+     * Final transaction outputs (do not supply change transaction).
+     * 
+     * Typical usage: { address: "kaspa:...", amount: 1000n }
      */
-    export interface IPrvKeyDataInfo {
-        /** Deterministic wallet id of the private key */
-        id: HexString;
-        /** Optional name of the private key */
-        name?: string;
-        /** 
-         * Indicates if the key requires additional payment or a recovery secret
-         * to perform wallet operations that require access to it.
-         * For BIP39 keys this indicates that the key was created with a BIP39 passphrase.
+    outputs: PaymentOutput | IPaymentOutput[];
+    /** 
+     * Address to be used for change, if any. 
+     */
+    changeAddress: Address | string;
+    /**
+     * Fee rate in SOMPI per 1 gram of mass.
+     * 
+     * Fee rate is applied to all transactions generated by the {@link Generator}.
+     * This includes batch and final transactions. If not set, the fee rate is 
+     * not applied.
+     */
+    feeRate?: number;
+    /** 
+     * Priority fee in SOMPI.
+     * 
+     * If supplying `bigint` value, it will be interpreted as a sender-pays fee.
+     * Alternatively you can supply an object with `amount` and `source` properties
+     * where `source` contains the {@link FeeSource} enum.
+     * 
+     * **IMPORTANT:* When sending an outbound transaction (transaction that
+     * contains outputs), the `priorityFee` must be set, even if it is zero.
+     * However, if the transaction is missing outputs (and thus you are
+     * creating a compound transaction against your change address),
+     * `priorityFee` should not be set (i.e. it should be `undefined`).
+     * 
+     * @see {@link IFees}, {@link FeeSource}
+     */
+    priorityFee?: IFees | bigint;
+    /**
+     * UTXO entries to be used for the transaction. This can be an
+     * array of UtxoEntry instances, objects matching {@link IUtxoEntry}
+     * interface, or a {@link UtxoContext} instance.
+     */
+    entries: IUtxoEntry[] | UtxoEntryReference[] | UtxoContext;
+    /**
+     * Optional UTXO entries that will be consumed before those available in `entries`.
+     * You can use this property to apply custom input selection logic.
+     * Please note that these inputs are consumed first, then `entries` are consumed
+     * to generate a desirable transaction output amount.  If transaction mass
+     * overflows, these inputs will be consumed into a batch/sweep transaction
+     * where the destination if the `changeAddress`.
+     */
+    priorityEntries?: IUtxoEntry[] | UtxoEntryReference[],
+    /**
+     * Optional number of signature operations in the transaction.
+     */
+    sigOpCount?: number;
+    /**
+     * Optional minimum number of signatures required for the transaction.
+     */
+    minimumSignatures?: number;
+    /**
+     * Optional data payload to be included in the transaction.
+     */
+    payload?: Uint8Array | HexString;
+
+    /**
+     * Optional NetworkId or network id as string (i.e. `mainnet` or `testnet-11`). Required when {@link IGeneratorSettingsObject.entries} is array
+     */
+    networkId?: NetworkId | string
+}
+
+
+
+
+
+
+    /**
+     * Interface defining response from the {@link createTransactions} function.
+     * 
+     * @category Wallet SDK
+     */
+    export interface ICreateTransactions {
+        /**
+         * Array of pending unsigned transactions.
          */
-        isEncrypted: boolean;
+        transactions : PendingTransaction[];
+        /**
+         * Summary of the transaction generation process.
+         */
+        summary : GeneratorSummary;
     }
     
 
 
 /**
- * Wallet storage information.
- * 
- * @category Wallet API
- */
-export interface IWalletDescriptor {
-    title?: string;
-    filename: string;
-}
-
+* Return interface for the {@link Wallet.accountsCommitRevealManual} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsCommitRevealManualResponse {
+        transactionIds : HexString[];
+    }
+    
 
 
 /**
- * Wallet storage information.
- */
-export interface IStorageDescriptor {
-    kind: string;
-    data: string;
-}
-
+* Return interface for the {@link Wallet.accountsTransfer} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsTransferResponse {
+        generatorSummary : GeneratorSummary;
+        transactionIds : HexString[];
+    }
+    
 
 
 /**
@@ -2579,110 +2963,199 @@ export interface IStorageDescriptor {
 
 
 /**
-* Return interface for the {@link Wallet.accountsImport} method.
+* Return interface for the {@link Wallet.accountsGetUtxos} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsImportResponse {
-        // TODO
+    export interface IAccountsGetUtxosResponse {
+        utxos : UtxoEntry[];
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.walletImport} method.
+* Return interface for the {@link Wallet.accountsCreateNewAddress} method.
 *
 *
 * @category Wallet API
 */
-    export interface IWalletImportRequest {
-        walletSecret: string;
-        walletData: HexString | Uint8Array;
-    }
-    
-
-
-    export interface IFeeRatePollerDisableResponse { }
-    
-
-
-/**
-* Return interface for the {@link Wallet.walletReload} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IWalletReloadResponse { }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsCreate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsCreateResponse {
-        accountDescriptor : IAccountDescriptor;
+    export interface IAccountsCreateNewAddressResponse {
+        address: Address;
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.walletCreate} method.
+* Argument interface for the {@link Wallet.accountsCreateNewAddress} method.
 *
-* If filename is not supplied, the filename will be derived from the wallet title.
-* If both wallet title and filename are not supplied, the wallet will be create
-* with the default filename `kaspa`.
 *
 * @category Wallet API
 */
-    export interface IWalletCreateRequest {
-/** Wallet encryption secret */
-        walletSecret: string;
-/** Optional wallet title */
-        title?: string;
-/** Optional wallet filename */
-        filename?: string;
-/** Optional user hint */
-        userHint?: string;
-/**
-* Overwrite wallet data if the wallet with the same filename already exists.
-* (Use with caution!)
-*/
-        overwriteWalletStorage?: boolean;
+    export interface IAccountsCreateNewAddressRequest {
+        accountId: string;
+        addressKind?: NewAddressKind | string,
     }
     
 
 
 /**
-* Return interface for the {@link Wallet.walletExport} method.
+* Return interface for the {@link Wallet.accountsGet} method.
 *
 *
 * @category Wallet API
 */
-    export interface IWalletExportResponse {
-        walletData: HexString;
+    export interface IAccountsGetResponse {
+        accountDescriptor: IAccountDescriptor;
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.disconnect} method.
+* Argument interface for the {@link Wallet.accountsGet} method.
 *
 *
 * @category Wallet API
 */
-    export interface IDisconnectRequest { }
+    export interface IAccountsGetRequest {
+        accountId: string;
+    }
     
 
 
 /**
- * @categoryDescription Wallet API
- * Wallet API for interfacing with Rusty Kaspa Wallet implementation.
- */
+* Return interface for the {@link Wallet.accountsDeactivate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsDeactivateResponse { }
+    
 
+
+/**
+* Argument interface for the {@link Wallet.accountsDeactivate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsDeactivateRequest {
+        accountIds?: string[];
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.accountsActivate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsActivateResponse { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.accountsActivate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsActivateRequest {
+        accountIds?: HexString[],
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.accountsCommitRevealManual} method.
+*
+* Atomic commit reveal operation using given payment outputs.
+*
+* The startDestination stands for the commit transaction and the endDestination
+* for the reveal transaction.
+*
+* The scriptSig will be used to spend the UTXO of the first transaction and
+* must therefore match the startDestination output P2SH.
+*
+* Set revealFeeSompi or reflect the reveal fee transaction on endDestination
+* output amount.
+*
+* The default revealFeeSompi is 100_000 sompi.
+*
+* @category Wallet API
+*/
+    export interface IAccountsCommitRevealManualRequest {
+        accountId : HexString;
+        scriptSig : Uint8Array | HexString;
+        startDestination: IPaymentOutput;
+        endDestination: IPaymentOutput;
+        walletSecret : string;
+        paymentSecret? : string;
+        feeRate? : number;
+        revealFeeSompi : bigint;
+        payload? : Uint8Array | HexString;
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.accountsGetUtxos} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsGetUtxosRequest {
+        accountId : HexString;
+        addresses : Address[] | string[];
+        minAmountSompi? : bigint;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.accountsPskbSend} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsPskbSendResponse {
+        transactionIds : HexString[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.accountsPskbSend} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsPskbSendRequest {
+/**
+* Hex identifier of the account.
+*/
+        accountId : HexString;
+/**
+* Wallet encryption secret.
+*/
+        walletSecret : string;
+/**
+* Optional key encryption secret or BIP39 passphrase.
+*/
+        paymentSecret? : string;
+
+/**
+* PSKB to sign.
+*/
+        pskb : string;
+
+/**
+* Address to sign for.
+*/
+        signForAddress? : Address | string;
+    }
+    
 
 
 /**
@@ -2698,51 +3171,81 @@ export interface IStorageDescriptor {
 
 
 /**
-* Return interface for the {@link Wallet.accountsDiscovery} method.
+* Argument interface for the {@link Wallet.accountsPskbBroadcast} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsDiscoveryResponse {
-        lastAccountIndexFound : number;
+    export interface IAccountsPskbBroadcastRequest {
+        accountId : HexString;
+        pskb : string;
     }
     
 
 
 /**
-* Return interface for the {@link Wallet.walletEnumerate} method.
+* Return interface for the {@link Wallet.accountsPskbSign} method.
 *
 *
 * @category Wallet API
 */
-    export interface IWalletEnumerateResponse {
-        walletDescriptors: WalletDescriptor[];
+    export interface IAccountsPskbSignResponse {
+/**
+* signed PSKB.
+*/
+        pskb: string;
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.accountsRename} method.
+* Argument interface for the {@link Wallet.accountsPskbSign} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsRenameRequest {
-        accountId: string;
-        name?: string;
-        walletSecret: string;
+    export interface IAccountsPskbSignRequest {
+/**
+* Hex identifier of the account.
+*/
+        accountId : HexString;
+/**
+* Wallet encryption secret.
+*/
+        walletSecret : string;
+/**
+* Optional key encryption secret or BIP39 passphrase.
+*/
+        paymentSecret? : string;
+
+/**
+* PSKB to sign.
+*/
+        pskb : string;
+
+/**
+* Address to sign for.
+*/
+        signForAddress? : Address | string;
     }
     
 
 
 /**
-* Return interface for the {@link Wallet.walletOpen} method.
+* Return interface for the {@link Wallet.accountsSend} method.
 *
 *
 * @category Wallet API
 */
-    export interface IWalletOpenResponse {
-        accountDescriptors: IAccountDescriptor[];
+    export interface IAccountsSendResponse {
+/**
+* Summary produced by the transaction generator.
+*/
+        generatorSummary : GeneratorSummary;
+/**
+* Hex identifiers of successfully submitted transactions.
+*/
+        transactionIds : HexString[];
     }
     
 
@@ -2787,116 +3290,27 @@ export interface IStorageDescriptor {
 
 
 /**
-* Argument interface for the {@link Wallet.accountsEnsureDefault} method.
+* Return interface for the {@link Wallet.accountsImport} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsEnsureDefaultRequest {
+    export interface IAccountsImportResponse {
+        // TODO
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.accountsImport} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsImportRequest {
         walletSecret: string;
-        paymentSecret?: string;
-        type : AccountKind | string;
-        mnemonic? : string;
+        // TODO
     }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsSend} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsSendResponse {
-/**
-* Summary produced by the transaction generator.
-*/
-        generatorSummary : GeneratorSummary;
-/**
-* Hex identifiers of successfully submitted transactions.
-*/
-        transactionIds : HexString[];
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsPskbSign} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsPskbSignResponse {
-/**
-* signed PSKB.
-*/
-        pskb: string;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsPskbBroadcast} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsPskbBroadcastRequest {
-        accountId : HexString;
-        pskb : string;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.addressBookEnumerate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAddressBookEnumerateRequest { }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsCommitRevealManual} method.
-*
-* Atomic commit reveal operation using given payment outputs.
-*
-* The startDestination stands for the commit transaction and the endDestination
-* for the reveal transaction.
-*
-* The scriptSig will be used to spend the UTXO of the first transaction and
-* must therefore match the startDestination output P2SH.
-*
-* Set revealFeeSompi or reflect the reveal fee transaction on endDestination
-* output amount.
-*
-* The default revealFeeSompi is 100_000 sompi.
-*
-* @category Wallet API
-*/
-    export interface IAccountsCommitRevealManualRequest {
-        accountId : HexString;
-        scriptSig : Uint8Array | HexString;
-        startDestination: IPaymentOutput;
-        endDestination: IPaymentOutput;
-        walletSecret : string;
-        paymentSecret? : string;
-        feeRate? : number;
-        revealFeeSompi : bigint;
-        payload? : Uint8Array | HexString;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.prvKeyDataEnumerate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IPrvKeyDataEnumerateRequest { }
     
 
 
@@ -2912,209 +3326,53 @@ export interface IStorageDescriptor {
     
 
 
-    export interface IFeeRatePollerDisableRequest { }
-    
-
-
-    export interface IFeeRatePollerEnableResponse { }
-    
-
-
 /**
-* Return interface for the {@link Wallet.transactionsReplaceMetadata} method.
+* Argument interface for the {@link Wallet.accountsEnsureDefault} method.
 *
 *
 * @category Wallet API
 */
-    export interface ITransactionsReplaceMetadataResponse { }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.transactionsReplaceNote} method.
-*
-*
-* @category Wallet API
-*/
-    export interface ITransactionsReplaceNoteRequest {
-/**
-* The id of account the transaction belongs to.
-*/
-        accountId: HexString,
-/**
-* The network id of the transaction.
-*/
-        networkId: NetworkId | string,
-/**
-* The id of the transaction.
-*/
-        transactionId: HexString,
-/**
-* Optional note string to replace the existing note.
-* If not supplied, the note will be removed.
-*/
-        note?: string,
+    export interface IAccountsEnsureDefaultRequest {
+        walletSecret: string;
+        paymentSecret?: string;
+        type : AccountKind | string;
+        mnemonic? : string;
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.batch} method.
-* Suspend storage operations until invocation of flush().
-*
-* @category Wallet API
-*/
-    export interface IBatchRequest { }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsGetUtxos} method.
+* Return interface for the {@link Wallet.prvKeyDataGet} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsGetUtxosResponse {
-        utxos : UtxoEntry[];
+    export interface IPrvKeyDataGetResponse {
+        // prvKeyData: PrvKeyData,
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.getStatus} method.
+* Argument interface for the {@link Wallet.prvKeyDataGet} method.
 *
 *
 * @category Wallet API
 */
-    export interface IGetStatusRequest {
-/**
-* Optional context creation name.
-* @see {@link IRetainContextRequest}
-*/
-        name? : string;
+    export interface IPrvKeyDataGetRequest {
+        walletSecret: string;
+        prvKeyDataId: HexString;
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.accountsGetUtxos} method.
+* Return interface for the {@link Wallet.prvKeyDataRemove} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsGetUtxosRequest {
-        accountId : HexString;
-        addresses : Address[] | string[];
-        minAmountSompi? : bigint;
-    }
-    
-
-
-    /**
-     * 
-     * 
-     * @category Wallet API
-     */
-    export interface INetworkParams {
-        coinbaseTransactionMaturityPeriodDaa : number;
-        coinbaseTransactionStasisPeriodDaa : number;
-        userTransactionMaturityPeriodDaa : number;
-        additionalCompoundTransactionMass : number;
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.disconnect} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IDisconnectResponse { }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.flush} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IFlushRequest {
-        walletSecret : string;
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.transactionsDataGet} method.
-*
-*
-* @category Wallet API
-*/
-    export interface ITransactionsDataGetResponse {
-        accountId : HexString;
-        transactions : ITransactionRecord[];
-        start : bigint;
-        total : bigint;
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.prvKeyDataEnumerate} method.
-*
-* Response returning a list of private key ids, their optional names and properties.
-*
-* @see {@link IPrvKeyDataInfo}
-* @category Wallet API
-*/
-    export interface IPrvKeyDataEnumerateResponse {
-        prvKeyDataList: IPrvKeyDataInfo[],
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsCommitReveal} method.
-*
-* Atomic commit reveal operation using parameterized account address to
-* dynamically generate the commit P2SH address.
-*
-* The account address is selected through addressType and addressIndex
-* and will be used to complete the script signature.
-*
-* A placeholder of format {{pubkey}} is to be provided inside ScriptSig
-* in order to be superseded by the selected address' payload.
-*
-* The selected address will also be used to spend reveal transaction to.
-*
-* The default revealFeeSompi is 100_000 sompi.
-*
-* @category Wallet API
-*/
-    export interface IAccountsCommitRevealRequest {
-        accountId : HexString;
-        addressType : CommitRevealAddressKind;
-        addressIndex : number;
-        scriptSig : Uint8Array | HexString;
-        walletSecret : string;
-        commitAmountSompi : bigint;
-        paymentSecret? : string;
-        feeRate? : number;
-        revealFeeSompi : bigint;
-        payload? : Uint8Array | HexString;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.walletClose} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IWalletCloseRequest { }
+    export interface IPrvKeyDataRemoveResponse { }
     
 
 
@@ -3132,24 +3390,14 @@ export interface IStorageDescriptor {
 
 
 /**
-* Return interface for the {@link Wallet.accountsPskbSend} method.
+* Return interface for the {@link Wallet.prvKeyDataCreate} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsPskbSendResponse {
-        transactionIds : HexString[];
+    export interface IPrvKeyDataCreateResponse {
+        prvKeyDataId: HexString;
     }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsActivate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsActivateResponse { }
     
 
 
@@ -3183,67 +3431,26 @@ export interface IStorageDescriptor {
 
 
 /**
-* Argument interface for the {@link Wallet.accountsImport} method.
+* Return interface for the {@link Wallet.prvKeyDataEnumerate} method.
 *
+* Response returning a list of private key ids, their optional names and properties.
 *
+* @see {@link IPrvKeyDataInfo}
 * @category Wallet API
 */
-    export interface IAccountsImportRequest {
-        walletSecret: string;
-        // TODO
+    export interface IPrvKeyDataEnumerateResponse {
+        prvKeyDataList: IPrvKeyDataInfo[],
     }
     
 
 
 /**
-* Return interface for the {@link Wallet.accountsGet} method.
+* Argument interface for the {@link Wallet.prvKeyDataEnumerate} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsGetResponse {
-        accountDescriptor: IAccountDescriptor;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsCreateNewAddress} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsCreateNewAddressRequest {
-        accountId: string;
-        addressKind?: NewAddressKind | string,
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.prvKeyDataRemove} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IPrvKeyDataRemoveResponse { }
-    
-
-
-/**
-* Return interface for the {@link Wallet.getStatus} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IGetStatusResponse {
-        isConnected : boolean;
-        isSynced : boolean;
-        isOpen : boolean;
-        url? : string;
-        networkId? : NetworkId;
-        context? : HexString;
-    }
+    export interface IPrvKeyDataEnumerateRequest { }
     
 
 
@@ -3258,256 +3465,13 @@ export interface IStorageDescriptor {
 
 
 /**
-* Return interface for the {@link Wallet.walletChangeSecret} method.
+* Return interface for the {@link Wallet.accountsCreate} method.
 *
 *
 * @category Wallet API
 */
-    export interface IWalletChangeSecretResponse { }
-    
-
-
-/**
-* Return interface for the {@link Wallet.transactionsReplaceNote} method.
-*
-*
-* @category Wallet API
-*/
-    export interface ITransactionsReplaceNoteResponse { }
-    
-
-
-    export interface IFeeRatePollerEnableRequest {
-        intervalSeconds : number;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.transactionsDataGet} method.
-*
-*
-* @category Wallet API
-*/
-    export interface ITransactionsDataGetRequest {
-        accountId : HexString;
-        networkId : NetworkId | string;
-        filter? : TransactionKind[];
-        start : bigint;
-        end : bigint;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsActivate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsActivateRequest {
-        accountIds?: HexString[],
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsEstimate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsEstimateRequest {
-        accountId : HexString;
-        destination : IPaymentOutput[];
-        feeRate? : number;
-        priorityFeeSompi : IFees | bigint;
-        payload? : Uint8Array | string;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.walletChangeSecret} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IWalletChangeSecretRequest {
-        oldWalletSecret: string;
-        newWalletSecret: string;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsGet} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsGetRequest {
-        accountId: string;
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsEstimate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsEstimateResponse {
-        generatorSummary : GeneratorSummary;
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.flush} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IFlushResponse { }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.walletExport} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IWalletExportRequest {
-        walletSecret: string;
-        includeTransactions: boolean;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsDeactivate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsDeactivateRequest {
-        accountIds?: string[];
-    }
-    
-
-
-    export interface IFeeRateEstimateRequest { }
-    
-
-
-/**
-* Return interface for the {@link Wallet.addressBookEnumerate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAddressBookEnumerateResponse {
-        // TODO
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsRename} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsRenameResponse { }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsCommitReveal} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsCommitRevealResponse {
-        transactionIds : HexString[];
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.prvKeyDataCreate} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IPrvKeyDataCreateResponse {
-        prvKeyDataId: HexString;
-    }
-    
-
-
-    export interface IFeeRateEstimateResponse {
-        priority : IFeeRateEstimateBucket,
-        normal : IFeeRateEstimateBucket,
-        low : IFeeRateEstimateBucket,
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.accountsCreateNewAddress} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsCreateNewAddressResponse {
-        address: Address;
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.prvKeyDataGet} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IPrvKeyDataGetResponse {
-        // prvKeyData: PrvKeyData,
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.walletReload} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IWalletReloadRequest {
-/**
-* Reactivate accounts that are active before the reload.
-*/
-        reactivate: boolean;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsDiscovery} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsDiscoveryRequest {
-        discoveryKind: AccountsDiscoveryKind,
-        accountScanExtent: number,
-        addressScanExtent: number,
-        bip39_passphrase?: string,
-        bip39_mnemonic: string,
+    export interface IAccountsCreateResponse {
+        accountDescriptor : IAccountDescriptor;
     }
     
 
@@ -3546,57 +3510,293 @@ export interface IStorageDescriptor {
 
 
 /**
-* Argument interface for the {@link Wallet.accountsPskbSend} method.
+* Return interface for the {@link Wallet.accountsDiscovery} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsPskbSendRequest {
-/**
-* Hex identifier of the account.
-*/
-        accountId : HexString;
-/**
-* Wallet encryption secret.
-*/
-        walletSecret : string;
-/**
-* Optional key encryption secret or BIP39 passphrase.
-*/
-        paymentSecret? : string;
-
-/**
-* PSKB to sign.
-*/
-        pskb : string;
-
-/**
-* Address to sign for.
-*/
-        signForAddress? : Address | string;
+    export interface IAccountsDiscoveryResponse {
+        lastAccountIndexFound : number;
     }
     
 
 
 /**
-* Return interface for the {@link Wallet.accountsDeactivate} method.
+* Argument interface for the {@link Wallet.accountsDiscovery} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsDeactivateResponse { }
+    export interface IAccountsDiscoveryRequest {
+        discoveryKind: AccountsDiscoveryKind,
+        accountScanExtent: number,
+        addressScanExtent: number,
+        bip39_passphrase?: string,
+        bip39_mnemonic: string,
+    }
     
 
 
 /**
-* Argument interface for the {@link Wallet.prvKeyDataGet} method.
+* Return interface for the {@link Wallet.accountsRename} method.
 *
 *
 * @category Wallet API
 */
-    export interface IPrvKeyDataGetRequest {
+    export interface IAccountsRenameResponse { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.accountsRename} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsRenameRequest {
+        accountId: string;
+        name?: string;
         walletSecret: string;
-        prvKeyDataId: HexString;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.accountsEnumerate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsEnumerateResponse {
+        accountDescriptors: IAccountDescriptor[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.accountsEnumerate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAccountsEnumerateRequest { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletImport} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletImportRequest {
+        walletSecret: string;
+        walletData: HexString | Uint8Array;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.walletExport} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletExportResponse {
+        walletData: HexString;
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletExport} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletExportRequest {
+        walletSecret: string;
+        includeTransactions: boolean;
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletCreate} method.
+*
+* If filename is not supplied, the filename will be derived from the wallet title.
+* If both wallet title and filename are not supplied, the wallet will be create
+* with the default filename `kaspa`.
+*
+* @category Wallet API
+*/
+    export interface IWalletCreateRequest {
+/** Wallet encryption secret */
+        walletSecret: string;
+/** Optional wallet title */
+        title?: string;
+/** Optional wallet filename */
+        filename?: string;
+/** Optional user hint */
+        userHint?: string;
+/**
+* Overwrite wallet data if the wallet with the same filename already exists.
+* (Use with caution!)
+*/
+        overwriteWalletStorage?: boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.walletEnumerate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletEnumerateResponse {
+        walletDescriptors: WalletDescriptor[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletEnumerate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletEnumerateRequest { }
+    
+
+
+/**
+* Return interface for the {@link Wallet.retainContext} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IRetainContextResponse {
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.retainContext} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IRetainContextRequest {
+/**
+* Optional context creation name.
+*/
+        name : string;
+/**
+* Optional context data to retain.
+*/
+        data? : string;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.getStatus} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IGetStatusResponse {
+        isConnected : boolean;
+        isSynced : boolean;
+        isOpen : boolean;
+        url? : string;
+        networkId? : NetworkId;
+        context? : HexString;
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.getStatus} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IGetStatusRequest {
+/**
+* Optional context creation name.
+* @see {@link IRetainContextRequest}
+*/
+        name? : string;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.disconnect} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IDisconnectResponse { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.disconnect} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IDisconnectRequest { }
+    
+
+
+/**
+* Return interface for the {@link Wallet.walletChangeSecret} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletChangeSecretResponse { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletChangeSecret} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletChangeSecretRequest {
+        oldWalletSecret: string;
+        newWalletSecret: string;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.walletReload} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletReloadResponse { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletReload} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletReloadRequest {
+/**
+* Reactivate accounts that are active before the reload.
+*/
+        reactivate: boolean;
     }
     
 
@@ -3608,6 +3808,64 @@ export interface IStorageDescriptor {
 * @category Wallet API
 */
     export interface IWalletCloseResponse { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletClose} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletCloseRequest { }
+    
+
+
+/**
+* Return interface for the {@link Wallet.walletOpen} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletOpenResponse {
+        accountDescriptors: IAccountDescriptor[];
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.walletOpen} method.
+*
+* @category Wallet API
+*/
+    export interface IWalletOpenRequest {
+        walletSecret: string;
+        filename?: string;
+        accountDescriptors: boolean;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.walletCreate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IWalletCreateResponse {
+        walletDescriptor: IWalletDescriptor;
+        storageDescriptor: IStorageDescriptor;
+    }
+    
+
+
+/**
+* Return interface for the {@link Wallet.connect} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IConnectResponse { }
     
 
 
@@ -3633,102 +3891,193 @@ export interface IStorageDescriptor {
 
 
 /**
-* Return interface for the {@link Wallet.connect} method.
+* Return interface for the {@link Wallet.flush} method.
 *
 *
 * @category Wallet API
 */
-    export interface IConnectResponse { }
+    export interface IFlushResponse { }
     
 
 
 /**
-* Return interface for the {@link Wallet.walletCreate} method.
+* Return interface for the {@link Wallet.accountsCommitReveal} method.
 *
 *
 * @category Wallet API
 */
-    export interface IWalletCreateResponse {
-        walletDescriptor: IWalletDescriptor;
-        storageDescriptor: IStorageDescriptor;
+    export interface IAccountsCommitRevealResponse {
+        transactionIds : HexString[];
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.walletOpen} method.
-*
-* @category Wallet API
-*/
-    export interface IWalletOpenRequest {
-        walletSecret: string;
-        filename?: string;
-        accountDescriptors: boolean;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.accountsPskbSign} method.
+* Argument interface for the {@link Wallet.flush} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsPskbSignRequest {
-/**
-* Hex identifier of the account.
-*/
-        accountId : HexString;
-/**
-* Wallet encryption secret.
-*/
+    export interface IFlushRequest {
         walletSecret : string;
+    }
+    
+
+
 /**
-* Optional key encryption secret or BIP39 passphrase.
+* Return interface for the {@link Wallet.batch} method.
+*
+*
+* @category Wallet API
 */
+    export interface IBatchResponse { }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.batch} method.
+* Suspend storage operations until invocation of flush().
+*
+* @category Wallet API
+*/
+    export interface IBatchRequest { }
+    
+
+
+/**
+ * @categoryDescription Wallet API
+ * Wallet API for interfacing with Rusty Kaspa Wallet implementation.
+ */
+
+
+
+/**
+* Argument interface for the {@link Wallet.accountsCommitReveal} method.
+*
+* Atomic commit reveal operation using parameterized account address to
+* dynamically generate the commit P2SH address.
+*
+* The account address is selected through addressType and addressIndex
+* and will be used to complete the script signature.
+*
+* A placeholder of format {{pubkey}} is to be provided inside ScriptSig
+* in order to be superseded by the selected address' payload.
+*
+* The selected address will also be used to spend reveal transaction to.
+*
+* The default revealFeeSompi is 100_000 sompi.
+*
+* @category Wallet API
+*/
+    export interface IAccountsCommitRevealRequest {
+        accountId : HexString;
+        addressType : CommitRevealAddressKind;
+        addressIndex : number;
+        scriptSig : Uint8Array | HexString;
+        walletSecret : string;
+        commitAmountSompi : bigint;
         paymentSecret? : string;
+        feeRate? : number;
+        revealFeeSompi : bigint;
+        payload? : Uint8Array | HexString;
+    }
+    
 
-/**
-* PSKB to sign.
-*/
-        pskb : string;
 
-/**
-* Address to sign for.
-*/
-        signForAddress? : Address | string;
+    export interface IFeeRatePollerDisableResponse { }
+    
+
+
+    export interface IFeeRatePollerDisableRequest { }
+    
+
+
+    export interface IFeeRatePollerEnableResponse { }
+    
+
+
+    export interface IFeeRatePollerEnableRequest {
+        intervalSeconds : number;
+    }
+    
+
+
+    export interface IFeeRateEstimateResponse {
+        priority : IFeeRateEstimateBucket,
+        normal : IFeeRateEstimateBucket,
+        low : IFeeRateEstimateBucket,
+    }
+    
+
+
+    export interface IFeeRateEstimateRequest { }
+    
+
+
+    export interface IFeeRateEstimateBucket {
+        feeRate : number;
+        seconds : number;
     }
     
 
 
 /**
-* Return interface for the {@link Wallet.retainContext} method.
+* Return interface for the {@link Wallet.accountsEstimate} method.
 *
 *
 * @category Wallet API
 */
-    export interface IRetainContextResponse {
+    export interface IAccountsEstimateResponse {
+        generatorSummary : GeneratorSummary;
     }
     
 
 
 /**
-* Argument interface for the {@link Wallet.accountsEnumerate} method.
+* Argument interface for the {@link Wallet.accountsEstimate} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsEnumerateRequest { }
+    export interface IAccountsEstimateRequest {
+        accountId : HexString;
+        destination : IPaymentOutput[];
+        feeRate? : number;
+        priorityFeeSompi : IFees | bigint;
+        payload? : Uint8Array | string;
+    }
     
 
 
 /**
-* Argument interface for the {@link Wallet.walletEnumerate} method.
+* Return interface for the {@link Wallet.addressBookEnumerate} method.
 *
 *
 * @category Wallet API
 */
-    export interface IWalletEnumerateRequest { }
+    export interface IAddressBookEnumerateResponse {
+        // TODO
+    }
+    
+
+
+/**
+* Argument interface for the {@link Wallet.addressBookEnumerate} method.
+*
+*
+* @category Wallet API
+*/
+    export interface IAddressBookEnumerateRequest { }
+    
+
+
+/**
+* Return interface for the {@link Wallet.transactionsReplaceMetadata} method.
+*
+*
+* @category Wallet API
+*/
+    export interface ITransactionsReplaceMetadataResponse { }
     
 
 
@@ -3768,98 +4117,41 @@ export interface IStorageDescriptor {
 
 
 /**
-* Return interface for the {@link Wallet.accountsTransfer} method.
+* Return interface for the {@link Wallet.transactionsReplaceNote} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsTransferResponse {
-        generatorSummary : GeneratorSummary;
-        transactionIds : HexString[];
-    }
+    export interface ITransactionsReplaceNoteResponse { }
     
 
 
 /**
-* Return interface for the {@link Wallet.accountsEnumerate} method.
+* Argument interface for the {@link Wallet.transactionsReplaceNote} method.
 *
 *
 * @category Wallet API
 */
-    export interface IAccountsEnumerateResponse {
-        accountDescriptors: IAccountDescriptor[];
+    export interface ITransactionsReplaceNoteRequest {
+/**
+* The id of account the transaction belongs to.
+*/
+        accountId: HexString,
+/**
+* The network id of the transaction.
+*/
+        networkId: NetworkId | string,
+/**
+* The id of the transaction.
+*/
+        transactionId: HexString,
+/**
+* Optional note string to replace the existing note.
+* If not supplied, the note will be removed.
+*/
+        note?: string,
     }
     
-
-
-/**
-* Return interface for the {@link Wallet.accountsCommitRevealManual} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IAccountsCommitRevealManualResponse {
-        transactionIds : HexString[];
-    }
-    
-
-
-    export interface IFeeRateEstimateBucket {
-        feeRate : number;
-        seconds : number;
-    }
-    
-
-
-/**
-* Argument interface for the {@link Wallet.retainContext} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IRetainContextRequest {
-/**
-* Optional context creation name.
-*/
-        name : string;
-/**
-* Optional context data to retain.
-*/
-        data? : string;
-    }
-    
-
-
-/**
-* Return interface for the {@link Wallet.batch} method.
-*
-*
-* @category Wallet API
-*/
-    export interface IBatchResponse { }
-    
-
-
-
-export interface IPrvKeyDataArgs {
-    prvKeyDataId: HexString;
-    paymentSecret?: string;
-}
-
-export interface IAccountCreateArgsBip32 {
-    accountName?: string;
-    accountIndex?: number;
-}
-
-/**
- * @category Wallet API
- */
-export interface IAccountCreateArgs {
-    type : "bip32";
-    args : IAccountCreateArgsBip32;
-    prvKeyDataArgs? : IPrvKeyDataArgs;
-}
-
 
 
     /**
@@ -3867,103 +4159,42 @@ export interface IAccountCreateArgs {
      * 
      * @category Wallet API
      */
-    export interface IAccountDescriptor {
-        kind : AccountKind,
-        accountId : HexString,
-        accountName? : string,
-        receiveAddress? : Address,
-        changeAddress? : Address,
-        addresses? : Address[],
-        prvKeyDataIds : HexString[],
-        // balance? : Balance,
-        [key: string]: any
+    export interface INetworkParams {
+        coinbaseTransactionMaturityPeriodDaa : number;
+        coinbaseTransactionStasisPeriodDaa : number;
+        userTransactionMaturityPeriodDaa : number;
+        additionalCompoundTransactionMass : number;
     }
     
 
 
 /**
- * Interface declaration for {@link signMessage} function arguments.
- *
- * @category Message Signing
- */
-export interface ISignMessage {
-    message: string;
-    privateKey: PrivateKey | string;
-    noAuxRand?: boolean;
-}
-
-
-
-/**
- * Interface declaration for {@link verifyMessage} function arguments.
- *
- * @category Message Signing
- */
-export interface IVerifyMessage {
-    message: string;
-    signature: HexString;
-    publicKey: PublicKey | string;
-}
-
-
-
-/**
- * 
- * Defines a single payment output.
- * 
- * @see {@link IGeneratorSettingsObject}, {@link Generator}
- * @category Wallet SDK
- */
-export interface IPaymentOutput {
-    /**
-     * Destination address. The address prefix must match the network
-     * you are transacting on (e.g. `kaspa:` for mainnet, `kaspatest:` for testnet, etc).
-     */
-    address: Address | string;
-    /**
-     * Output amount in SOMPI.
-     */
-    amount: bigint;
-}
-
-
-
-    /**
-     * UtxoContext constructor arguments.
-     * 
-     * @see {@link UtxoProcessor}, {@link UtxoContext}, {@link RpcClient}
-     * @category Wallet SDK
-     */
-    export interface IUtxoContextArgs {
-        /**
-         * Associated UtxoProcessor.
-         */
-        processor: UtxoProcessor;
-        /**
-         * Optional id for the UtxoContext.
-         * **The id must be a valid 32-byte hex string.**
-         * You can use {@link sha256FromBinary} or {@link sha256FromText} to generate a valid id.
-         * 
-         * If not provided, a random id will be generated.
-         * The IDs are deterministic, based on the order UtxoContexts are created.
-         */
-        id?: HexString;
+* Return interface for the {@link Wallet.transactionsDataGet} method.
+*
+*
+* @category Wallet API
+*/
+    export interface ITransactionsDataGetResponse {
+        accountId : HexString;
+        transactions : ITransactionRecord[];
+        start : bigint;
+        total : bigint;
     }
     
 
 
-    /**
-     * UtxoProcessor constructor arguments.
-     * 
-     * @see {@link UtxoProcessor}, {@link UtxoContext}, {@link RpcClient}, {@link NetworkId}
-     * @category Wallet SDK
-     */
-    export interface IUtxoProcessorArgs {
-        /**
-         * The RPC client to use for network communication.
-         */
-        rpc : RpcClient;
+/**
+* Argument interface for the {@link Wallet.transactionsDataGet} method.
+*
+*
+* @category Wallet API
+*/
+    export interface ITransactionsDataGetRequest {
+        accountId : HexString;
         networkId : NetworkId | string;
+        filter? : TransactionKind[];
+        start : bigint;
+        end : bigint;
     }
     
 
@@ -3984,20 +4215,20 @@ export interface IPaymentOutput {
         }
 
 
-        interface Wallet {
-            /**
-            * @param {WalletNotificationCallback} callback
-            */
-            addEventListener(callback:WalletNotificationCallback): void;
-            /**
-            * @param {WalletEventType} event
-            * @param {WalletNotificationCallback} [callback]
-            */
-            addEventListener<M extends keyof WalletEventMap>(
-                event: M,
-                callback: (eventData: WalletEventMap[M]) => void
-            )
-        }
+    /**
+     * UtxoProcessor constructor arguments.
+     * 
+     * @see {@link UtxoProcessor}, {@link UtxoContext}, {@link RpcClient}, {@link NetworkId}
+     * @category Wallet SDK
+     */
+    export interface IUtxoProcessorArgs {
+        /**
+         * The RPC client to use for network communication.
+         */
+        rpc : RpcClient;
+        networkId : NetworkId | string;
+    }
+    
 
 
     /**
@@ -4018,103 +4249,32 @@ export interface IPaymentOutput {
     
 
 
-/**
- * {@link UtxoContext} (wallet account) balance.
- * @category Wallet SDK
- */
-export interface IBalance {
-    /**
-     * Total amount of Kaspa (in SOMPI) available for 
-     * spending.
-     */
-    mature: bigint;
-    /**
-     * Total amount of Kaspa (in SOMPI) that has been 
-     * received and is pending confirmation.
-     */
-    pending: bigint;
-    /**
-     * Total amount of Kaspa (in SOMPI) currently 
-     * being sent as a part of the outgoing transaction
-     * but has not yet been accepted by the network.
-     */
-    outgoing: bigint;
-    /**
-     * Number of UTXOs available for spending.
-     */
-    matureUtxoCount: number;
-    /**
-     * Number of UTXOs that have been received and 
-     * are pending confirmation.
-     */
-    pendingUtxoCount: number;
-    /**
-     * Number of UTXOs currently in stasis (coinbase 
-     * transactions received as a result of mining).
-     * Unlike regular user transactions, coinbase 
-     * transactions go through `stasis->pending->mature`
-     * stages. Client applications should ignore `stasis`
-     * stages and should process transactions only when
-     * they have reached the `pending` stage. However, 
-     * `stasis` information can be used for informative 
-     * purposes to indicate that coinbase transactions
-     * have arrived.
-     */
-    stasisUtxoCount: number;
-}
-
-
-
-/**
- * 
- * 
- * @category Wallet SDK
- * 
- */
-export enum TransactionKind {
-    Reorg = "reorg",
-    Stasis = "stasis",
-    Batch = "batch",
-    Change = "change",
-    Incoming = "incoming",
-    Outgoing = "outgoing",
-    External = "external",
-    TransferIncoming = "transfer-incoming",
-    TransferOutgoing = "transfer-outgoing",
-}
-
+        interface Wallet {
+            /**
+            * @param {WalletNotificationCallback} callback
+            */
+            addEventListener(callback:WalletNotificationCallback): void;
+            /**
+            * @param {WalletEventType} event
+            * @param {WalletNotificationCallback} [callback]
+            */
+            addEventListener<M extends keyof WalletEventMap>(
+                event: M,
+                callback: (eventData: WalletEventMap[M]) => void
+            )
+        }
 
 
     /**
+     * Emitted by {@link UtxoProcessor} when node is importing the pruning point SMT state as a part of the IBD (Initial Block Download) process.
      * 
-     * @category Wallet SDK
+     * @category Wallet Events
      */
-    export interface IFees {
-        amount: bigint;
-        source?: FeeSource;
+    export interface ISyncSmtSyncEvent {
+        processed : number;
+        total : number;
     }
     
-
-
-    /**
-     * Interface defining response from the {@link createTransactions} function.
-     * 
-     * @category Wallet SDK
-     */
-    export interface ICreateTransactions {
-        /**
-         * Array of pending unsigned transactions.
-         */
-        transactions : PendingTransaction[];
-        /**
-         * Summary of the transaction generation process.
-         */
-        summary : GeneratorSummary;
-    }
-    
-
-
-
 
 
     /**
@@ -4124,68 +4284,6 @@ export enum TransactionKind {
      */
     export interface IWalletErrorEvent {
         message : string;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoContext} when detecting a reorg transaction condition.
-     * A transaction is considered reorg if it has been removed from the UTXO set
-     * as a part of the network reorg process. Transactions notified with this event
-     * should be considered as invalid and should be removed from the application state.
-     * Associated UTXOs will be automatically removed from the UtxoContext state.
-     * 
-     * @category Wallet Events
-     */
-    export type IReorgEvent = TransactionRecord;
-    
-
-
-    /**
-     * Emitted by {@link Wallet} when an account has been selected.
-     * This event is used internally in Rust SDK to track currently
-     * selected account in the Rust CLI wallet.
-     * 
-     * @category Wallet Events
-     */
-    export interface IAccountSelectionEvent {
-        id? : HexString;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} when node is syncing cryptographic trust data as a part of the IBD (Initial Block Download) process.
-     * 
-     * @category Wallet Events
-     */
-    export interface ISyncTrustSyncEvent {
-        processed : number;
-        total : number;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} when it disconnects from RPC.
-     * 
-     * @category Wallet Events
-     */
-    export interface IDisconnectEvent {
-        networkId : string;
-        url? : string;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} when node is syncing blocks as a part of the IBD (Initial Block Download) process.
-     * 
-     * @category Wallet Events
-     */
-    export interface ISyncBlocksEvent {
-        blocks : number;
-        progress : number;
     }
     
 
@@ -4210,57 +4308,6 @@ export enum TransactionKind {
     export interface IWalletCreateEvent {
         walletDescriptor : IWalletDescriptor;
         storageDescriptor : IStorageDescriptor;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoContext} when detecting a new transaction during
-     * the initialization phase. Discovery transactions indicate that UTXOs
-     * have been discovered during the initial UTXO scan.
-     * 
-     * When receiving such notifications, the application should check its 
-     * internal storage to see if the transaction already exists. If it doesn't,
-     * it should create a correspond in record and notify the user of a new
-     * transaction.
-     * 
-     * This event is emitted when an address has existing UTXO entries that
-     * may have been received during previous sessions or while the wallet
-     * was offline.
-     * 
-     * @category Wallet Events
-     */
-    export type IDiscoveryEvent = TransactionRecord;
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} when node is syncing and processing cryptographic proofs.
-     * 
-     * @category Wallet Events
-     */
-    export interface ISyncProofEvent {
-        level : number;
-    }
-    
-
-
-
-    /**
-     * 
-     * @category Wallet Events
-     */
-    export interface ISyncState {
-        event : string;
-        data? : ISyncProofEvent | ISyncHeadersEvent | ISyncBlocksEvent | ISyncUtxoSyncEvent | ISyncTrustSyncEvent;
-    }
-    
-    /**
-     * 
-     * @category Wallet Events
-     */
-    export interface ISyncStateEvent {
-        syncState : ISyncState;
     }
     
 
@@ -4340,12 +4387,13 @@ export enum TransactionKind {
 
 
     /**
-     * Emitted by {@link Wallet} when the wallet has created a private key.
+     * Emitted by {@link UtxoProcessor} when node is syncing cryptographic trust data as a part of the IBD (Initial Block Download) process.
      * 
      * @category Wallet Events
      */
-    export interface IPrvKeyDataCreateEvent {
-        prvKeyDataInfo : IPrvKeyDataInfo;
+    export interface ISyncTrustSyncEvent {
+        processed : number;
+        total : number;
     }
     
 
@@ -4368,6 +4416,84 @@ export enum TransactionKind {
             feerate: bigint,
             seconds: bigint,
         },
+    }
+    
+
+
+    /**
+     * Emitted by {@link Wallet} when the wallet is successfully opened.
+     * 
+     * @category Wallet Events
+     */
+    export interface IWalletOpenEvent {
+        walletDescriptor : IWalletDescriptor;
+        accountDescriptors : IAccountDescriptor[];
+    }
+    
+
+
+    /**
+     * Emitted by {@link Wallet} when it opens and contains an optional anti-phishing 'hint' set by the user.
+     * 
+     * @category Wallet Events
+     */
+    export interface IWalletHintEvent {
+        hint? : string;
+    }
+    
+
+
+
+    /**
+     * 
+     * @category Wallet Events
+     */
+    export interface ISyncState {
+        event : string;
+        data? : ISyncProofEvent | ISyncHeadersEvent | ISyncBlocksEvent | ISyncUtxoSyncEvent | ISyncTrustSyncEvent | ISyncSmtSyncEvent;
+    }
+    
+    /**
+     * 
+     * @category Wallet Events
+     */
+    export interface ISyncStateEvent {
+        syncState : ISyncState;
+    }
+    
+
+
+    /**
+     * Emitted by {@link UtxoProcessor} when it detects that connected node does not have UTXO index enabled.
+     * 
+     * @category Wallet Events
+     */
+    export interface IUtxoIndexNotEnabledEvent {
+        url? : string;
+    }
+    
+
+
+    /**
+     * Emitted by {@link UtxoProcessor} when it disconnects from RPC.
+     * 
+     * @category Wallet Events
+     */
+    export interface IDisconnectEvent {
+        networkId : string;
+        url? : string;
+    }
+    
+
+
+    /**
+     * Emitted by {@link UtxoProcessor} when it negotiates a successful RPC connection.
+     * 
+     * @category Wallet Events
+     */
+    export interface IConnectEvent {
+        networkId : string;
+        url? : string;
     }
     
 
@@ -4473,6 +4599,55 @@ export enum TransactionKind {
 
 
     /**
+     * Emitted by {@link UtxoProcessor} when node is syncing the UTXO set as a part of the IBD (Initial Block Download) process.
+     * 
+     * @category Wallet Events
+     */
+    export interface ISyncUtxoSyncEvent {
+        chunks : number;
+        total : number;
+    }
+    
+
+
+    /**
+     * Emitted by {@link UtxoProcessor} when node is syncing blocks as a part of the IBD (Initial Block Download) process.
+     * 
+     * @category Wallet Events
+     */
+    export interface ISyncBlocksEvent {
+        blocks : number;
+        progress : number;
+    }
+    
+
+
+    /**
+     * Emitted by {@link UtxoProcessor} on DAA score change.
+     * 
+     * @category Wallet Events
+     */
+    export interface IDaaScoreChangeEvent {
+        currentDaaScore : number;
+    }
+    
+
+
+    /**
+     * Emitted by {@link UtxoProcessor} indicating a non-recoverable internal error.
+     * If such event is emitted, the application should stop the UtxoProcessor
+     * and restart all related subsystem. This event is emitted when the UtxoProcessor
+     * encounters a critical condition such as "out of memory".
+     * 
+     * @category Wallet Events
+     */
+    export interface IUtxoProcErrorEvent {
+        message : string;
+    }
+    
+
+
+    /**
      * Emitted by {@link UtxoProcessor} after successfully opening an RPC
      * connection to the Kaspa node. This event contains general information
      * about the Kaspa node.
@@ -4489,6 +4664,54 @@ export enum TransactionKind {
 
 
     /**
+     * Emitted by {@link Wallet} when an account data has been updated.
+     * This event signifies a chance in the internal account state that
+     * includes new address generation.
+     * 
+     * @category Wallet Events
+     */
+    export interface IAccountUpdateEvent {
+        accountDescriptor : IAccountDescriptor;
+    }
+    
+
+
+    /**
+     * Emitted by {@link Wallet} when an account has been created.
+     * 
+     * @category Wallet Events
+     */
+    export interface IAccountCreateEvent {
+        accountDescriptor : IAccountDescriptor;
+    }
+    
+
+
+    /**
+     * Emitted by {@link Wallet} when an account has been selected.
+     * This event is used internally in Rust SDK to track currently
+     * selected account in the Rust CLI wallet.
+     * 
+     * @category Wallet Events
+     */
+    export interface IAccountSelectionEvent {
+        id? : HexString;
+    }
+    
+
+
+    /**
+     * Emitted by {@link Wallet} when an account has been deactivated.
+     * 
+     * @category Wallet Events
+     */
+    export interface IAccountDeactivationEvent {
+        ids : HexString[];
+    }
+    
+
+
+    /**
      * Emitted by {@link Wallet} when an account has been activated.
      * 
      * @category Wallet Events
@@ -4500,35 +4723,46 @@ export enum TransactionKind {
 
 
     /**
-     * Emitted by {@link UtxoContext} when detecting a new coinbase transaction.
-     * Transactions are kept in "stasis" for the half of the coinbase maturity DAA period.
-     * A wallet should ignore these transactions until they are re-broadcasted
-     * via the "pending" event.
+     * Emitted by {@link Wallet} when the wallet has created a private key.
      * 
      * @category Wallet Events
      */
-    export type IStasisEvent = TransactionRecord;
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} when it detects that connected node does not have UTXO index enabled.
-     * 
-     * @category Wallet Events
-     */
-    export interface IUtxoIndexNotEnabledEvent {
-        url? : string;
+    export interface IPrvKeyDataCreateEvent {
+        prvKeyDataInfo : IPrvKeyDataInfo;
     }
     
 
 
     /**
-     * Emitted by {@link UtxoProcessor} on DAA score change.
+     * Emitted by {@link UtxoProcessor} when node is syncing headers as a part of the IBD (Initial Block Download) process.
      * 
      * @category Wallet Events
      */
-    export interface IDaaScoreChangeEvent {
-        currentDaaScore : number;
+    export interface ISyncHeadersEvent {
+        headers : number;
+        progress : number;
+    }
+    
+
+
+    /**
+     * Emitted by {@link UtxoProcessor} when node is syncing and processing cryptographic proofs.
+     * 
+     * @category Wallet Events
+     */
+    export interface ISyncProofEvent {
+        level : number;
+    }
+    
+
+
+    /**
+     * Emitted when detecting a general error condition.
+     * 
+     * @category Wallet Events
+     */
+    export interface IErrorEvent {
+        message : string;
     }
     
 
@@ -4549,6 +4783,26 @@ export enum TransactionKind {
 
 
     /**
+     * Emitted by {@link UtxoContext} when detecting a new transaction during
+     * the initialization phase. Discovery transactions indicate that UTXOs
+     * have been discovered during the initial UTXO scan.
+     * 
+     * When receiving such notifications, the application should check its 
+     * internal storage to see if the transaction already exists. If it doesn't,
+     * it should create a correspond in record and notify the user of a new
+     * transaction.
+     * 
+     * This event is emitted when an address has existing UTXO entries that
+     * may have been received during previous sessions or while the wallet
+     * was offline.
+     * 
+     * @category Wallet Events
+     */
+    export type IDiscoveryEvent = TransactionRecord;
+    
+
+
+    /**
      * Emitted by {@link UtxoContext} when transaction is considered to be confirmed.
      * This notification will be followed by the "balance" event.
      * 
@@ -4559,72 +4813,27 @@ export enum TransactionKind {
 
 
     /**
-     * Emitted when detecting a general error condition.
+     * Emitted by {@link UtxoContext} when detecting a new coinbase transaction.
+     * Transactions are kept in "stasis" for the half of the coinbase maturity DAA period.
+     * A wallet should ignore these transactions until they are re-broadcasted
+     * via the "pending" event.
      * 
      * @category Wallet Events
      */
-    export interface IErrorEvent {
-        message : string;
-    }
+    export type IStasisEvent = TransactionRecord;
     
 
 
     /**
-     * Emitted by {@link UtxoProcessor} when node is syncing the UTXO set as a part of the IBD (Initial Block Download) process.
+     * Emitted by {@link UtxoContext} when detecting a reorg transaction condition.
+     * A transaction is considered reorg if it has been removed from the UTXO set
+     * as a part of the network reorg process. Transactions notified with this event
+     * should be considered as invalid and should be removed from the application state.
+     * Associated UTXOs will be automatically removed from the UtxoContext state.
      * 
      * @category Wallet Events
      */
-    export interface ISyncUtxoSyncEvent {
-        chunks : number;
-        total : number;
-    }
-    
-
-
-    /**
-     * Emitted by {@link Wallet} when it opens and contains an optional anti-phishing 'hint' set by the user.
-     * 
-     * @category Wallet Events
-     */
-    export interface IWalletHintEvent {
-        hint? : string;
-    }
-    
-
-
-    /**
-     * Emitted by {@link Wallet} when the wallet is successfully opened.
-     * 
-     * @category Wallet Events
-     */
-    export interface IWalletOpenEvent {
-        walletDescriptor : IWalletDescriptor;
-        accountDescriptors : IAccountDescriptor[];
-    }
-    
-
-
-    /**
-     * Emitted by {@link Wallet} when an account data has been updated.
-     * This event signifies a chance in the internal account state that
-     * includes new address generation.
-     * 
-     * @category Wallet Events
-     */
-    export interface IAccountUpdateEvent {
-        accountDescriptor : IAccountDescriptor;
-    }
-    
-
-
-    /**
-     * Emitted by {@link Wallet} when an account has been deactivated.
-     * 
-     * @category Wallet Events
-     */
-    export interface IAccountDeactivationEvent {
-        ids : HexString[];
-    }
+    export type IReorgEvent = TransactionRecord;
     
 
 
@@ -4638,143 +4847,22 @@ export enum TransactionKind {
     
 
 
-    /**
-     * Emitted by {@link Wallet} when an account has been created.
-     * 
-     * @category Wallet Events
-     */
-    export interface IAccountCreateEvent {
-        accountDescriptor : IAccountDescriptor;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} when node is syncing headers as a part of the IBD (Initial Block Download) process.
-     * 
-     * @category Wallet Events
-     */
-    export interface ISyncHeadersEvent {
-        headers : number;
-        progress : number;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} when it negotiates a successful RPC connection.
-     * 
-     * @category Wallet Events
-     */
-    export interface IConnectEvent {
-        networkId : string;
-        url? : string;
-    }
-    
-
-
-    /**
-     * Emitted by {@link UtxoProcessor} indicating a non-recoverable internal error.
-     * If such event is emitted, the application should stop the UtxoProcessor
-     * and restart all related subsystem. This event is emitted when the UtxoProcessor
-     * encounters a critical condition such as "out of memory".
-     * 
-     * @category Wallet Events
-     */
-    export interface IUtxoProcErrorEvent {
-        message : string;
-    }
-    
-
-
 /**
- * Configuration for the transaction {@link Generator}. This interface
- * allows you to specify UTXO sources, transaction outputs, change address,
- * priority fee, and other transaction parameters.
  * 
- * If the total number of UTXOs needed to satisfy the transaction outputs
- * exceeds maximum allowed number of UTXOs per transaction (limited by
- * the maximum transaction mass), the {@link Generator} will produce 
- * multiple chained transactions to the change address and then used these
- * transactions as a source for the "final" transaction.
  * 
- * @see 
- *      {@link kaspaToSompi},
- *      {@link Generator}, 
- *      {@link PendingTransaction}, 
- *      {@link UtxoContext}, 
- *      {@link UtxoEntry},
- *      {@link createTransactions},
- *      {@link estimateTransactions}
  * @category Wallet SDK
+ * 
  */
-interface IGeneratorSettingsObject {
-    /** 
-     * Final transaction outputs (do not supply change transaction).
-     * 
-     * Typical usage: { address: "kaspa:...", amount: 1000n }
-     */
-    outputs: PaymentOutput | IPaymentOutput[];
-    /** 
-     * Address to be used for change, if any. 
-     */
-    changeAddress: Address | string;
-    /**
-     * Fee rate in SOMPI per 1 gram of mass.
-     * 
-     * Fee rate is applied to all transactions generated by the {@link Generator}.
-     * This includes batch and final transactions. If not set, the fee rate is 
-     * not applied.
-     */
-    feeRate?: number;
-    /** 
-     * Priority fee in SOMPI.
-     * 
-     * If supplying `bigint` value, it will be interpreted as a sender-pays fee.
-     * Alternatively you can supply an object with `amount` and `source` properties
-     * where `source` contains the {@link FeeSource} enum.
-     * 
-     * **IMPORTANT:* When sending an outbound transaction (transaction that
-     * contains outputs), the `priorityFee` must be set, even if it is zero.
-     * However, if the transaction is missing outputs (and thus you are
-     * creating a compound transaction against your change address),
-     * `priorityFee` should not be set (i.e. it should be `undefined`).
-     * 
-     * @see {@link IFees}, {@link FeeSource}
-     */
-    priorityFee?: IFees | bigint;
-    /**
-     * UTXO entries to be used for the transaction. This can be an
-     * array of UtxoEntry instances, objects matching {@link IUtxoEntry}
-     * interface, or a {@link UtxoContext} instance.
-     */
-    entries: IUtxoEntry[] | UtxoEntryReference[] | UtxoContext;
-    /**
-     * Optional UTXO entries that will be consumed before those available in `entries`.
-     * You can use this property to apply custom input selection logic.
-     * Please note that these inputs are consumed first, then `entries` are consumed
-     * to generate a desirable transaction output amount.  If transaction mass
-     * overflows, these inputs will be consumed into a batch/sweep transaction
-     * where the destination if the `changeAddress`.
-     */
-    priorityEntries?: IUtxoEntry[] | UtxoEntryReference[],
-    /**
-     * Optional number of signature operations in the transaction.
-     */
-    sigOpCount?: number;
-    /**
-     * Optional minimum number of signatures required for the transaction.
-     */
-    minimumSignatures?: number;
-    /**
-     * Optional data payload to be included in the transaction.
-     */
-    payload?: Uint8Array | HexString;
-
-    /**
-     * Optional NetworkId or network id as string (i.e. `mainnet` or `testnet-11`). Required when {@link IGeneratorSettingsObject.entries} is array
-     */
-    networkId?: NetworkId | string
+export enum TransactionKind {
+    Reorg = "reorg",
+    Stasis = "stasis",
+    Batch = "batch",
+    Change = "change",
+    Incoming = "incoming",
+    Outgoing = "outgoing",
+    External = "external",
+    TransferIncoming = "transfer-incoming",
+    TransferOutgoing = "transfer-outgoing",
 }
 
 
@@ -4814,6 +4902,132 @@ export type HexString = string;
 
 
 
+        interface RpcClient {
+            /**
+            * @param {RpcEventCallback} callback
+            */
+            addEventListener(callback:RpcEventCallback): void;
+            /**
+            * @param {RpcEventType} event
+            * @param {RpcEventCallback} [callback]
+            */
+            addEventListener<M extends keyof RpcEventMap>(
+                event: M,
+                callback: (eventData: RpcEventMap[M]) => void
+            )
+        }
+
+
+    /**
+     * RPC client configuration options
+     *
+     * @category Node RPC
+     */
+    export interface IRpcConfig {
+        /**
+         * An instance of the {@link Resolver} class to use for an automatic public node lookup.
+         * If supplying a resolver, the `url` property is ignored.
+         */
+        resolver? : Resolver,
+        /**
+         * URL for wRPC node endpoint
+         */
+        url?: string;
+        /**
+         * RPC encoding: `borsh` or `json` (default is `borsh`)
+         */
+        encoding?: Encoding;
+        /**
+         * Network identifier: `mainnet`, `testnet-10` etc.
+         * `networkId` is required when using a resolver.
+         */
+        networkId?: NetworkId | string;
+    }
+    
+
+
+    /**
+     * RPC Resolver connection options
+     * 
+     * @category Node RPC
+     */
+    export interface IResolverConnect {
+        /**
+         * RPC encoding: `borsh` (default) or `json`
+         */
+        encoding?: Encoding | string;
+        /**
+         * Network identifier: `mainnet` or `testnet-11` etc.
+         */
+        networkId?: NetworkId | string;
+    }
+    
+
+
+    /**
+     * RPC Resolver configuration options
+     * 
+     * @category Node RPC
+     */
+    export interface IResolverConfig {
+        /**
+         * Optional URLs for one or multiple resolvers.
+         */
+        urls?: string[];
+        /**
+         * Use strict TLS for RPC connections.
+         * If not set or `false` (default), the resolver will
+         * provide the best available connection regardless of
+         * whether this connection supports TLS or not.
+         * If set to `true`, the resolver will only provide
+         * TLS-enabled connections.
+         * 
+         * This setting is ignored in the browser environment
+         * when the browser navigator location is `https`.
+         * In which case the resolver will always use TLS-enabled
+         * connections.
+         */
+        tls?: boolean;
+    }
+    
+
+
+    /**
+     * New block template notification event is produced when a new block
+     * template is generated for mining in the Kaspa BlockDAG.
+     * 
+     * @category Node RPC
+     */
+    export interface INewBlockTemplate {
+        [key: string]: any;
+    }
+    
+
+
+    /**
+     * Pruning point UTXO set override notification event is produced when the
+     * UTXO set override for the pruning point changes in the Kaspa BlockDAG.
+     * 
+     * @category Node RPC
+     */
+    export interface IPruningPointUtxoSetOverride {
+        [key: string]: any;
+    }
+    
+
+
+    /**
+     * Virtual DAA score changed notification event is produced when the virtual
+     * Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
+     * 
+     * @category Node RPC
+     */
+    export interface IVirtualDaaScoreChanged {
+        [key: string]: any;
+    }
+    
+
+
     /**
      * Sink blue score changed notification event is produced when the blue
      * score of the sink block changes in the Kaspa BlockDAG.
@@ -4827,12 +5041,62 @@ export type HexString = string;
 
 
     /**
+     * UTXOs changed notification event is produced when the set
+     * of unspent transaction outputs (UTXOs) changes in the
+     * Kaspa BlockDAG. The event notification is scoped to the
+     * monitored list of addresses specified during the subscription.
+     * 
+     * @category Node RPC
+     */
+    export interface IUtxosChanged {
+        [key: string]: any;
+    }
+    
+
+
+    /**
+     * Finality conflict resolved notification event is produced when a finality
+     * conflict in the Kaspa BlockDAG is resolved.
+     * 
+     * @category Node RPC
+     */
+    export interface IFinalityConflictResolved {
+        [key: string]: any;
+    }
+    
+
+
+    /**
      * Finality conflict notification event is produced when a finality
      * conflict occurs in the Kaspa BlockDAG.
      * 
      * @category Node RPC
      */
     export interface IFinalityConflict {
+        [key: string]: any;
+    }
+    
+
+
+    /**
+     * Virtual chain changed notification event is produced when the virtual
+     * chain changes in the Kaspa BlockDAG.
+     * 
+     * @category Node RPC
+     */
+    export interface IVirtualChainChanged {
+        [key: string]: any;
+    }
+    
+
+
+    /**
+     * Block added notification event is produced when a new
+     * block is added to the Kaspa BlockDAG.
+     * 
+     * @category Node RPC
+     */
+    export interface IBlockAdded {
         [key: string]: any;
     }
     
@@ -4923,182 +5187,6 @@ export type RpcEventCallback = (event: RpcEvent) => void;
 
 
 
-    /**
-     * UTXOs changed notification event is produced when the set
-     * of unspent transaction outputs (UTXOs) changes in the
-     * Kaspa BlockDAG. The event notification is scoped to the
-     * monitored list of addresses specified during the subscription.
-     * 
-     * @category Node RPC
-     */
-    export interface IUtxosChanged {
-        [key: string]: any;
-    }
-    
-
-
-    /**
-     * Pruning point UTXO set override notification event is produced when the
-     * UTXO set override for the pruning point changes in the Kaspa BlockDAG.
-     * 
-     * @category Node RPC
-     */
-    export interface IPruningPointUtxoSetOverride {
-        [key: string]: any;
-    }
-    
-
-
-    /**
-     * Finality conflict resolved notification event is produced when a finality
-     * conflict in the Kaspa BlockDAG is resolved.
-     * 
-     * @category Node RPC
-     */
-    export interface IFinalityConflictResolved {
-        [key: string]: any;
-    }
-    
-
-
-    /**
-     * Block added notification event is produced when a new
-     * block is added to the Kaspa BlockDAG.
-     * 
-     * @category Node RPC
-     */
-    export interface IBlockAdded {
-        [key: string]: any;
-    }
-    
-
-
-    /**
-     * Virtual DAA score changed notification event is produced when the virtual
-     * Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
-     * 
-     * @category Node RPC
-     */
-    export interface IVirtualDaaScoreChanged {
-        [key: string]: any;
-    }
-    
-
-
-    /**
-     * Virtual chain changed notification event is produced when the virtual
-     * chain changes in the Kaspa BlockDAG.
-     * 
-     * @category Node RPC
-     */
-    export interface IVirtualChainChanged {
-        [key: string]: any;
-    }
-    
-
-
-    /**
-     * New block template notification event is produced when a new block
-     * template is generated for mining in the Kaspa BlockDAG.
-     * 
-     * @category Node RPC
-     */
-    export interface INewBlockTemplate {
-        [key: string]: any;
-    }
-    
-
-
-    /**
-     * RPC client configuration options
-     *
-     * @category Node RPC
-     */
-    export interface IRpcConfig {
-        /**
-         * An instance of the {@link Resolver} class to use for an automatic public node lookup.
-         * If supplying a resolver, the `url` property is ignored.
-         */
-        resolver? : Resolver,
-        /**
-         * URL for wRPC node endpoint
-         */
-        url?: string;
-        /**
-         * RPC encoding: `borsh` or `json` (default is `borsh`)
-         */
-        encoding?: Encoding;
-        /**
-         * Network identifier: `mainnet`, `testnet-10` etc.
-         * `networkId` is required when using a resolver.
-         */
-        networkId?: NetworkId | string;
-    }
-    
-
-
-        interface RpcClient {
-            /**
-            * @param {RpcEventCallback} callback
-            */
-            addEventListener(callback:RpcEventCallback): void;
-            /**
-            * @param {RpcEventType} event
-            * @param {RpcEventCallback} [callback]
-            */
-            addEventListener<M extends keyof RpcEventMap>(
-                event: M,
-                callback: (eventData: RpcEventMap[M]) => void
-            )
-        }
-
-
-    /**
-     * RPC Resolver configuration options
-     * 
-     * @category Node RPC
-     */
-    export interface IResolverConfig {
-        /**
-         * Optional URLs for one or multiple resolvers.
-         */
-        urls?: string[];
-        /**
-         * Use strict TLS for RPC connections.
-         * If not set or `false` (default), the resolver will
-         * provide the best available connection regardless of
-         * whether this connection supports TLS or not.
-         * If set to `true`, the resolver will only provide
-         * TLS-enabled connections.
-         * 
-         * This setting is ignored in the browser environment
-         * when the browser navigator location is `https`.
-         * In which case the resolver will always use TLS-enabled
-         * connections.
-         */
-        tls?: boolean;
-    }
-    
-
-
-    /**
-     * RPC Resolver connection options
-     * 
-     * @category Node RPC
-     */
-    export interface IResolverConnect {
-        /**
-         * RPC encoding: `borsh` (default) or `json`
-         */
-        encoding?: Encoding | string;
-        /**
-         * Network identifier: `mainnet` or `testnet-11` etc.
-         */
-        networkId?: NetworkId | string;
-    }
-    
-
-
 /**
  * Interface for configuring workflow-rs WASM32 bindings.
  * 
@@ -5116,21 +5204,6 @@ export interface IWASM32BindingsConfig {
     validateClassNames : boolean;
 }
 
-
-
-
-        /**
-         * `WebSocketConfig` is used to configure the `WebSocket`.
-         * 
-         * @category WebSocket
-         */
-        export interface IWebSocketConfig {
-            /** Maximum size of the WebSocket message. */
-            maxMessageSize: number,
-            /** Maximum size of the WebSocket frame. */
-            maxFrameSize: number,
-        }
-        
 
 
 
@@ -5165,6 +5238,21 @@ export interface IWASM32BindingsConfig {
              * A custom retry interval in milliseconds.
              */
             retryInterval?: number,
+        }
+        
+
+
+
+        /**
+         * `WebSocketConfig` is used to configure the `WebSocket`.
+         * 
+         * @category WebSocket
+         */
+        export interface IWebSocketConfig {
+            /** Maximum size of the WebSocket message. */
+            maxMessageSize: number,
+            /** Maximum size of the WebSocket frame. */
+            maxFrameSize: number,
         }
         
 
@@ -5490,6 +5578,27 @@ export class DerivationPath {
    */
   isEmpty(): boolean;
 }
+/**
+ * Result of finalizing an ZkScriptBuilder.
+ *
+ * `sigScript` is the spending script — set this on the transaction input.
+ * `redeemScript` is the inner commit script — hash this with
+ * `pay_to_script_hash_script` to derive the P2SH script-public-key.
+ */
+export class FinalizedR0Script {
+  private constructor();
+/**
+** Return copy of self without private attributes.
+*/
+  toJSON(): Object;
+/**
+* Return stringified version of self.
+*/
+  toString(): string;
+  free(): void;
+  readonly sigScript: HexString;
+  readonly redeemScript: HexString;
+}
 export class FormatInputPathObject {
   free(): void;
   constructor(base?: string | null, dir?: string | null, ext?: string | null, name?: string | null, root?: string | null);
@@ -5551,13 +5660,13 @@ export class FormatInputPathObject {
  */
 export class Generator {
   free(): void;
-  constructor(args: IGeneratorSettingsObject);
   /**
    * Generate next transaction
    */
   next(): Promise<any>;
-  summary(): GeneratorSummary;
   estimate(): Promise<GeneratorSummary>;
+  constructor(args: IGeneratorSettingsObject);
+  summary(): GeneratorSummary;
 }
 /**
  *
@@ -5960,6 +6069,23 @@ export class PendingTransaction {
   toString(): string;
   free(): void;
   /**
+   * Submit transaction to the supplied [`RpcClient`]
+   * **IMPORTANT:** This method will remove UTXOs from the associated
+   * {@link UtxoContext} if one was used to create the transaction
+   * and will return UTXOs back to {@link UtxoContext} in case of
+   * a failed submission.
+   *
+   * # Important
+   *
+   * Make sure to consume the returned `txid` value. Always invoke this method
+   * as follows `let txid = await pendingTransaction.submit(rpc);`. If you do not
+   * consume the returned value and the rpc object is temporary, the GC will
+   * collect the `rpc` object passed to submit() potentially causing a panic.
+   *
+   * @see {@link RpcClient.submitTransaction}
+   */
+  submit(wasm_rpc_client: RpcClient): Promise<string>;
+  /**
    * Sets a signature to the input at the specified index.
    */
   fillInput(input_index: number, signature_script: HexString | Uint8Array): void;
@@ -6001,23 +6127,6 @@ export class PendingTransaction {
    * raw private key bytes (encoded as `Uint8Array` or as hex strings)
    */
   sign(js_value: (PrivateKey | HexString | Uint8Array)[], check_fully_signed?: boolean | null): void;
-  /**
-   * Submit transaction to the supplied [`RpcClient`]
-   * **IMPORTANT:** This method will remove UTXOs from the associated
-   * {@link UtxoContext} if one was used to create the transaction
-   * and will return UTXOs back to {@link UtxoContext} in case of
-   * a failed submission.
-   *
-   * # Important
-   *
-   * Make sure to consume the returned `txid` value. Always invoke this method
-   * as follows `let txid = await pendingTransaction.submit(rpc);`. If you do not
-   * consume the returned value and the rpc object is temporary, the GC will
-   * collect the `rpc` object passed to submit() potentially causing a panic.
-   *
-   * @see {@link RpcClient.submitTransaction}
-   */
-  submit(wasm_rpc_client: RpcClient): Promise<string>;
   /**
    * List of unique addresses used by transaction inputs.
    * This method can be used to determine addresses used by transaction inputs
@@ -6112,6 +6221,10 @@ export class PoW {
 export class PrivateKey {
   free(): void;
   /**
+   * Create a new [`PrivateKey`] from a hex-encoded string.
+   */
+  constructor(key: string);
+  /**
    * Get the [`Address`] of the PublicKey generated from this PrivateKey.
    * Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
    * to determine the prefix of the address.
@@ -6134,10 +6247,6 @@ export class PrivateKey {
    * Returns the [`PrivateKey`] key encoded as a hex string.
    */
   toString(): string;
-  /**
-   * Create a new [`PrivateKey`] from a hex-encoded string.
-   */
-  constructor(key: string);
 }
 /**
  *
@@ -6287,6 +6396,26 @@ export class PublicKeyGenerator {
   toString(): string;
 }
 /**
+ * The receipt-derived succinct witness items, hex-encoded, in the order the
+ * verifier consumes them (the journal is caller-owned and excluded).
+ */
+export class R0SuccinctWitnessParts {
+  private constructor();
+/**
+** Return copy of self without private attributes.
+*/
+  toJSON(): Object;
+/**
+* Return stringified version of self.
+*/
+  toString(): string;
+  free(): void;
+  readonly controlIndex: HexString;
+  readonly controlDigests: HexString;
+  readonly seal: HexString;
+  readonly claim: HexString;
+}
+/**
  *
  * Resolver is a client for obtaining public Kaspa wRPC URL.
  *
@@ -6325,14 +6454,6 @@ export class Resolver {
   toString(): string;
   free(): void;
   /**
-   * Creates a new Resolver client with the given
-   * configuration supplied as {@link IResolverConfig}
-   * interface. If not supplied, the default configuration
-   * containing a list of community-operated resolvers
-   * will be used.
-   */
-  constructor(args?: IResolverConfig | string[] | null);
-  /**
    * Connect to a public Kaspa wRPC endpoint for the given encoding and network identifier
    * supplied via {@link IResolverConnect} interface.
    * @see {@link IResolverConnect}, {@link RpcClient}
@@ -6348,6 +6469,14 @@ export class Resolver {
    * @see {@link Encoding}, {@link NetworkId}, {@link Node}
    */
   getNode(encoding: Encoding, network_id: NetworkId | string): Promise<NodeDescriptor>;
+  /**
+   * Creates a new Resolver client with the given
+   * configuration supplied as {@link IResolverConfig}
+   * interface. If not supplied, the default configuration
+   * containing a list of community-operated resolvers
+   * will be used.
+   */
+  constructor(args?: IResolverConfig | string[] | null);
   /**
    * List of public Kaspa Resolver URLs.
    */
@@ -6450,10 +6579,6 @@ export class RpcClient {
   toString(): string;
   free(): void;
   /**
-   * Disconnect from the Kaspa RPC server.
-   */
-  disconnect(): Promise<void>;
-  /**
    * Retrieves multiple blocks from the Kaspa BlockDAG.
    * Returned information: List of block information.
    * @see {@link IGetBlocksRequest}, {@link IGetBlocksResponse}
@@ -6475,12 +6600,6 @@ export class RpcClient {
    * @throws `string` on an RPC error or a server-side error.
    */
   getMetrics(request?: IGetMetricsRequest | null): Promise<IGetMetricsResponse>;
-  static defaultPort(encoding: Encoding, network: NetworkType | NetworkId | string): number;
-  /**
-   * Set the resolver for the RPC client.
-   * This setting will take effect on the next connection.
-   */
-  setResolver(resolver: Resolver): void;
   /**
    * Submits a block to the Kaspa network.
    * Returned information: None.
@@ -6489,24 +6608,12 @@ export class RpcClient {
    */
   submitBlock(request: ISubmitBlockRequest): Promise<ISubmitBlockResponse>;
   /**
-   * Triggers a disconnection on the underlying WebSocket
-   * if the WebSocket is in connected state.
-   * This is intended for debug purposes only.
-   * Can be used to test application reconnection logic.
-   */
-  triggerAbort(): void;
-  /**
    * Retrieves information about a subnetwork in the Kaspa BlockDAG.
    * Returned information: Subnetwork information.
    * @see {@link IGetSubnetworkRequest}, {@link IGetSubnetworkResponse}
    * @throws `string` on an RPC error, a server-side error or when supplying incorrect arguments.
    */
   getSubnetwork(request: IGetSubnetworkRequest): Promise<IGetSubnetworkResponse>;
-  /**
-   * Set the network id for the RPC client.
-   * This setting will take effect on the next connection.
-   */
-  setNetworkId(network_id: NetworkId | string): void;
   /**
    * Retrieves the current number of blocks in the Kaspa BlockDAG.
    * This is not a block count, not a "block height" and can not be
@@ -6614,40 +6721,12 @@ export class RpcClient {
    */
   getSinkBlueScore(request?: IGetSinkBlueScoreRequest | null): Promise<IGetSinkBlueScoreResponse>;
   /**
-   * Manage subscription for a virtual DAA score changed notification event.
-   * Virtual DAA score changed notification event is produced when the virtual
-   * Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
+   * Retrieves reward information for a block.
+   * Returned information: block color, confirmation count, reward, merging chain block, and header.
+   * @see {@link IGetBlockRewardInfoRequest}, {@link IGetBlockRewardInfoResponse}
+   * @throws `string` on an RPC error, a server-side error or when supplying incorrect arguments.
    */
-  subscribeVirtualDaaScoreChanged(): Promise<void>;
-  /**
-   *
-   * Unregister a single event listener callback from all events.
-   *
-   *
-   */
-  clearEventListener(callback: RpcEventCallback): void;
-  /**
-   *
-   * Unregister an event listener.
-   * This function will remove the callback for the specified event.
-   * If the `callback` is not supplied, all callbacks will be
-   * removed for the specified event.
-   *
-   * @see {@link RpcClient.addEventListener}
-   */
-  removeEventListener(event: RpcEventType | string, callback?: RpcEventCallback | null): void;
-  /**
-   * Manage subscription for a block added notification event.
-   * Block added notification event is produced when a new
-   * block is added to the Kaspa BlockDAG.
-   */
-  subscribeBlockAdded(): Promise<void>;
-  /**
-   * Manage subscription for a virtual DAA score changed notification event.
-   * Virtual DAA score changed notification event is produced when the virtual
-   * Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
-   */
-  unsubscribeVirtualDaaScoreChanged(): Promise<void>;
+  getBlockRewardInfo(request: IGetBlockRewardInfoRequest): Promise<IGetBlockRewardInfoResponse>;
   /**
    * Retrieves the balance of a specific address in the Kaspa BlockDAG.
    * Returned information: Balance of the address.
@@ -6685,15 +6764,6 @@ export class RpcClient {
    */
   getUtxoReturnAddress(request: IGetUtxoReturnAddressRequest): Promise<IGetUtxoReturnAddressResponse>;
   /**
-   * Subscribe for a UTXOs changed notification event.
-   * UTXOs changed notification event is produced when the set
-   * of unspent transaction outputs (UTXOs) changes in the
-   * Kaspa BlockDAG. The event notification will be scoped to the
-   * provided list of addresses.
-   */
-  subscribeUtxosChanged(addresses: (Address | string)[]): Promise<void>;
-  unsubscribeBlockAdded(): Promise<void>;
-  /**
    * Retrieves balances for multiple addresses in the Kaspa BlockDAG.
    * Returned information: Balances of the addresses.
    * @see {@link IGetBalancesByAddressesRequest}, {@link IGetBalancesByAddressesResponse}
@@ -6708,22 +6778,6 @@ export class RpcClient {
    */
   resolveFinalityConflict(request: IResolveFinalityConflictRequest): Promise<IResolveFinalityConflictResponse>;
   /**
-   * Unsubscribe from UTXOs changed notification event
-   * for a specific set of addresses.
-   */
-  unsubscribeUtxosChanged(addresses: (Address | string)[]): Promise<void>;
-  /**
-   *
-   * Unregister all notification callbacks for all events.
-   */
-  removeAllEventListeners(): void;
-  /**
-   * Manage subscription for a finality conflict notification event.
-   * Finality conflict notification event is produced when a finality
-   * conflict occurs in the Kaspa BlockDAG.
-   */
-  subscribeFinalityConflict(): Promise<void>;
-  /**
    * Retrieves the virtual chain corresponding to a specified block hash.
    * Returned information: Virtual chain information.
    * @see {@link IGetVirtualChainFromBlockRequest}, {@link IGetVirtualChainFromBlockResponse}
@@ -6731,18 +6785,11 @@ export class RpcClient {
    */
   getVirtualChainFromBlock(request: IGetVirtualChainFromBlockRequest): Promise<IGetVirtualChainFromBlockResponse>;
   /**
-   * Manage subscription for a new block template notification event.
-   * New block template notification event is produced when a new block
-   * template is generated for mining in the Kaspa BlockDAG.
-   */
-  subscribeNewBlockTemplate(): Promise<void>;
-  /**
    * Feerate estimates (experimental)
    * @see {@link IGetFeeEstimateExperimentalRequest}, {@link IGetFeeEstimateExperimentalResponse}
    * @throws `string` on an RPC error, a server-side error or when supplying incorrect arguments.
    */
   getFeeEstimateExperimental(request: IGetFeeEstimateExperimentalRequest): Promise<IGetFeeEstimateExperimentalResponse>;
-  unsubscribeFinalityConflict(): Promise<void>;
   /**
    * Submits an RBF transaction to the Kaspa network.
    * Returned information: Submitted Transaction Id, Transaction that was replaced.
@@ -6750,7 +6797,6 @@ export class RpcClient {
    * @throws `string` on an RPC error, a server-side error or when supplying incorrect arguments.
    */
   submitTransactionReplacement(request: ISubmitTransactionReplacementRequest): Promise<ISubmitTransactionReplacementResponse>;
-  unsubscribeNewBlockTemplate(): Promise<void>;
   /**
    * Retrieves the virtual chain corresponding to a specified block hash.
    * Returned information: Virtual chain information. (Version 2)
@@ -6759,12 +6805,6 @@ export class RpcClient {
    * @throws `string` on an RPC error, a server-side error or when supplying incorrect arguments.
    */
   getVirtualChainFromBlockV2(request: IGetVirtualChainFromBlockV2Request): Promise<IGetVirtualChainFromBlockV2Response>;
-  /**
-   * Manage subscription for a virtual chain changed notification event.
-   * Virtual chain changed notification event is produced when the virtual
-   * chain changes in the Kaspa BlockDAG.
-   */
-  subscribeVirtualChainChanged(include_accepted_transaction_ids: boolean): Promise<void>;
   /**
    * Retrieves the estimated DAA (Difficulty Adjustment Algorithm)
    * score timestamp estimate.
@@ -6781,32 +6821,12 @@ export class RpcClient {
    */
   getMempoolEntriesByAddresses(request: IGetMempoolEntriesByAddressesRequest): Promise<IGetMempoolEntriesByAddressesResponse>;
   /**
-   * Manage subscription for a sink blue score changed notification event.
-   * Sink blue score changed notification event is produced when the blue
-   * score of the sink block changes in the Kaspa BlockDAG.
-   */
-  subscribeSinkBlueScoreChanged(): Promise<void>;
-  /**
-   * Manage subscription for a virtual chain changed notification event.
-   * Virtual chain changed notification event is produced when the virtual
-   * chain changes in the Kaspa BlockDAG.
-   */
-  unsubscribeVirtualChainChanged(include_accepted_transaction_ids: boolean): Promise<void>;
-  /**
    * Estimates the network's current hash rate in hashes per second.
    * Returned information: Estimated network hashes per second.
    * @see {@link IEstimateNetworkHashesPerSecondRequest}, {@link IEstimateNetworkHashesPerSecondResponse}
    * @throws `string` on an RPC error, a server-side error or when supplying incorrect arguments.
    */
   estimateNetworkHashesPerSecond(request: IEstimateNetworkHashesPerSecondRequest): Promise<IEstimateNetworkHashesPerSecondResponse>;
-  unsubscribeSinkBlueScoreChanged(): Promise<void>;
-  /**
-   * Manage subscription for a finality conflict resolved notification event.
-   * Finality conflict resolved notification event is produced when a finality
-   * conflict in the Kaspa BlockDAG is resolved.
-   */
-  subscribeFinalityConflictResolved(): Promise<void>;
-  unsubscribeFinalityConflictResolved(): Promise<void>;
   /**
    * Bans a peer from connecting to the Kaspa node for a specified duration.
    * Returned information: None.
@@ -6815,34 +6835,12 @@ export class RpcClient {
    */
   ban(request: IBanRequest): Promise<IBanResponse>;
   /**
-   * Manage subscription for a pruning point UTXO set override notification event.
-   * Pruning point UTXO set override notification event is produced when the
-   * UTXO set override for the pruning point changes in the Kaspa BlockDAG.
-   */
-  subscribePruningPointUtxoSetOverride(): Promise<void>;
-  unsubscribePruningPointUtxoSetOverride(): Promise<void>;
-  /**
-   *
-   * Create a new RPC client with optional {@link Encoding} and a `url`.
-   *
-   * @see {@link IRpcConfig} interface for more details.
-   */
-  constructor(config?: IRpcConfig | null);
-  /**
    * Tests the connection and responsiveness of a Kaspa node.
    * Returned information: None.
    * @see {@link IPingRequest}, {@link IPingResponse}
    * @throws `string` on an RPC error or a server-side error.
    */
   ping(request?: IPingRequest | null): Promise<IPingResponse>;
-  /**
-   * Stop background RPC services (automatically stopped when invoking {@link RpcClient.disconnect}).
-   */
-  stop(): Promise<void>;
-  /**
-   * Start background RPC services (automatically started when invoking {@link RpcClient.connect}).
-   */
-  start(): Promise<void>;
   /**
    * Unbans a previously banned peer, allowing it to connect
    * to the Kaspa node again.
@@ -6851,14 +6849,6 @@ export class RpcClient {
    * @throws `string` on an RPC error, a server-side error or when supplying incorrect arguments.
    */
   unban(request: IUnbanRequest): Promise<IUnbanResponse>;
-  /**
-   * Connect to the Kaspa RPC server. This function starts a background
-   * task that connects and reconnects to the server if the connection
-   * is terminated.  Use [`disconnect()`](Self::disconnect()) to
-   * terminate the connection.
-   * @see {@link IConnectOptions} interface for more details.
-   */
-  connect(args?: IConnectOptions | undefined | null): Promise<void>;
   /**
    * Adds a peer to the Kaspa node's list of known peers.
    * Returned information: None.
@@ -6899,6 +6889,106 @@ export class RpcClient {
    */
   getBlock(request: IGetBlockRequest): Promise<IGetBlockResponse>;
   /**
+   * Manage subscription for a block added notification event.
+   * Block added notification event is produced when a new
+   * block is added to the Kaspa BlockDAG.
+   */
+  subscribeBlockAdded(): Promise<void>;
+  unsubscribeBlockAdded(): Promise<void>;
+  /**
+   * Manage subscription for a finality conflict notification event.
+   * Finality conflict notification event is produced when a finality
+   * conflict occurs in the Kaspa BlockDAG.
+   */
+  subscribeFinalityConflict(): Promise<void>;
+  /**
+   * Manage subscription for a new block template notification event.
+   * New block template notification event is produced when a new block
+   * template is generated for mining in the Kaspa BlockDAG.
+   */
+  subscribeNewBlockTemplate(): Promise<void>;
+  unsubscribeFinalityConflict(): Promise<void>;
+  unsubscribeNewBlockTemplate(): Promise<void>;
+  /**
+   * Manage subscription for a sink blue score changed notification event.
+   * Sink blue score changed notification event is produced when the blue
+   * score of the sink block changes in the Kaspa BlockDAG.
+   */
+  subscribeSinkBlueScoreChanged(): Promise<void>;
+  unsubscribeSinkBlueScoreChanged(): Promise<void>;
+  /**
+   * Manage subscription for a finality conflict resolved notification event.
+   * Finality conflict resolved notification event is produced when a finality
+   * conflict in the Kaspa BlockDAG is resolved.
+   */
+  subscribeFinalityConflictResolved(): Promise<void>;
+  unsubscribeFinalityConflictResolved(): Promise<void>;
+  /**
+   * Manage subscription for a pruning point UTXO set override notification event.
+   * Pruning point UTXO set override notification event is produced when the
+   * UTXO set override for the pruning point changes in the Kaspa BlockDAG.
+   */
+  subscribePruningPointUtxoSetOverride(): Promise<void>;
+  unsubscribePruningPointUtxoSetOverride(): Promise<void>;
+  /**
+   * Manage subscription for a virtual DAA score changed notification event.
+   * Virtual DAA score changed notification event is produced when the virtual
+   * Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
+   */
+  subscribeVirtualDaaScoreChanged(): Promise<void>;
+  /**
+   * Manage subscription for a virtual DAA score changed notification event.
+   * Virtual DAA score changed notification event is produced when the virtual
+   * Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
+   */
+  unsubscribeVirtualDaaScoreChanged(): Promise<void>;
+  /**
+   * Subscribe for a UTXOs changed notification event.
+   * UTXOs changed notification event is produced when the set
+   * of unspent transaction outputs (UTXOs) changes in the
+   * Kaspa BlockDAG. The event notification will be scoped to the
+   * provided list of addresses.
+   */
+  subscribeUtxosChanged(addresses: (Address | string)[]): Promise<void>;
+  /**
+   * Unsubscribe from UTXOs changed notification event
+   * for a specific set of addresses.
+   */
+  unsubscribeUtxosChanged(addresses: (Address | string)[]): Promise<void>;
+  /**
+   * Manage subscription for a virtual chain changed notification event.
+   * Virtual chain changed notification event is produced when the virtual
+   * chain changes in the Kaspa BlockDAG.
+   */
+  subscribeVirtualChainChanged(include_accepted_transaction_ids: boolean): Promise<void>;
+  /**
+   * Manage subscription for a virtual chain changed notification event.
+   * Virtual chain changed notification event is produced when the virtual
+   * chain changes in the Kaspa BlockDAG.
+   */
+  unsubscribeVirtualChainChanged(include_accepted_transaction_ids: boolean): Promise<void>;
+  /**
+   * Disconnect from the Kaspa RPC server.
+   */
+  disconnect(): Promise<void>;
+  /**
+   * Stop background RPC services (automatically stopped when invoking {@link RpcClient.disconnect}).
+   */
+  stop(): Promise<void>;
+  /**
+   * Start background RPC services (automatically started when invoking {@link RpcClient.connect}).
+   */
+  start(): Promise<void>;
+  /**
+   * Connect to the Kaspa RPC server. This function starts a background
+   * task that connects and reconnects to the server if the connection
+   * is terminated.  Use [`disconnect()`](Self::disconnect()) to
+   * terminate the connection.
+   * @see {@link IConnectOptions} interface for more details.
+   */
+  connect(args?: IConnectOptions | undefined | null): Promise<void>;
+  static defaultPort(encoding: Encoding, network: NetworkType | NetworkId | string): number;
+  /**
    * Constructs an WebSocket RPC URL given the partial URL or an IP, RPC encoding
    * and a network type.
    *
@@ -6909,6 +6999,52 @@ export class RpcClient {
    * * `network_type` - Network type
    */
   static parseUrl(url: string, encoding: Encoding, network: NetworkId): string;
+  /**
+   * Set the resolver for the RPC client.
+   * This setting will take effect on the next connection.
+   */
+  setResolver(resolver: Resolver): void;
+  /**
+   * Triggers a disconnection on the underlying WebSocket
+   * if the WebSocket is in connected state.
+   * This is intended for debug purposes only.
+   * Can be used to test application reconnection logic.
+   */
+  triggerAbort(): void;
+  /**
+   * Set the network id for the RPC client.
+   * This setting will take effect on the next connection.
+   */
+  setNetworkId(network_id: NetworkId | string): void;
+  /**
+   *
+   * Unregister a single event listener callback from all events.
+   *
+   *
+   */
+  clearEventListener(callback: RpcEventCallback): void;
+  /**
+   *
+   * Unregister an event listener.
+   * This function will remove the callback for the specified event.
+   * If the `callback` is not supplied, all callbacks will be
+   * removed for the specified event.
+   *
+   * @see {@link RpcClient.addEventListener}
+   */
+  removeEventListener(event: RpcEventType | string, callback?: RpcEventCallback | null): void;
+  /**
+   *
+   * Unregister all notification callbacks for all events.
+   */
+  removeAllEventListeners(): void;
+  /**
+   *
+   * Create a new RPC client with optional {@link Encoding} and a `url`.
+   *
+   * @see {@link IRpcConfig} interface for more details.
+   */
+  constructor(config?: IRpcConfig | null);
   /**
    * Current nerwork id
    */
@@ -6957,7 +7093,7 @@ export class ScriptBuilder {
    * Creates a new ScriptBuilder over an existing script.
    * Supplied script can be represented as an `Uint8Array` or a `HexString`.
    */
-  static fromScript(script: HexString | Uint8Array): ScriptBuilder;
+  static fromScript(script: HexString | Uint8Array, options?: ScriptBuilderOptions | null): ScriptBuilder;
   addSequence(sequence: bigint): ScriptBuilder;
   /**
    * Get script bytes represented by a hex string.
@@ -6975,7 +7111,7 @@ export class ScriptBuilder {
    * Generates a signature script that fits a pay-to-script-hash script.
    */
   encodePayToScriptHashSignatureScript(signature: HexString | Uint8Array): HexString;
-  constructor();
+  constructor(options?: ScriptBuilderOptions | null);
   /**
    * Drains (empties) the script builder, returning the
    * script bytes represented by a hex string.
@@ -6998,11 +7134,11 @@ export class ScriptBuilder {
    * chooses canonical opcodes depending on the length of the data.
    *
    * A zero length buffer will lead to a push of empty data onto the stack (Op0 = OpFalse)
-   * and any push of data greater than [`MAX_SCRIPT_ELEMENT_SIZE`](kaspa_txscript::MAX_SCRIPT_ELEMENT_SIZE) will not modify
+   * and any push of data greater than the maximum script element size will not modify
    * the script since that is not allowed by the script engine.
    *
    * Also, the script will not be modified if pushing the data would cause the script to
-   * exceed the maximum allowed script engine size [`MAX_SCRIPTS_SIZE`](kaspa_txscript::MAX_SCRIPTS_SIZE).
+   * exceed the maximum allowed script engine size.
    */
   addData(data: HexString | Uint8Array): ScriptBuilder;
   hexView(args?: IHexViewConfig | null): string;
@@ -7022,8 +7158,8 @@ export class ScriptPublicKey {
   toString(): string;
   free(): void;
   constructor(version: number, script: any);
-  readonly script: string;
   version: number;
+  readonly script: string;
 }
 export class SetAadOptions {
   free(): void;
@@ -7085,6 +7221,17 @@ export class Transaction {
    * miner in future blocks.
    */
   is_coinbase(): boolean;
+  populateGenesisCovenants(groups: (IGenesisCovenantGroup | GenesisCovenantGroup)[]): void;
+  /**
+   * Recompute and finalize the tx id based on updated tx fields
+   */
+  finalize(): Hash;
+  /**
+   * Returns a list of unique addresses used by transaction inputs.
+   * This method can be used to determine addresses used by transaction inputs
+   * in order to select private keys needed for transaction signing.
+   */
+  addresses(network_type: NetworkType | NetworkId | string): Address[];
   /**
    * Serializes the transaction to a JSON string.
    * The schema of the JSON is defined by {@link ISerializableTransaction}.
@@ -7112,19 +7259,9 @@ export class Transaction {
    * Deserialize the {@link Transaction} Object from a "Safe" JSON schema where all `bigint` values are represented as `string`.
    */
   static deserializeFromSafeJSON(json: string): Transaction;
-  populateGenesisCovenants(groups: (IGenesisCovenantGroup | GenesisCovenantGroup)[]): void;
-  /**
-   * Recompute and finalize the tx id based on updated tx fields
-   */
-  finalize(): Hash;
-  /**
-   * Returns a list of unique addresses used by transaction inputs.
-   * This method can be used to determine addresses used by transaction inputs
-   * in order to select private keys needed for transaction signing.
-   */
-  addresses(network_type: NetworkType | NetworkId | string): Address[];
   version: number;
   lockTime: bigint;
+  storageMass: bigint;
   get inputs(): TransactionInput[];
   set inputs(value: (ITransactionInput | TransactionInput)[]);
   get outputs(): TransactionOutput[];
@@ -7134,6 +7271,9 @@ export class Transaction {
   get payload(): string;
   set payload(value: any);
   gas: bigint;
+  /**
+   * @deprecated Use `storageMass` instead
+   */
   mass: bigint;
   /**
    * Returns the transaction ID
@@ -7223,20 +7363,15 @@ export class TransactionRecord {
 */
   toString(): string;
   free(): void;
+  maturityProgress(currentDaaScore: bigint): string;
   /**
    * Check if the transaction record has the given address within the associated UTXO set.
    */
   hasAddress(address: Address): boolean;
-  maturityProgress(currentDaaScore: bigint): string;
   /**
    * Serialize the transaction record to a JavaScript object.
    */
   serialize(): any;
-  readonly data: ITransactionData;
-  readonly value: bigint;
-  readonly binding: IBinding;
-  readonly blockDaaScore: bigint;
-  readonly type: string;
   id: Hash;
   /**
    * Unix time in milliseconds
@@ -7251,6 +7386,11 @@ export class TransactionRecord {
   set note(value: string | null | undefined);
   get metadata(): string | undefined;
   set metadata(value: string | null | undefined);
+  readonly data: ITransactionData;
+  readonly value: bigint;
+  readonly binding: IBinding;
+  readonly blockDaaScore: bigint;
+  readonly type: string;
 }
 export class TransactionRecordNotification {
   private constructor();
@@ -7383,6 +7523,20 @@ export class UtxoContext {
   toString(): string;
   free(): void;
   /**
+   * Performs a scan of the given addresses and registers them in the context for event notifications.
+   */
+  trackAddresses(addresses: (Address | string)[], optional_current_daa_score?: bigint | null): Promise<void>;
+  /**
+   * Unregister a list of addresses from the context. This will stop tracking of these addresses.
+   */
+  unregisterAddresses(addresses: (Address | string)[]): Promise<void>;
+  /**
+   * Clear the UtxoContext.  Unregister all addresses and clear all UTXO entries.
+   * IMPORTANT: This function must be manually called when disconnecting or re-connecting to the node
+   * (followed by address re-registration).  
+   */
+  clear(): Promise<void>;
+  /**
    *
    * Returns a range of mature UTXO entries that are currently
    * managed by the UtxoContext and are available for spending.
@@ -7398,21 +7552,7 @@ export class UtxoContext {
    * UtxoEntries are kept in in the ascending sorted order by their amount.
    */
   getMatureRange(from: number, to: number): UtxoEntryReference[];
-  /**
-   * Performs a scan of the given addresses and registers them in the context for event notifications.
-   */
-  trackAddresses(addresses: (Address | string)[], optional_current_daa_score?: bigint | null): Promise<void>;
-  /**
-   * Unregister a list of addresses from the context. This will stop tracking of these addresses.
-   */
-  unregisterAddresses(addresses: (Address | string)[]): Promise<void>;
   constructor(js_value: IUtxoContextArgs);
-  /**
-   * Clear the UtxoContext.  Unregister all addresses and clear all UTXO entries.
-   * IMPORTANT: This function must be manually called when disconnecting or re-connecting to the node
-   * (followed by address re-registration).  
-   */
-  clear(): Promise<void>;
   /**
    * Returns pending UTXO entries that are currently managed by the UtxoContext.
    */
@@ -7540,8 +7680,16 @@ export class UtxoProcessor {
 */
   toString(): string;
   free(): void;
-  setNetworkId(network_id: NetworkId | string): void;
+  /**
+   * Stops the UtxoProcessor and ends processing UTXO and other notifications.
+   */
+  stop(): Promise<void>;
+  /**
+   * Starts the UtxoProcessor and begins processing UTXO and other notifications.
+   */
+  start(): Promise<void>;
   removeEventListener(event: UtxoProcessorEventType | UtxoProcessorEventType[] | string | string[], callback?: UtxoProcessorNotificationCallback | null): void;
+  setNetworkId(network_id: NetworkId | string): void;
   /**
    *
    * Set the user transaction maturity period DAA score for a given network.
@@ -7574,14 +7722,6 @@ export class UtxoProcessor {
    * @see {@link IUtxoProcessorArgs}
    */
   constructor(js_value: IUtxoProcessorArgs);
-  /**
-   * Stops the UtxoProcessor and ends processing UTXO and other notifications.
-   */
-  stop(): Promise<void>;
-  /**
-   * Starts the UtxoProcessor and begins processing UTXO and other notifications.
-   */
-  start(): Promise<void>;
   readonly networkId: string | undefined;
   readonly rpc: RpcClient;
   readonly isActive: boolean;
@@ -7631,17 +7771,6 @@ export class Wallet {
 */
   toString(): string;
   free(): void;
-  disconnect(): Promise<void>;
-  constructor(config: IWalletConfig);
-  setNetworkId(network_id: NetworkId | string): void;
-  removeEventListener(event: WalletEventType | WalletEventType[] | string | string[], callback?: WalletNotificationCallback | null): void;
-  stop(): Promise<void>;
-  start(): Promise<void>;
-  /**
-   * Check if a wallet with a given name exists.
-   */
-  exists(name?: string | null): Promise<boolean>;
-  connect(args?: IConnectOptions | undefined | null): Promise<void>;
   /**
    * @see {@link IGetStatusRequest} {@link IGetStatusResponse}
    * @throws `string` in case of an error.
@@ -7853,6 +7982,17 @@ export class Wallet {
    * @throws `string` in case of an error.
    */
   flush(request: IFlushRequest): Promise<IFlushResponse>;
+  disconnect(): Promise<void>;
+  stop(): Promise<void>;
+  start(): Promise<void>;
+  /**
+   * Check if a wallet with a given name exists.
+   */
+  exists(name?: string | null): Promise<boolean>;
+  connect(args?: IConnectOptions | undefined | null): Promise<void>;
+  constructor(config: IWalletConfig);
+  setNetworkId(network_id: NetworkId | string): void;
+  removeEventListener(event: WalletEventType | WalletEventType[] | string | string[], callback?: WalletNotificationCallback | null): void;
   readonly descriptor: WalletDescriptor | undefined;
   readonly rpc: RpcClient;
   /**
@@ -8004,6 +8144,124 @@ export class XPub {
   readonly xpub: string;
   readonly depth: number;
 }
+/**
+ * ZkScriptBuilder provides a staged builder for RISC0 zk-to-script locking
+ * scripts. It enforces its state machine at runtime, since WASM cannot
+ * express the native compile-time type-state transitions.
+ *
+ * Flow:
+ *   1. `newR0()` — unbounded.
+ *   2. `commitToGroth16(imageId)` *or* `commitToSuccinct(imageId, controlId, hashFnId?)` — bounded.
+ *   3. `finalizeWithGroth16Proof(receipt, journalHash)` *or* `finalizeWithSuccinctProof(receipt, journal)` — finalized hex bytes.
+ *
+ * Calling a method in the wrong state returns an error.
+ */
+export class ZkScriptBuilder {
+  private constructor();
+/**
+** Return copy of self without private attributes.
+*/
+  toJSON(): Object;
+/**
+* Return stringified version of self.
+*/
+  toString(): string;
+  free(): void;
+  /**
+   * Commits the script to unlocking only on a valid Groth16 proof for the
+   * given 32-byte image id. Transitions an unbounded builder into the
+   * Groth16-bounded state.
+   */
+  commitToGroth16(image_id: HexString | Uint8Array): void;
+  /**
+   * Finalizes a Groth16-bounded script with a borsh-encoded
+   * `Groth16Receipt<ReceiptClaim>` and a 32-byte journal hash. Returns the
+   * spending script and the inner redeem script. If this is a preparation
+   * in order to unlock a ZK-locked UTXO the script is now ready.
+   */
+  finalizeWithGroth16Proof(receipt: HexString | Uint8Array, journal_hash: HexString | Uint8Array): FinalizedR0Script;
+  /**
+   * Commits the script to unlocking only on a valid succinct proof for the
+   * given image id and control id. `hashFnId` currently only accepts
+   * "poseidon2" (also the default when omitted); other hash functions are not
+   * yet supported. Transitions an unbounded builder into the succinct-bounded state.
+   */
+  commitToSuccinct(image_id: HexString | Uint8Array, control_id: HexString | Uint8Array, hash_fn_id?: string | null): void;
+  /**
+   * Finalizes a succinct-bounded script with a borsh-encoded
+   * `SuccinctReceipt<ReceiptClaim>` and a 32-byte journal digest. If this is a preparation
+   * in order to unlock a ZK-locked UTXO the script is now ready.
+   */
+  finalizeWithSuccinctProof(receipt: HexString | Uint8Array, journal: HexString | Uint8Array): FinalizedR0Script;
+  /**
+   * Converts an R0 Groth16 receipt into the compressed proof bytes expected
+   * by the Kaspa Groth16 verifier and pushes them. Typically called while
+   * building a signature script; the script that invokes
+   * `appendR0Groth16Verifier` is responsible for placing `journalHash` under
+   * this proof before the verifier runs (so it sees
+   * `[..., journalHash, compressed_proof]`).
+   */
+  pushR0Groth16Proof(receipt: HexString | Uint8Array): void;
+  /**
+   * Pushes the r0 succinct witness material (claim, control index, control
+   * digests, seal). The caller-owned `journal` is pushed
+   * afterwards (on top) to form the verifier's pre-stack.
+   */
+  pushR0SuccinctWitness(receipt: HexString | Uint8Array): void;
+  /**
+   * Appends the r0-over-groth16 verifier fragment for the given 32-byte image
+   * id. Expects `[..., journal_hash, compressed_proof]` on the stack.
+   */
+  appendR0Groth16Verifier(image_id: HexString | Uint8Array): void;
+  /**
+   * Appends the r0 succinct verifier fragment for the given image id, control
+   * id and hash function. `hashFnId` currently only accepts "poseidon2"
+   * (also the default when omitted); other hash functions are not yet
+   * supported. Expects `[..., claim, control_index, control_digests, seal, journal]`.
+   */
+  appendR0SuccinctVerifier(image_id: HexString | Uint8Array, control_id: HexString | Uint8Array, hash_fn_id?: string | null): void;
+  /**
+   * Appends the r0-over-groth16 verifier fragment, consuming the image id
+   * from the stack. Expects
+   * `[..., journal_hash, compressed_proof, image_id]` on the stack.
+   */
+  appendR0Groth16VerifierDynamicImageId(): void;
+  /**
+   * Appends a fixed-journal r0-over-groth16 verifier fragment, binding
+   * verification to `journalHash` baked into the script. Expects only
+   * `[..., compressed_proof]` on the stack.
+   */
+  appendR0Groth16VerifierWithFixedJournal(image_id: HexString | Uint8Array, journal_hash: HexString | Uint8Array): void;
+  /**
+   * Appends a fixed-journal r0 succinct verifier fragment, binding
+   * verification to `journal` baked into the script. Expects only
+   * `[..., claim, control_index, control_digests, seal]`.
+   */
+  appendR0SuccinctVerifierWithFixedJournal(image_id: HexString | Uint8Array, control_id: HexString | Uint8Array, hash_fn_id: string | null | undefined, journal: HexString | Uint8Array): void;
+  /**
+   * Pushes data onto the builder (canonical encoding). Use this to push the
+   * caller-owned journal / journal_hash or the redeem script when composing a
+   * script from fragments.
+   */
+  addData(data: HexString | Uint8Array): void;
+  /**
+   * Drains (empties) the builder and returns the script bytes as a hex
+   * string.
+   */
+  drain(): HexString;
+  /**
+   * Constructs a new `ZkScriptBuilder` for the RISC Zero proving flow.
+   * Accepts an optional `ScriptBuilderOptions` object whose `flags` are
+   * forwarded to the underlying native builder. Exposed as a static factory
+   * (`ZkScriptBuilder.newR0(...)`) — not a `new` constructor — so future
+   * non-R0 backends can add their own factories without a breaking change.
+   */
+  static newR0(options?: ScriptBuilderOptions | null): ZkScriptBuilder;
+  /**
+   * Returns the current script bytes as a hex string.
+   */
+  script(): HexString;
+}
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
@@ -8026,54 +8284,11 @@ export interface InitOutput {
   readonly mnemonic_set_phrase: (a: number, b: number, c: number) => void;
   readonly mnemonic_toSeed: (a: number, b: number, c: number, d: number) => void;
   readonly mnemonic_validate: (a: number, b: number, c: number) => number;
-  readonly __wbg_header_free: (a: number, b: number) => void;
-  readonly header_asJSON: (a: number, b: number) => void;
-  readonly header_bits: (a: number) => number;
-  readonly header_blue_score: (a: number) => bigint;
-  readonly header_blue_work: (a: number) => number;
-  readonly header_constructor: (a: number, b: number) => void;
-  readonly header_daa_score: (a: number) => bigint;
-  readonly header_finalize: (a: number, b: number) => void;
-  readonly header_getBlueWorkAsHex: (a: number, b: number) => void;
-  readonly header_get_accepted_id_merkle_root_as_hex: (a: number, b: number) => void;
-  readonly header_get_hash_as_hex: (a: number, b: number) => void;
-  readonly header_get_hash_merkle_root_as_hex: (a: number, b: number) => void;
-  readonly header_get_parents_by_level_as_js_value: (a: number) => number;
-  readonly header_get_pruning_point_as_hex: (a: number, b: number) => void;
-  readonly header_get_timestamp: (a: number) => bigint;
-  readonly header_get_utxo_commitment_as_hex: (a: number, b: number) => void;
-  readonly header_get_version: (a: number) => number;
-  readonly header_nonce: (a: number) => bigint;
-  readonly header_set_accepted_id_merkle_root_from_js_value: (a: number, b: number) => void;
-  readonly header_set_bits: (a: number, b: number) => void;
-  readonly header_set_blue_score: (a: number, b: bigint) => void;
-  readonly header_set_blue_work_from_js_value: (a: number, b: number) => void;
-  readonly header_set_daa_score: (a: number, b: bigint) => void;
-  readonly header_set_hash_merkle_root_from_js_value: (a: number, b: number) => void;
-  readonly header_set_nonce: (a: number, b: bigint) => void;
-  readonly header_set_parents_by_level_from_js_value: (a: number, b: number) => void;
-  readonly header_set_pruning_point_from_js_value: (a: number, b: number) => void;
-  readonly header_set_timestamp: (a: number, b: bigint) => void;
-  readonly header_set_utxo_commitment_from_js_value: (a: number, b: number) => void;
-  readonly header_set_version: (a: number, b: number) => void;
-  readonly __wbg_transactionoutput_free: (a: number, b: number) => void;
-  readonly transactionoutput_covenant: (a: number) => number;
-  readonly transactionoutput_ctor: (a: bigint, b: number, c: number) => number;
-  readonly transactionoutput_scriptPublicKey: (a: number) => number;
-  readonly transactionoutput_set_covenant: (a: number, b: number) => void;
-  readonly transactionoutput_set_scriptPublicKey: (a: number, b: number) => void;
-  readonly transactionoutput_set_value: (a: number, b: bigint) => void;
-  readonly transactionoutput_value: (a: number) => bigint;
+  readonly __wbg_optionalheader_free: (a: number, b: number) => void;
+  readonly __wbg_transactionoutpoint_free: (a: number, b: number) => void;
   readonly __wbg_transactionsigninghash_free: (a: number, b: number) => void;
   readonly __wbg_transactionsigninghashecdsa_free: (a: number, b: number) => void;
   readonly covenantId: (a: number, b: number, c: number) => void;
-  readonly transactionsigninghash_finalize: (a: number, b: number) => void;
-  readonly transactionsigninghash_new: () => number;
-  readonly transactionsigninghash_update: (a: number, b: number, c: number) => void;
-  readonly transactionsigninghashecdsa_finalize: (a: number, b: number) => void;
-  readonly transactionsigninghashecdsa_new: () => number;
-  readonly transactionsigninghashecdsa_update: (a: number, b: number, c: number) => void;
-  readonly __wbg_optionalheader_free: (a: number, b: number) => void;
   readonly optionalheader_acceptedIdMerkleRoot: (a: number, b: number) => void;
   readonly optionalheader_bits: (a: number) => number;
   readonly optionalheader_blueScore: (a: number, b: number) => void;
@@ -8088,6 +8303,16 @@ export interface InitOutput {
   readonly optionalheader_timestamp: (a: number, b: number) => void;
   readonly optionalheader_utxoCommitment: (a: number, b: number) => void;
   readonly optionalheader_version: (a: number) => number;
+  readonly transactionoutpoint_ctor: (a: number, b: number) => number;
+  readonly transactionoutpoint_getId: (a: number, b: number) => void;
+  readonly transactionoutpoint_index: (a: number) => number;
+  readonly transactionoutpoint_transactionId: (a: number, b: number) => void;
+  readonly transactionsigninghash_finalize: (a: number, b: number) => void;
+  readonly transactionsigninghash_new: () => number;
+  readonly transactionsigninghash_update: (a: number, b: number, c: number) => void;
+  readonly transactionsigninghashecdsa_finalize: (a: number, b: number) => void;
+  readonly transactionsigninghashecdsa_new: () => number;
+  readonly transactionsigninghashecdsa_update: (a: number, b: number, c: number) => void;
   readonly __wbg_get_utxoentry_address: (a: number) => number;
   readonly __wbg_get_utxoentry_amount: (a: number) => bigint;
   readonly __wbg_get_utxoentry_blockDaaScore: (a: number) => bigint;
@@ -8119,48 +8344,7 @@ export interface InitOutput {
   readonly utxoentryreference_outpoint: (a: number) => number;
   readonly utxoentryreference_scriptPublicKey: (a: number) => number;
   readonly utxoentryreference_toString: (a: number, b: number) => void;
-  readonly __wbg_transactioninput_free: (a: number, b: number) => void;
-  readonly transactioninput_constructor: (a: number, b: number) => void;
-  readonly transactioninput_get_compute_budget: (a: number) => number;
-  readonly transactioninput_get_previous_outpoint: (a: number) => number;
-  readonly transactioninput_get_sequence: (a: number) => bigint;
-  readonly transactioninput_get_sig_op_count: (a: number) => number;
-  readonly transactioninput_get_signature_script_as_hex: (a: number, b: number) => void;
-  readonly transactioninput_get_utxo: (a: number) => number;
-  readonly transactioninput_set_compute_budget: (a: number, b: number) => void;
-  readonly transactioninput_set_previous_outpoint: (a: number, b: number, c: number) => void;
-  readonly transactioninput_set_sequence: (a: number, b: bigint) => void;
-  readonly transactioninput_set_sig_op_count: (a: number, b: number) => void;
-  readonly transactioninput_set_signature_script_from_js_value: (a: number, b: number, c: number) => void;
-  readonly __wbg_compressedparents_free: (a: number, b: number) => void;
-  readonly compressedparents_expandedLen: (a: number) => number;
-  readonly compressedparents_get: (a: number, b: number, c: number) => void;
-  readonly compressedparents_new: (a: number, b: number) => void;
-  readonly compressedparents_toExpanded: (a: number, b: number) => void;
-  readonly __wbg_covenantbinding_free: (a: number, b: number) => void;
-  readonly __wbg_genesiscovenantgroup_free: (a: number, b: number) => void;
-  readonly addressFromScriptPublicKey: (a: number, b: number, c: number) => void;
-  readonly covenantbinding_authorizingInput: (a: number) => number;
-  readonly covenantbinding_covenantId: (a: number) => number;
-  readonly covenantbinding_new: (a: number, b: number) => number;
-  readonly covenantbinding_set_authorizingInput: (a: number, b: number) => void;
-  readonly covenantbinding_set_covenantId: (a: number, b: number) => void;
-  readonly covenantbinding_toJSON: (a: number, b: number) => void;
-  readonly genesiscovenantgroup_authorizingInput: (a: number) => number;
-  readonly genesiscovenantgroup_ctor: (a: number, b: number, c: number) => void;
-  readonly genesiscovenantgroup_outputs: (a: number) => number;
-  readonly genesiscovenantgroup_set_authorizingInput: (a: number, b: number) => void;
-  readonly genesiscovenantgroup_set_outputs: (a: number, b: number, c: number) => void;
-  readonly genesiscovenantgroup_toJSON: (a: number, b: number) => void;
-  readonly genesiscovenantgroup_toString: (a: number, b: number) => void;
-  readonly isScriptPayToPubkey: (a: number, b: number) => void;
-  readonly isScriptPayToPubkeyECDSA: (a: number, b: number) => void;
-  readonly isScriptPayToScriptHash: (a: number, b: number) => void;
-  readonly payToAddressScript: (a: number, b: number) => void;
-  readonly payToScriptHashScript: (a: number, b: number) => void;
-  readonly payToScriptHashSignatureScript: (a: number, b: number, c: number) => void;
   readonly __wbg_transaction_free: (a: number, b: number) => void;
-  readonly __wbg_transactionoutpoint_free: (a: number, b: number) => void;
   readonly transaction_addresses: (a: number, b: number, c: number) => void;
   readonly transaction_constructor: (a: number, b: number) => void;
   readonly transaction_deserializeFromJSON: (a: number, b: number, c: number) => void;
@@ -8189,21 +8373,86 @@ export interface InitOutput {
   readonly transaction_set_subnetwork_id_from_js_value: (a: number, b: number) => void;
   readonly transaction_set_version: (a: number, b: number) => void;
   readonly transaction_version: (a: number) => number;
-  readonly transactionoutpoint_ctor: (a: number, b: number) => number;
-  readonly transactionoutpoint_getId: (a: number, b: number) => void;
-  readonly transactionoutpoint_index: (a: number) => number;
-  readonly transactionoutpoint_transactionId: (a: number, b: number) => void;
-  readonly __wbg_get_transactionutxoentry_amount: (a: number) => bigint;
-  readonly __wbg_get_transactionutxoentry_blockDaaScore: (a: number) => bigint;
-  readonly __wbg_get_transactionutxoentry_covenantId: (a: number) => number;
-  readonly __wbg_get_transactionutxoentry_isCoinbase: (a: number) => number;
-  readonly __wbg_get_transactionutxoentry_scriptPublicKey: (a: number) => number;
-  readonly __wbg_set_transactionutxoentry_amount: (a: number, b: bigint) => void;
-  readonly __wbg_set_transactionutxoentry_blockDaaScore: (a: number, b: bigint) => void;
-  readonly __wbg_set_transactionutxoentry_covenantId: (a: number, b: number) => void;
-  readonly __wbg_set_transactionutxoentry_isCoinbase: (a: number, b: number) => void;
-  readonly __wbg_set_transactionutxoentry_scriptPublicKey: (a: number, b: number) => void;
-  readonly __wbg_transactionutxoentry_free: (a: number, b: number) => void;
+  readonly transaction_get_storage_mass: (a: number) => bigint;
+  readonly transaction_set_storage_mass: (a: number, b: bigint) => void;
+  readonly addressFromScriptPublicKey: (a: number, b: number, c: number) => void;
+  readonly isScriptPayToPubkey: (a: number, b: number) => void;
+  readonly isScriptPayToPubkeyECDSA: (a: number, b: number) => void;
+  readonly isScriptPayToScriptHash: (a: number, b: number) => void;
+  readonly payToAddressScript: (a: number, b: number) => void;
+  readonly payToScriptHashScript: (a: number, b: number) => void;
+  readonly payToScriptHashSignatureScript: (a: number, b: number, c: number) => void;
+  readonly __wbg_compressedparents_free: (a: number, b: number) => void;
+  readonly __wbg_transactioninput_free: (a: number, b: number) => void;
+  readonly compressedparents_expandedLen: (a: number) => number;
+  readonly compressedparents_get: (a: number, b: number, c: number) => void;
+  readonly compressedparents_new: (a: number, b: number) => void;
+  readonly compressedparents_toExpanded: (a: number, b: number) => void;
+  readonly transactioninput_constructor: (a: number, b: number) => void;
+  readonly transactioninput_get_compute_budget: (a: number) => number;
+  readonly transactioninput_get_previous_outpoint: (a: number) => number;
+  readonly transactioninput_get_sequence: (a: number) => bigint;
+  readonly transactioninput_get_sig_op_count: (a: number) => number;
+  readonly transactioninput_get_signature_script_as_hex: (a: number, b: number) => void;
+  readonly transactioninput_get_utxo: (a: number) => number;
+  readonly transactioninput_set_compute_budget: (a: number, b: number) => void;
+  readonly transactioninput_set_previous_outpoint: (a: number, b: number, c: number) => void;
+  readonly transactioninput_set_sequence: (a: number, b: bigint) => void;
+  readonly transactioninput_set_sig_op_count: (a: number, b: number) => void;
+  readonly transactioninput_set_signature_script_from_js_value: (a: number, b: number, c: number) => void;
+  readonly __wbg_transactionoutput_free: (a: number, b: number) => void;
+  readonly transactionoutput_covenant: (a: number) => number;
+  readonly transactionoutput_ctor: (a: bigint, b: number, c: number) => number;
+  readonly transactionoutput_scriptPublicKey: (a: number) => number;
+  readonly transactionoutput_set_covenant: (a: number, b: number) => void;
+  readonly transactionoutput_set_scriptPublicKey: (a: number, b: number) => void;
+  readonly transactionoutput_set_value: (a: number, b: bigint) => void;
+  readonly transactionoutput_value: (a: number) => bigint;
+  readonly __wbg_covenantbinding_free: (a: number, b: number) => void;
+  readonly __wbg_genesiscovenantgroup_free: (a: number, b: number) => void;
+  readonly __wbg_header_free: (a: number, b: number) => void;
+  readonly covenantbinding_authorizingInput: (a: number) => number;
+  readonly covenantbinding_covenantId: (a: number) => number;
+  readonly covenantbinding_new: (a: number, b: number) => number;
+  readonly covenantbinding_set_authorizingInput: (a: number, b: number) => void;
+  readonly covenantbinding_set_covenantId: (a: number, b: number) => void;
+  readonly covenantbinding_toJSON: (a: number, b: number) => void;
+  readonly genesiscovenantgroup_authorizingInput: (a: number) => number;
+  readonly genesiscovenantgroup_ctor: (a: number, b: number, c: number) => void;
+  readonly genesiscovenantgroup_outputs: (a: number) => number;
+  readonly genesiscovenantgroup_set_authorizingInput: (a: number, b: number) => void;
+  readonly genesiscovenantgroup_set_outputs: (a: number, b: number, c: number) => void;
+  readonly genesiscovenantgroup_toJSON: (a: number, b: number) => void;
+  readonly genesiscovenantgroup_toString: (a: number, b: number) => void;
+  readonly header_asJSON: (a: number, b: number) => void;
+  readonly header_bits: (a: number) => number;
+  readonly header_blue_score: (a: number) => bigint;
+  readonly header_blue_work: (a: number) => number;
+  readonly header_constructor: (a: number, b: number) => void;
+  readonly header_daa_score: (a: number) => bigint;
+  readonly header_finalize: (a: number, b: number) => void;
+  readonly header_getBlueWorkAsHex: (a: number, b: number) => void;
+  readonly header_get_accepted_id_merkle_root_as_hex: (a: number, b: number) => void;
+  readonly header_get_hash_as_hex: (a: number, b: number) => void;
+  readonly header_get_hash_merkle_root_as_hex: (a: number, b: number) => void;
+  readonly header_get_parents_by_level_as_js_value: (a: number) => number;
+  readonly header_get_pruning_point_as_hex: (a: number, b: number) => void;
+  readonly header_get_timestamp: (a: number) => bigint;
+  readonly header_get_utxo_commitment_as_hex: (a: number, b: number) => void;
+  readonly header_get_version: (a: number) => number;
+  readonly header_nonce: (a: number) => bigint;
+  readonly header_set_accepted_id_merkle_root_from_js_value: (a: number, b: number) => void;
+  readonly header_set_bits: (a: number, b: number) => void;
+  readonly header_set_blue_score: (a: number, b: bigint) => void;
+  readonly header_set_blue_work_from_js_value: (a: number, b: number) => void;
+  readonly header_set_daa_score: (a: number, b: bigint) => void;
+  readonly header_set_hash_merkle_root_from_js_value: (a: number, b: number) => void;
+  readonly header_set_nonce: (a: number, b: bigint) => void;
+  readonly header_set_parents_by_level_from_js_value: (a: number, b: number) => void;
+  readonly header_set_pruning_point_from_js_value: (a: number, b: number) => void;
+  readonly header_set_timestamp: (a: number, b: bigint) => void;
+  readonly header_set_utxo_commitment_from_js_value: (a: number, b: number) => void;
+  readonly header_set_version: (a: number, b: number) => void;
   readonly __wbg_get_networkid_suffix: (a: number) => number;
   readonly __wbg_get_networkid_type: (a: number) => number;
   readonly __wbg_networkid_free: (a: number, b: number) => void;
@@ -8213,10 +8462,21 @@ export interface InitOutput {
   readonly networkid_ctor: (a: number, b: number) => void;
   readonly networkid_id: (a: number, b: number) => void;
   readonly networkid_toString: (a: number, b: number) => void;
+  readonly __wbg_sighashtype_free: (a: number, b: number) => void;
   readonly __wbg_get_scriptpublickey_version: (a: number) => number;
+  readonly __wbg_get_transactionutxoentry_amount: (a: number) => bigint;
+  readonly __wbg_get_transactionutxoentry_blockDaaScore: (a: number) => bigint;
+  readonly __wbg_get_transactionutxoentry_covenantId: (a: number) => number;
+  readonly __wbg_get_transactionutxoentry_isCoinbase: (a: number) => number;
+  readonly __wbg_get_transactionutxoentry_scriptPublicKey: (a: number) => number;
   readonly __wbg_scriptpublickey_free: (a: number, b: number) => void;
   readonly __wbg_set_scriptpublickey_version: (a: number, b: number) => void;
-  readonly __wbg_sighashtype_free: (a: number, b: number) => void;
+  readonly __wbg_set_transactionutxoentry_amount: (a: number, b: bigint) => void;
+  readonly __wbg_set_transactionutxoentry_blockDaaScore: (a: number, b: bigint) => void;
+  readonly __wbg_set_transactionutxoentry_covenantId: (a: number, b: number) => void;
+  readonly __wbg_set_transactionutxoentry_isCoinbase: (a: number, b: number) => void;
+  readonly __wbg_set_transactionutxoentry_scriptPublicKey: (a: number, b: number) => void;
+  readonly __wbg_transactionutxoentry_free: (a: number, b: number) => void;
   readonly scriptpublickey_constructor: (a: number, b: number, c: number) => void;
   readonly scriptpublickey_script_as_hex: (a: number, b: number) => void;
   readonly __wbg_hash_free: (a: number, b: number) => void;
@@ -8239,12 +8499,37 @@ export interface InitOutput {
   readonly scriptbuilder_createPayToScriptHashScript: (a: number) => number;
   readonly scriptbuilder_drain: (a: number) => number;
   readonly scriptbuilder_encodePayToScriptHashSignatureScript: (a: number, b: number, c: number) => void;
-  readonly scriptbuilder_fromScript: (a: number, b: number) => void;
+  readonly scriptbuilder_fromScript: (a: number, b: number, c: number) => void;
   readonly scriptbuilder_hexView: (a: number, b: number, c: number) => void;
-  readonly scriptbuilder_new: () => number;
+  readonly scriptbuilder_new: (a: number, b: number) => void;
   readonly scriptbuilder_toString: (a: number) => number;
   readonly scriptbuilder_addSequence: (a: number, b: number, c: bigint) => void;
-  readonly __wbg_storage_free: (a: number, b: number) => void;
+  readonly zkscriptbuilder_commitToGroth16: (a: number, b: number, c: number) => void;
+  readonly zkscriptbuilder_commitToSuccinct: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly zkscriptbuilder_finalizeWithGroth16Proof: (a: number, b: number, c: number, d: number) => void;
+  readonly __wbg_finalizedr0script_free: (a: number, b: number) => void;
+  readonly finalizedr0script_redeemScript: (a: number) => number;
+  readonly finalizedr0script_sigScript: (a: number) => number;
+  readonly zkscriptbuilder_finalizeWithSuccinctProof: (a: number, b: number, c: number, d: number) => void;
+  readonly __wbg_r0succinctwitnessparts_free: (a: number, b: number) => void;
+  readonly prepareR0Groth16Proof: (a: number, b: number) => void;
+  readonly prepareR0SuccinctWitness: (a: number, b: number) => void;
+  readonly r0succinctwitnessparts_claim: (a: number) => number;
+  readonly r0succinctwitnessparts_controlDigests: (a: number) => number;
+  readonly r0succinctwitnessparts_controlIndex: (a: number) => number;
+  readonly r0succinctwitnessparts_seal: (a: number) => number;
+  readonly zkscriptbuilder_addData: (a: number, b: number, c: number) => void;
+  readonly zkscriptbuilder_appendR0Groth16Verifier: (a: number, b: number, c: number) => void;
+  readonly zkscriptbuilder_appendR0Groth16VerifierDynamicImageId: (a: number, b: number) => void;
+  readonly zkscriptbuilder_appendR0Groth16VerifierWithFixedJournal: (a: number, b: number, c: number, d: number) => void;
+  readonly zkscriptbuilder_appendR0SuccinctVerifier: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly zkscriptbuilder_appendR0SuccinctVerifierWithFixedJournal: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly zkscriptbuilder_pushR0Groth16Proof: (a: number, b: number, c: number) => void;
+  readonly zkscriptbuilder_pushR0SuccinctWitness: (a: number, b: number, c: number) => void;
+  readonly __wbg_zkscriptbuilder_free: (a: number, b: number) => void;
+  readonly zkscriptbuilder_drain: (a: number) => number;
+  readonly zkscriptbuilder_newR0: (a: number, b: number) => void;
+  readonly zkscriptbuilder_script: (a: number) => number;
   readonly argon2sha256ivFromBinary: (a: number, b: number, c: number) => void;
   readonly argon2sha256ivFromText: (a: number, b: number, c: number, d: number) => void;
   readonly decryptXChaCha20Poly1305: (a: number, b: number, c: number, d: number, e: number) => void;
@@ -8253,7 +8538,34 @@ export interface InitOutput {
   readonly sha256FromText: (a: number, b: number, c: number) => void;
   readonly sha256dFromBinary: (a: number, b: number) => void;
   readonly sha256dFromText: (a: number, b: number, c: number) => void;
-  readonly storage_filename: (a: number, b: number) => void;
+  readonly createAddress: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly createMultisigAddress: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly __wbg_utxocontext_free: (a: number, b: number) => void;
+  readonly utxocontext_balance: (a: number) => number;
+  readonly utxocontext_balanceStrings: (a: number, b: number) => void;
+  readonly utxocontext_clear: (a: number) => number;
+  readonly utxocontext_ctor: (a: number, b: number) => void;
+  readonly utxocontext_getMatureRange: (a: number, b: number, c: number, d: number) => void;
+  readonly utxocontext_getPending: (a: number, b: number) => void;
+  readonly utxocontext_isActive: (a: number) => number;
+  readonly utxocontext_matureLength: (a: number) => number;
+  readonly utxocontext_trackAddresses: (a: number, b: number, c: number) => number;
+  readonly utxocontext_unregisterAddresses: (a: number, b: number) => number;
+  readonly __wbg_balance_free: (a: number, b: number) => void;
+  readonly __wbg_balancestrings_free: (a: number, b: number) => void;
+  readonly balance_mature: (a: number) => number;
+  readonly balance_outgoing: (a: number) => number;
+  readonly balance_pending: (a: number) => number;
+  readonly balance_toBalanceStrings: (a: number, b: number, c: number) => void;
+  readonly balancestrings_mature: (a: number, b: number) => void;
+  readonly balancestrings_pending: (a: number, b: number) => void;
+  readonly getNetworkParams: (a: number, b: number) => void;
+  readonly getTransactionMaturityProgress: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly kaspaToSompi: (a: number, b: number) => number;
+  readonly signMessage: (a: number, b: number) => void;
+  readonly sompiToKaspaString: (a: number, b: number) => void;
+  readonly sompiToKaspaStringWithSuffix: (a: number, b: number, c: number) => void;
+  readonly verifyMessage: (a: number, b: number) => void;
   readonly __wbg_get_transactionrecord_id: (a: number) => number;
   readonly __wbg_get_transactionrecord_metadata: (a: number, b: number) => void;
   readonly __wbg_get_transactionrecord_network: (a: number) => number;
@@ -8283,117 +8595,6 @@ export interface InitOutput {
   readonly transactionrecord_serialize: (a: number) => number;
   readonly transactionrecord_type: (a: number, b: number) => void;
   readonly transactionrecord_value: (a: number) => number;
-  readonly createAddress: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly createInputSignature: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly createMultisigAddress: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
-  readonly getNetworkParams: (a: number, b: number) => void;
-  readonly getTransactionMaturityProgress: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly kaspaToSompi: (a: number, b: number) => number;
-  readonly signMessage: (a: number, b: number) => void;
-  readonly signScriptHash: (a: number, b: number, c: number) => void;
-  readonly signTransaction: (a: number, b: number, c: number, d: number) => void;
-  readonly sompiToKaspaString: (a: number, b: number) => void;
-  readonly sompiToKaspaStringWithSuffix: (a: number, b: number, c: number) => void;
-  readonly verifyMessage: (a: number, b: number) => void;
-  readonly __wbg_get_paymentoutput_address: (a: number) => number;
-  readonly __wbg_get_paymentoutput_amount: (a: number) => bigint;
-  readonly __wbg_get_paymentoutput_covenant: (a: number) => number;
-  readonly __wbg_paymentoutput_free: (a: number, b: number) => void;
-  readonly __wbg_paymentoutputs_free: (a: number, b: number) => void;
-  readonly __wbg_pendingtransaction_free: (a: number, b: number) => void;
-  readonly __wbg_set_paymentoutput_address: (a: number, b: number) => void;
-  readonly __wbg_set_paymentoutput_amount: (a: number, b: bigint) => void;
-  readonly __wbg_set_paymentoutput_covenant: (a: number, b: number) => void;
-  readonly paymentoutput_new: (a: number, b: bigint) => number;
-  readonly paymentoutput_withCovenant: (a: number, b: bigint, c: number) => number;
-  readonly paymentoutputs_constructor: (a: number, b: number) => void;
-  readonly pendingtransaction_addresses: (a: number) => number;
-  readonly pendingtransaction_aggregateInputAmount: (a: number) => number;
-  readonly pendingtransaction_aggregateOutputAmount: (a: number) => number;
-  readonly pendingtransaction_changeAmount: (a: number) => number;
-  readonly pendingtransaction_createInputSignature: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly pendingtransaction_feeAmount: (a: number) => number;
-  readonly pendingtransaction_fillInput: (a: number, b: number, c: number, d: number) => void;
-  readonly pendingtransaction_getUtxoEntries: (a: number) => number;
-  readonly pendingtransaction_id: (a: number, b: number) => void;
-  readonly pendingtransaction_mass: (a: number) => number;
-  readonly pendingtransaction_minimumSignatures: (a: number) => number;
-  readonly pendingtransaction_paymentAmount: (a: number) => number;
-  readonly pendingtransaction_serializeToJSON: (a: number, b: number) => void;
-  readonly pendingtransaction_serializeToObject: (a: number, b: number) => void;
-  readonly pendingtransaction_serializeToSafeJSON: (a: number, b: number) => void;
-  readonly pendingtransaction_sign: (a: number, b: number, c: number, d: number) => void;
-  readonly pendingtransaction_signInput: (a: number, b: number, c: number, d: number, e: number) => void;
-  readonly pendingtransaction_submit: (a: number, b: number) => number;
-  readonly pendingtransaction_transaction: (a: number, b: number) => void;
-  readonly pendingtransaction_type: (a: number, b: number) => void;
-  readonly __wbg_balance_free: (a: number, b: number) => void;
-  readonly __wbg_balancestrings_free: (a: number, b: number) => void;
-  readonly __wbg_cryptobox_free: (a: number, b: number) => void;
-  readonly __wbg_cryptoboxprivatekey_free: (a: number, b: number) => void;
-  readonly __wbg_cryptoboxpublickey_free: (a: number, b: number) => void;
-  readonly __wbg_utxocontext_free: (a: number, b: number) => void;
-  readonly __wbg_utxoprocessor_free: (a: number, b: number) => void;
-  readonly __wbg_wallet_free: (a: number, b: number) => void;
-  readonly balance_mature: (a: number) => number;
-  readonly balance_outgoing: (a: number) => number;
-  readonly balance_pending: (a: number) => number;
-  readonly balance_toBalanceStrings: (a: number, b: number, c: number) => void;
-  readonly balancestrings_mature: (a: number, b: number) => void;
-  readonly balancestrings_pending: (a: number, b: number) => void;
-  readonly calculateStorageMass: (a: number, b: number, c: number, d: number) => void;
-  readonly calculateTransactionFee: (a: number, b: number, c: number, d: number) => void;
-  readonly calculateTransactionMass: (a: number, b: number, c: number, d: number) => void;
-  readonly cryptobox_ctor: (a: number, b: number, c: number) => void;
-  readonly cryptobox_decrypt: (a: number, b: number, c: number, d: number) => void;
-  readonly cryptobox_encrypt: (a: number, b: number, c: number, d: number) => void;
-  readonly cryptobox_publicKey: (a: number, b: number) => void;
-  readonly cryptoboxprivatekey_ctor: (a: number, b: number) => void;
-  readonly cryptoboxprivatekey_to_public_key: (a: number) => number;
-  readonly cryptoboxpublickey_ctor: (a: number, b: number) => void;
-  readonly cryptoboxpublickey_toString: (a: number, b: number) => void;
-  readonly maximumStandardTransactionMass: () => bigint;
-  readonly updateTransactionMass: (a: number, b: number, c: number, d: number) => void;
-  readonly utxocontext_balance: (a: number) => number;
-  readonly utxocontext_balanceStrings: (a: number, b: number) => void;
-  readonly utxocontext_clear: (a: number) => number;
-  readonly utxocontext_ctor: (a: number, b: number) => void;
-  readonly utxocontext_getMatureRange: (a: number, b: number, c: number, d: number) => void;
-  readonly utxocontext_getPending: (a: number, b: number) => void;
-  readonly utxocontext_isActive: (a: number) => number;
-  readonly utxocontext_matureLength: (a: number) => number;
-  readonly utxocontext_trackAddresses: (a: number, b: number, c: number) => number;
-  readonly utxocontext_unregisterAddresses: (a: number, b: number) => number;
-  readonly utxoprocessor_addEventListener: (a: number, b: number, c: number, d: number) => void;
-  readonly utxoprocessor_ctor: (a: number, b: number) => void;
-  readonly utxoprocessor_isActive: (a: number) => number;
-  readonly utxoprocessor_networkId: (a: number, b: number) => void;
-  readonly utxoprocessor_removeEventListener: (a: number, b: number, c: number, d: number) => void;
-  readonly utxoprocessor_rpc: (a: number) => number;
-  readonly utxoprocessor_setCoinbaseTransactionMaturityDAA: (a: number, b: number, c: bigint) => void;
-  readonly utxoprocessor_setNetworkId: (a: number, b: number, c: number) => void;
-  readonly utxoprocessor_setUserTransactionMaturityDAA: (a: number, b: number, c: bigint) => void;
-  readonly utxoprocessor_start: (a: number) => number;
-  readonly utxoprocessor_stop: (a: number) => number;
-  readonly wallet_addEventListener: (a: number, b: number, c: number, d: number) => void;
-  readonly wallet_connect: (a: number, b: number) => number;
-  readonly wallet_constructor: (a: number, b: number) => void;
-  readonly wallet_descriptor: (a: number) => number;
-  readonly wallet_disconnect: (a: number) => number;
-  readonly wallet_exists: (a: number, b: number, c: number) => number;
-  readonly wallet_isOpen: (a: number) => number;
-  readonly wallet_isSynced: (a: number) => number;
-  readonly wallet_removeEventListener: (a: number, b: number, c: number, d: number) => void;
-  readonly wallet_rpc: (a: number) => number;
-  readonly wallet_setNetworkId: (a: number, b: number, c: number) => void;
-  readonly wallet_start: (a: number) => number;
-  readonly wallet_stop: (a: number) => number;
-  readonly __wbg_accountkind_free: (a: number, b: number) => void;
-  readonly accountkind_ctor: (a: number, b: number, c: number) => void;
-  readonly accountkind_toString: (a: number, b: number) => void;
-  readonly createTransaction: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
-  readonly createTransactions: (a: number) => number;
-  readonly estimateTransactions: (a: number) => number;
   readonly wallet_accountsActivate: (a: number, b: number) => number;
   readonly wallet_accountsCommitReveal: (a: number, b: number) => number;
   readonly wallet_accountsCommitRevealManual: (a: number, b: number) => number;
@@ -8436,8 +8637,72 @@ export interface InitOutput {
   readonly wallet_walletImport: (a: number, b: number) => number;
   readonly wallet_walletOpen: (a: number, b: number) => number;
   readonly wallet_walletReload: (a: number, b: number) => number;
-  readonly __wbg_generatorsummary_free: (a: number, b: number) => void;
+  readonly __wbg_generator_free: (a: number, b: number) => void;
+  readonly __wbg_get_paymentoutput_address: (a: number) => number;
+  readonly __wbg_get_paymentoutput_amount: (a: number) => bigint;
+  readonly __wbg_get_paymentoutput_covenant: (a: number) => number;
+  readonly __wbg_paymentoutput_free: (a: number, b: number) => void;
+  readonly __wbg_paymentoutputs_free: (a: number, b: number) => void;
   readonly __wbg_prvkeydatainfo_free: (a: number, b: number) => void;
+  readonly __wbg_set_paymentoutput_address: (a: number, b: number) => void;
+  readonly __wbg_set_paymentoutput_amount: (a: number, b: bigint) => void;
+  readonly __wbg_set_paymentoutput_covenant: (a: number, b: number) => void;
+  readonly calculateStorageMass: (a: number, b: number, c: number, d: number) => void;
+  readonly calculateTransactionFee: (a: number, b: number, c: number, d: number) => void;
+  readonly calculateTransactionMass: (a: number, b: number, c: number, d: number) => void;
+  readonly generator_ctor: (a: number, b: number) => void;
+  readonly generator_estimate: (a: number) => number;
+  readonly generator_next: (a: number) => number;
+  readonly generator_summary: (a: number) => number;
+  readonly maximumStandardTransactionMass: () => bigint;
+  readonly paymentoutput_new: (a: number, b: bigint) => number;
+  readonly paymentoutput_withCovenant: (a: number, b: bigint, c: number) => number;
+  readonly paymentoutputs_constructor: (a: number, b: number) => void;
+  readonly prvkeydatainfo_id: (a: number, b: number) => void;
+  readonly prvkeydatainfo_isEncrypted: (a: number) => number;
+  readonly prvkeydatainfo_name: (a: number) => number;
+  readonly prvkeydatainfo_setName: (a: number, b: number, c: number, d: number) => void;
+  readonly updateTransactionMass: (a: number, b: number, c: number, d: number) => void;
+  readonly __wbg_pendingtransaction_free: (a: number, b: number) => void;
+  readonly createTransaction: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly createTransactions: (a: number) => number;
+  readonly estimateTransactions: (a: number) => number;
+  readonly pendingtransaction_addresses: (a: number) => number;
+  readonly pendingtransaction_aggregateInputAmount: (a: number) => number;
+  readonly pendingtransaction_aggregateOutputAmount: (a: number) => number;
+  readonly pendingtransaction_changeAmount: (a: number) => number;
+  readonly pendingtransaction_createInputSignature: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly pendingtransaction_feeAmount: (a: number) => number;
+  readonly pendingtransaction_fillInput: (a: number, b: number, c: number, d: number) => void;
+  readonly pendingtransaction_getUtxoEntries: (a: number) => number;
+  readonly pendingtransaction_id: (a: number, b: number) => void;
+  readonly pendingtransaction_mass: (a: number) => number;
+  readonly pendingtransaction_minimumSignatures: (a: number) => number;
+  readonly pendingtransaction_paymentAmount: (a: number) => number;
+  readonly pendingtransaction_serializeToJSON: (a: number, b: number) => void;
+  readonly pendingtransaction_serializeToObject: (a: number, b: number) => void;
+  readonly pendingtransaction_serializeToSafeJSON: (a: number, b: number) => void;
+  readonly pendingtransaction_sign: (a: number, b: number, c: number, d: number) => void;
+  readonly pendingtransaction_signInput: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly pendingtransaction_submit: (a: number, b: number) => number;
+  readonly pendingtransaction_transaction: (a: number, b: number) => void;
+  readonly pendingtransaction_type: (a: number, b: number) => void;
+  readonly __wbg_cryptobox_free: (a: number, b: number) => void;
+  readonly __wbg_cryptoboxprivatekey_free: (a: number, b: number) => void;
+  readonly __wbg_cryptoboxpublickey_free: (a: number, b: number) => void;
+  readonly __wbg_generatorsummary_free: (a: number, b: number) => void;
+  readonly __wbg_storage_free: (a: number, b: number) => void;
+  readonly __wbg_utxoprocessor_free: (a: number, b: number) => void;
+  readonly __wbg_wallet_free: (a: number, b: number) => void;
+  readonly createInputSignature: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly cryptobox_ctor: (a: number, b: number, c: number) => void;
+  readonly cryptobox_decrypt: (a: number, b: number, c: number, d: number) => void;
+  readonly cryptobox_encrypt: (a: number, b: number, c: number, d: number) => void;
+  readonly cryptobox_publicKey: (a: number, b: number) => void;
+  readonly cryptoboxprivatekey_ctor: (a: number, b: number) => void;
+  readonly cryptoboxprivatekey_to_public_key: (a: number) => number;
+  readonly cryptoboxpublickey_ctor: (a: number, b: number) => void;
+  readonly cryptoboxpublickey_toString: (a: number, b: number) => void;
   readonly generatorsummary_fees: (a: number) => number;
   readonly generatorsummary_finalAmount: (a: number) => number;
   readonly generatorsummary_finalTransactionId: (a: number, b: number) => void;
@@ -8445,17 +8710,38 @@ export interface InitOutput {
   readonly generatorsummary_networkType: (a: number) => number;
   readonly generatorsummary_transactions: (a: number) => number;
   readonly generatorsummary_utxos: (a: number) => number;
-  readonly prvkeydatainfo_id: (a: number, b: number) => void;
-  readonly prvkeydatainfo_isEncrypted: (a: number) => number;
-  readonly prvkeydatainfo_name: (a: number) => number;
-  readonly prvkeydatainfo_setName: (a: number, b: number, c: number, d: number) => void;
   readonly setDefaultStorageFolder: (a: number, b: number, c: number) => void;
   readonly setDefaultWalletFile: (a: number, b: number, c: number) => void;
-  readonly __wbg_generator_free: (a: number, b: number) => void;
-  readonly generator_ctor: (a: number, b: number) => void;
-  readonly generator_estimate: (a: number) => number;
-  readonly generator_next: (a: number) => number;
-  readonly generator_summary: (a: number) => number;
+  readonly signScriptHash: (a: number, b: number, c: number) => void;
+  readonly signTransaction: (a: number, b: number, c: number, d: number) => void;
+  readonly storage_filename: (a: number, b: number) => void;
+  readonly utxoprocessor_addEventListener: (a: number, b: number, c: number, d: number) => void;
+  readonly utxoprocessor_ctor: (a: number, b: number) => void;
+  readonly utxoprocessor_isActive: (a: number) => number;
+  readonly utxoprocessor_networkId: (a: number, b: number) => void;
+  readonly utxoprocessor_removeEventListener: (a: number, b: number, c: number, d: number) => void;
+  readonly utxoprocessor_rpc: (a: number) => number;
+  readonly utxoprocessor_setCoinbaseTransactionMaturityDAA: (a: number, b: number, c: bigint) => void;
+  readonly utxoprocessor_setNetworkId: (a: number, b: number, c: number) => void;
+  readonly utxoprocessor_setUserTransactionMaturityDAA: (a: number, b: number, c: bigint) => void;
+  readonly utxoprocessor_start: (a: number) => number;
+  readonly utxoprocessor_stop: (a: number) => number;
+  readonly wallet_addEventListener: (a: number, b: number, c: number, d: number) => void;
+  readonly wallet_connect: (a: number, b: number) => number;
+  readonly wallet_constructor: (a: number, b: number) => void;
+  readonly wallet_descriptor: (a: number) => number;
+  readonly wallet_disconnect: (a: number) => number;
+  readonly wallet_exists: (a: number, b: number, c: number) => number;
+  readonly wallet_isOpen: (a: number) => number;
+  readonly wallet_isSynced: (a: number) => number;
+  readonly wallet_removeEventListener: (a: number, b: number, c: number, d: number) => void;
+  readonly wallet_rpc: (a: number) => number;
+  readonly wallet_setNetworkId: (a: number, b: number, c: number) => void;
+  readonly wallet_start: (a: number) => number;
+  readonly wallet_stop: (a: number) => number;
+  readonly __wbg_accountkind_free: (a: number, b: number) => void;
+  readonly accountkind_ctor: (a: number, b: number, c: number) => void;
+  readonly accountkind_toString: (a: number, b: number) => void;
   readonly __wbg_publickey_free: (a: number, b: number) => void;
   readonly __wbg_xonlypublickey_free: (a: number, b: number) => void;
   readonly publickey_fingerprint: (a: number) => number;
@@ -8469,32 +8755,13 @@ export interface InitOutput {
   readonly xonlypublickey_toAddressECDSA: (a: number, b: number, c: number) => void;
   readonly xonlypublickey_toString: (a: number, b: number) => void;
   readonly xonlypublickey_try_new: (a: number, b: number, c: number) => void;
-  readonly __wbg_derivationpath_free: (a: number, b: number) => void;
-  readonly __wbg_xpub_free: (a: number, b: number) => void;
-  readonly derivationpath_isEmpty: (a: number) => number;
-  readonly derivationpath_length: (a: number) => number;
-  readonly derivationpath_new: (a: number, b: number, c: number) => void;
-  readonly derivationpath_parent: (a: number) => number;
-  readonly derivationpath_push: (a: number, b: number, c: number, d: number) => void;
-  readonly derivationpath_toString: (a: number, b: number) => void;
-  readonly xpub_chainCode: (a: number, b: number) => void;
-  readonly xpub_childNumber: (a: number) => number;
-  readonly xpub_depth: (a: number) => number;
-  readonly xpub_deriveChild: (a: number, b: number, c: number, d: number) => void;
-  readonly xpub_derivePath: (a: number, b: number, c: number) => void;
-  readonly xpub_intoString: (a: number, b: number, c: number, d: number) => void;
-  readonly xpub_parentFingerprint: (a: number, b: number) => void;
-  readonly xpub_toPublicKey: (a: number) => number;
-  readonly xpub_try_new: (a: number, b: number, c: number) => void;
-  readonly xpub_xpub: (a: number, b: number) => void;
-  readonly __wbg_keypair_free: (a: number, b: number) => void;
-  readonly keypair_fromPrivateKey: (a: number, b: number) => void;
-  readonly keypair_get_private_key: (a: number, b: number) => void;
-  readonly keypair_get_public_key: (a: number, b: number) => void;
-  readonly keypair_get_xonly_public_key: (a: number) => number;
-  readonly keypair_random: (a: number) => void;
-  readonly keypair_toAddress: (a: number, b: number, c: number) => void;
-  readonly keypair_toAddressECDSA: (a: number, b: number, c: number) => void;
+  readonly __wbg_privatekey_free: (a: number, b: number) => void;
+  readonly privatekey_toAddress: (a: number, b: number, c: number) => void;
+  readonly privatekey_toAddressECDSA: (a: number, b: number, c: number) => void;
+  readonly privatekey_toKeypair: (a: number, b: number) => void;
+  readonly privatekey_toPublicKey: (a: number, b: number) => void;
+  readonly privatekey_toString: (a: number, b: number) => void;
+  readonly privatekey_try_new: (a: number, b: number, c: number) => void;
   readonly __wbg_xprv_free: (a: number, b: number) => void;
   readonly xprv_chainCode: (a: number, b: number) => void;
   readonly xprv_childNumber: (a: number) => number;
@@ -8510,17 +8777,6 @@ export interface InitOutput {
   readonly xprv_toXPub: (a: number, b: number) => void;
   readonly xprv_try_new: (a: number, b: number) => void;
   readonly xprv_xprv: (a: number, b: number) => void;
-  readonly __wbg_privatekey_free: (a: number, b: number) => void;
-  readonly privatekey_toAddress: (a: number, b: number, c: number) => void;
-  readonly privatekey_toAddressECDSA: (a: number, b: number, c: number) => void;
-  readonly privatekey_toKeypair: (a: number, b: number) => void;
-  readonly privatekey_toPublicKey: (a: number, b: number) => void;
-  readonly privatekey_toString: (a: number, b: number) => void;
-  readonly privatekey_try_new: (a: number, b: number, c: number) => void;
-  readonly __wbg_privatekeygenerator_free: (a: number, b: number) => void;
-  readonly privatekeygenerator_changeKey: (a: number, b: number, c: number) => void;
-  readonly privatekeygenerator_new: (a: number, b: number, c: number, d: bigint, e: number) => void;
-  readonly privatekeygenerator_receiveKey: (a: number, b: number, c: number) => void;
   readonly __wbg_publickeygenerator_free: (a: number, b: number) => void;
   readonly publickeygenerator_changeAddress: (a: number, b: number, c: number, d: number) => void;
   readonly publickeygenerator_changeAddressAsString: (a: number, b: number, c: number, d: number) => void;
@@ -8541,6 +8797,36 @@ export interface InitOutput {
   readonly publickeygenerator_receivePubkeys: (a: number, b: number, c: number, d: number) => void;
   readonly publickeygenerator_receivePubkeysAsStrings: (a: number, b: number, c: number, d: number) => void;
   readonly publickeygenerator_toString: (a: number, b: number) => void;
+  readonly __wbg_privatekeygenerator_free: (a: number, b: number) => void;
+  readonly privatekeygenerator_changeKey: (a: number, b: number, c: number) => void;
+  readonly privatekeygenerator_new: (a: number, b: number, c: number, d: bigint, e: number) => void;
+  readonly privatekeygenerator_receiveKey: (a: number, b: number, c: number) => void;
+  readonly __wbg_keypair_free: (a: number, b: number) => void;
+  readonly __wbg_xpub_free: (a: number, b: number) => void;
+  readonly keypair_fromPrivateKey: (a: number, b: number) => void;
+  readonly keypair_get_private_key: (a: number, b: number) => void;
+  readonly keypair_get_public_key: (a: number, b: number) => void;
+  readonly keypair_get_xonly_public_key: (a: number) => number;
+  readonly keypair_random: (a: number) => void;
+  readonly keypair_toAddress: (a: number, b: number, c: number) => void;
+  readonly keypair_toAddressECDSA: (a: number, b: number, c: number) => void;
+  readonly xpub_chainCode: (a: number, b: number) => void;
+  readonly xpub_childNumber: (a: number) => number;
+  readonly xpub_depth: (a: number) => number;
+  readonly xpub_deriveChild: (a: number, b: number, c: number, d: number) => void;
+  readonly xpub_derivePath: (a: number, b: number, c: number) => void;
+  readonly xpub_intoString: (a: number, b: number, c: number, d: number) => void;
+  readonly xpub_parentFingerprint: (a: number, b: number) => void;
+  readonly xpub_toPublicKey: (a: number) => number;
+  readonly xpub_try_new: (a: number, b: number, c: number) => void;
+  readonly xpub_xpub: (a: number, b: number) => void;
+  readonly __wbg_derivationpath_free: (a: number, b: number) => void;
+  readonly derivationpath_isEmpty: (a: number) => number;
+  readonly derivationpath_length: (a: number) => number;
+  readonly derivationpath_new: (a: number, b: number, c: number) => void;
+  readonly derivationpath_parent: (a: number) => number;
+  readonly derivationpath_push: (a: number, b: number, c: number, d: number) => void;
+  readonly derivationpath_toString: (a: number, b: number) => void;
   readonly __wbg_pskb_free: (a: number, b: number) => void;
   readonly pskb_add: (a: number, b: number, c: number) => void;
   readonly pskb_deserialize: (a: number, b: number, c: number) => void;
@@ -8594,6 +8880,7 @@ export interface InitOutput {
   readonly rpcclient_getBlock: (a: number, b: number) => number;
   readonly rpcclient_getBlockCount: (a: number, b: number) => number;
   readonly rpcclient_getBlockDagInfo: (a: number, b: number) => number;
+  readonly rpcclient_getBlockRewardInfo: (a: number, b: number) => number;
   readonly rpcclient_getBlockTemplate: (a: number, b: number) => number;
   readonly rpcclient_getBlocks: (a: number, b: number) => number;
   readonly rpcclient_getCoinSupply: (a: number, b: number) => number;
@@ -8664,6 +8951,119 @@ export interface InitOutput {
   readonly resolver_getNode: (a: number, b: number, c: number) => number;
   readonly resolver_getUrl: (a: number, b: number, c: number) => number;
   readonly resolver_urls: (a: number) => number;
+  readonly __wbg_agentconstructoroptions_free: (a: number, b: number) => void;
+  readonly agentconstructoroptions_keep_alive: (a: number) => number;
+  readonly agentconstructoroptions_keep_alive_msecs: (a: number) => number;
+  readonly agentconstructoroptions_max_free_sockets: (a: number) => number;
+  readonly agentconstructoroptions_max_sockets: (a: number) => number;
+  readonly agentconstructoroptions_set_keep_alive: (a: number, b: number) => void;
+  readonly agentconstructoroptions_set_keep_alive_msecs: (a: number, b: number) => void;
+  readonly agentconstructoroptions_set_max_free_sockets: (a: number, b: number) => void;
+  readonly agentconstructoroptions_set_max_sockets: (a: number, b: number) => void;
+  readonly agentconstructoroptions_set_timeout: (a: number, b: number) => void;
+  readonly agentconstructoroptions_timeout: (a: number) => number;
+  readonly __wbg_assertionerroroptions_free: (a: number, b: number) => void;
+  readonly __wbg_createwritestreamoptions_free: (a: number, b: number) => void;
+  readonly __wbg_netserveroptions_free: (a: number, b: number) => void;
+  readonly __wbg_userinfooptions_free: (a: number, b: number) => void;
+  readonly assertionerroroptions_actual: (a: number) => number;
+  readonly assertionerroroptions_expected: (a: number) => number;
+  readonly assertionerroroptions_message: (a: number) => number;
+  readonly assertionerroroptions_new: (a: number, b: number, c: number, d: number) => number;
+  readonly assertionerroroptions_operator: (a: number) => number;
+  readonly assertionerroroptions_set_actual: (a: number, b: number) => void;
+  readonly assertionerroroptions_set_expected: (a: number, b: number) => void;
+  readonly assertionerroroptions_set_message: (a: number, b: number) => void;
+  readonly assertionerroroptions_set_operator: (a: number, b: number) => void;
+  readonly createwritestreamoptions_auto_close: (a: number) => number;
+  readonly createwritestreamoptions_emit_close: (a: number) => number;
+  readonly createwritestreamoptions_encoding: (a: number) => number;
+  readonly createwritestreamoptions_fd: (a: number) => number;
+  readonly createwritestreamoptions_flags: (a: number) => number;
+  readonly createwritestreamoptions_mode: (a: number) => number;
+  readonly createwritestreamoptions_new_with_values: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
+  readonly createwritestreamoptions_set_auto_close: (a: number, b: number) => void;
+  readonly createwritestreamoptions_set_emit_close: (a: number, b: number) => void;
+  readonly createwritestreamoptions_set_encoding: (a: number, b: number) => void;
+  readonly createwritestreamoptions_set_fd: (a: number, b: number) => void;
+  readonly createwritestreamoptions_set_flags: (a: number, b: number) => void;
+  readonly createwritestreamoptions_set_mode: (a: number, b: number) => void;
+  readonly createwritestreamoptions_set_start: (a: number, b: number, c: number) => void;
+  readonly createwritestreamoptions_start: (a: number, b: number) => void;
+  readonly netserveroptions_allow_half_open: (a: number) => number;
+  readonly netserveroptions_pause_on_connect: (a: number) => number;
+  readonly netserveroptions_set_allow_half_open: (a: number, b: number) => void;
+  readonly userinfooptions_encoding: (a: number) => number;
+  readonly userinfooptions_new: () => number;
+  readonly userinfooptions_new_with_values: (a: number) => number;
+  readonly userinfooptions_set_encoding: (a: number, b: number) => void;
+  readonly netserveroptions_set_pause_on_connect: (a: number, b: number) => void;
+  readonly __wbg_pipeoptions_free: (a: number, b: number) => void;
+  readonly __wbg_setaadoptions_free: (a: number, b: number) => void;
+  readonly __wbg_wasioptions_free: (a: number, b: number) => void;
+  readonly pipeoptions_end: (a: number) => number;
+  readonly pipeoptions_new: (a: number) => number;
+  readonly pipeoptions_set_end: (a: number, b: number) => void;
+  readonly setaadoptions_flush: (a: number) => number;
+  readonly setaadoptions_new: (a: number, b: number, c: number) => number;
+  readonly setaadoptions_plaintextLength: (a: number) => number;
+  readonly setaadoptions_set_flush: (a: number, b: number) => void;
+  readonly setaadoptions_set_plaintext_length: (a: number, b: number) => void;
+  readonly setaadoptions_set_transform: (a: number, b: number) => void;
+  readonly setaadoptions_transform: (a: number) => number;
+  readonly wasioptions_args: (a: number, b: number) => void;
+  readonly wasioptions_env: (a: number) => number;
+  readonly wasioptions_new: (a: number) => number;
+  readonly wasioptions_new_with_values: (a: number, b: number, c: number, d: number) => number;
+  readonly wasioptions_preopens: (a: number) => number;
+  readonly wasioptions_set_args: (a: number, b: number, c: number) => void;
+  readonly wasioptions_set_env: (a: number, b: number) => void;
+  readonly wasioptions_set_preopens: (a: number, b: number) => void;
+  readonly __wbg_getnameoptions_free: (a: number, b: number) => void;
+  readonly getnameoptions_family: (a: number) => number;
+  readonly getnameoptions_host: (a: number) => number;
+  readonly getnameoptions_local_address: (a: number) => number;
+  readonly getnameoptions_new: (a: number, b: number, c: number, d: number) => number;
+  readonly getnameoptions_port: (a: number) => number;
+  readonly getnameoptions_set_family: (a: number, b: number) => void;
+  readonly getnameoptions_set_host: (a: number, b: number) => void;
+  readonly getnameoptions_set_local_address: (a: number, b: number) => void;
+  readonly getnameoptions_set_port: (a: number, b: number) => void;
+  readonly __wbg_createhookcallbacks_free: (a: number, b: number) => void;
+  readonly createhookcallbacks_after: (a: number) => number;
+  readonly createhookcallbacks_before: (a: number) => number;
+  readonly createhookcallbacks_destroy: (a: number) => number;
+  readonly createhookcallbacks_init: (a: number) => number;
+  readonly createhookcallbacks_new: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly createhookcallbacks_promise_resolve: (a: number) => number;
+  readonly createhookcallbacks_set_after: (a: number, b: number) => void;
+  readonly createhookcallbacks_set_before: (a: number, b: number) => void;
+  readonly createhookcallbacks_set_destroy: (a: number, b: number) => void;
+  readonly createhookcallbacks_set_init: (a: number, b: number) => void;
+  readonly createhookcallbacks_set_promise_resolve: (a: number, b: number) => void;
+  readonly __wbg_consoleconstructoroptions_free: (a: number, b: number) => void;
+  readonly consoleconstructoroptions_color_mod: (a: number) => number;
+  readonly consoleconstructoroptions_ignore_errors: (a: number) => number;
+  readonly consoleconstructoroptions_inspect_options: (a: number) => number;
+  readonly consoleconstructoroptions_new: (a: number, b: number) => number;
+  readonly consoleconstructoroptions_new_with_values: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly consoleconstructoroptions_set_color_mod: (a: number, b: number) => void;
+  readonly consoleconstructoroptions_set_ignore_errors: (a: number, b: number) => void;
+  readonly consoleconstructoroptions_set_inspect_options: (a: number, b: number) => void;
+  readonly consoleconstructoroptions_set_stderr: (a: number, b: number) => void;
+  readonly consoleconstructoroptions_set_stdout: (a: number, b: number) => void;
+  readonly consoleconstructoroptions_stderr: (a: number) => number;
+  readonly consoleconstructoroptions_stdout: (a: number) => number;
+  readonly writestream_add_listener_with_close: (a: number, b: number) => number;
+  readonly writestream_add_listener_with_open: (a: number, b: number) => number;
+  readonly writestream_on_with_close: (a: number, b: number) => number;
+  readonly writestream_on_with_open: (a: number, b: number) => number;
+  readonly writestream_once_with_close: (a: number, b: number) => number;
+  readonly writestream_once_with_open: (a: number, b: number) => number;
+  readonly writestream_prepend_listener_with_close: (a: number, b: number) => number;
+  readonly writestream_prepend_listener_with_open: (a: number, b: number) => number;
+  readonly writestream_prepend_once_listener_with_close: (a: number, b: number) => number;
+  readonly writestream_prepend_once_listener_with_open: (a: number, b: number) => number;
   readonly __wbg_appendfileoptions_free: (a: number, b: number) => void;
   readonly __wbg_formatinputpathobject_free: (a: number, b: number) => void;
   readonly __wbg_mkdtempsyncoptions_free: (a: number, b: number) => void;
@@ -8695,125 +9095,9 @@ export interface InitOutput {
   readonly processsendoptions_new: (a: number) => number;
   readonly processsendoptions_set_swallow_errors: (a: number, b: number) => void;
   readonly processsendoptions_swallow_errors: (a: number) => number;
-  readonly __wbg_createwritestreamoptions_free: (a: number, b: number) => void;
-  readonly __wbg_userinfooptions_free: (a: number, b: number) => void;
-  readonly __wbg_writefilesyncoptions_free: (a: number, b: number) => void;
-  readonly createwritestreamoptions_auto_close: (a: number) => number;
-  readonly createwritestreamoptions_emit_close: (a: number) => number;
-  readonly createwritestreamoptions_encoding: (a: number) => number;
-  readonly createwritestreamoptions_fd: (a: number) => number;
-  readonly createwritestreamoptions_flags: (a: number) => number;
-  readonly createwritestreamoptions_mode: (a: number) => number;
-  readonly createwritestreamoptions_new_with_values: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => number;
-  readonly createwritestreamoptions_set_auto_close: (a: number, b: number) => void;
-  readonly createwritestreamoptions_set_emit_close: (a: number, b: number) => void;
-  readonly createwritestreamoptions_set_encoding: (a: number, b: number) => void;
-  readonly createwritestreamoptions_set_fd: (a: number, b: number) => void;
-  readonly createwritestreamoptions_set_flags: (a: number, b: number) => void;
-  readonly createwritestreamoptions_set_mode: (a: number, b: number) => void;
-  readonly createwritestreamoptions_set_start: (a: number, b: number, c: number) => void;
-  readonly createwritestreamoptions_start: (a: number, b: number) => void;
-  readonly userinfooptions_encoding: (a: number) => number;
-  readonly userinfooptions_new: () => number;
-  readonly userinfooptions_new_with_values: (a: number) => number;
-  readonly userinfooptions_set_encoding: (a: number, b: number) => void;
-  readonly writefilesyncoptions_encoding: (a: number) => number;
-  readonly writefilesyncoptions_flag: (a: number) => number;
-  readonly writefilesyncoptions_mode: (a: number) => number;
-  readonly writefilesyncoptions_new: (a: number, b: number, c: number) => number;
-  readonly writefilesyncoptions_set_encoding: (a: number, b: number) => void;
-  readonly writefilesyncoptions_set_flag: (a: number, b: number) => void;
-  readonly writefilesyncoptions_set_mode: (a: number, b: number) => void;
-  readonly __wbg_pipeoptions_free: (a: number, b: number) => void;
-  readonly pipeoptions_end: (a: number) => number;
-  readonly pipeoptions_new: (a: number) => number;
-  readonly pipeoptions_set_end: (a: number, b: number) => void;
-  readonly __wbg_streamtransformoptions_free: (a: number, b: number) => void;
-  readonly streamtransformoptions_flush: (a: number) => number;
-  readonly streamtransformoptions_new: (a: number, b: number) => number;
-  readonly streamtransformoptions_set_flush: (a: number, b: number) => void;
-  readonly streamtransformoptions_set_transform: (a: number, b: number) => void;
-  readonly streamtransformoptions_transform: (a: number) => number;
-  readonly __wbg_consoleconstructoroptions_free: (a: number, b: number) => void;
-  readonly __wbg_netserveroptions_free: (a: number, b: number) => void;
-  readonly consoleconstructoroptions_color_mod: (a: number) => number;
-  readonly consoleconstructoroptions_ignore_errors: (a: number) => number;
-  readonly consoleconstructoroptions_inspect_options: (a: number) => number;
-  readonly consoleconstructoroptions_new: (a: number, b: number) => number;
-  readonly consoleconstructoroptions_new_with_values: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly consoleconstructoroptions_set_color_mod: (a: number, b: number) => void;
-  readonly consoleconstructoroptions_set_ignore_errors: (a: number, b: number) => void;
-  readonly consoleconstructoroptions_set_inspect_options: (a: number, b: number) => void;
-  readonly consoleconstructoroptions_set_stderr: (a: number, b: number) => void;
-  readonly consoleconstructoroptions_set_stdout: (a: number, b: number) => void;
-  readonly consoleconstructoroptions_stderr: (a: number) => number;
-  readonly consoleconstructoroptions_stdout: (a: number) => number;
-  readonly netserveroptions_allow_half_open: (a: number) => number;
-  readonly netserveroptions_pause_on_connect: (a: number) => number;
-  readonly netserveroptions_set_allow_half_open: (a: number, b: number) => void;
-  readonly netserveroptions_set_pause_on_connect: (a: number, b: number) => void;
-  readonly __wbg_agentconstructoroptions_free: (a: number, b: number) => void;
-  readonly __wbg_wasioptions_free: (a: number, b: number) => void;
-  readonly agentconstructoroptions_keep_alive: (a: number) => number;
-  readonly agentconstructoroptions_keep_alive_msecs: (a: number) => number;
-  readonly agentconstructoroptions_max_free_sockets: (a: number) => number;
-  readonly agentconstructoroptions_max_sockets: (a: number) => number;
-  readonly agentconstructoroptions_set_keep_alive: (a: number, b: number) => void;
-  readonly agentconstructoroptions_set_keep_alive_msecs: (a: number, b: number) => void;
-  readonly agentconstructoroptions_set_max_free_sockets: (a: number, b: number) => void;
-  readonly agentconstructoroptions_set_max_sockets: (a: number, b: number) => void;
-  readonly agentconstructoroptions_set_timeout: (a: number, b: number) => void;
-  readonly agentconstructoroptions_timeout: (a: number) => number;
-  readonly wasioptions_args: (a: number, b: number) => void;
-  readonly wasioptions_env: (a: number) => number;
-  readonly wasioptions_new: (a: number) => number;
-  readonly wasioptions_new_with_values: (a: number, b: number, c: number, d: number) => number;
-  readonly wasioptions_preopens: (a: number) => number;
-  readonly wasioptions_set_args: (a: number, b: number, c: number) => void;
-  readonly wasioptions_set_env: (a: number, b: number) => void;
-  readonly wasioptions_set_preopens: (a: number, b: number) => void;
-  readonly __wbg_createhookcallbacks_free: (a: number, b: number) => void;
-  readonly __wbg_setaadoptions_free: (a: number, b: number) => void;
-  readonly createhookcallbacks_after: (a: number) => number;
-  readonly createhookcallbacks_before: (a: number) => number;
-  readonly createhookcallbacks_destroy: (a: number) => number;
-  readonly createhookcallbacks_init: (a: number) => number;
-  readonly createhookcallbacks_new: (a: number, b: number, c: number, d: number, e: number) => number;
-  readonly createhookcallbacks_promise_resolve: (a: number) => number;
-  readonly createhookcallbacks_set_after: (a: number, b: number) => void;
-  readonly createhookcallbacks_set_before: (a: number, b: number) => void;
-  readonly createhookcallbacks_set_destroy: (a: number, b: number) => void;
-  readonly createhookcallbacks_set_init: (a: number, b: number) => void;
-  readonly createhookcallbacks_set_promise_resolve: (a: number, b: number) => void;
-  readonly setaadoptions_flush: (a: number) => number;
-  readonly setaadoptions_new: (a: number, b: number, c: number) => number;
-  readonly setaadoptions_plaintextLength: (a: number) => number;
-  readonly setaadoptions_set_flush: (a: number, b: number) => void;
-  readonly setaadoptions_set_plaintext_length: (a: number, b: number) => void;
-  readonly setaadoptions_set_transform: (a: number, b: number) => void;
-  readonly setaadoptions_transform: (a: number) => number;
-  readonly writestream_add_listener_with_close: (a: number, b: number) => number;
-  readonly writestream_add_listener_with_open: (a: number, b: number) => number;
-  readonly writestream_on_with_close: (a: number, b: number) => number;
-  readonly writestream_on_with_open: (a: number, b: number) => number;
-  readonly writestream_once_with_close: (a: number, b: number) => number;
-  readonly writestream_once_with_open: (a: number, b: number) => number;
-  readonly writestream_prepend_listener_with_close: (a: number, b: number) => number;
-  readonly writestream_prepend_listener_with_open: (a: number, b: number) => number;
-  readonly writestream_prepend_once_listener_with_close: (a: number, b: number) => number;
-  readonly writestream_prepend_once_listener_with_open: (a: number, b: number) => number;
-  readonly __wbg_assertionerroroptions_free: (a: number, b: number) => void;
   readonly __wbg_createreadstreamoptions_free: (a: number, b: number) => void;
-  readonly __wbg_getnameoptions_free: (a: number, b: number) => void;
-  readonly assertionerroroptions_actual: (a: number) => number;
-  readonly assertionerroroptions_expected: (a: number) => number;
-  readonly assertionerroroptions_message: (a: number) => number;
-  readonly assertionerroroptions_new: (a: number, b: number, c: number, d: number) => number;
-  readonly assertionerroroptions_operator: (a: number) => number;
-  readonly assertionerroroptions_set_actual: (a: number, b: number) => void;
-  readonly assertionerroroptions_set_expected: (a: number, b: number) => void;
-  readonly assertionerroroptions_set_message: (a: number, b: number) => void;
-  readonly assertionerroroptions_set_operator: (a: number, b: number) => void;
+  readonly __wbg_streamtransformoptions_free: (a: number, b: number) => void;
+  readonly __wbg_writefilesyncoptions_free: (a: number, b: number) => void;
   readonly createreadstreamoptions_auto_close: (a: number) => number;
   readonly createreadstreamoptions_emit_close: (a: number) => number;
   readonly createreadstreamoptions_encoding: (a: number) => number;
@@ -8833,15 +9117,18 @@ export interface InitOutput {
   readonly createreadstreamoptions_set_mode: (a: number, b: number) => void;
   readonly createreadstreamoptions_set_start: (a: number, b: number, c: number) => void;
   readonly createreadstreamoptions_start: (a: number, b: number) => void;
-  readonly getnameoptions_family: (a: number) => number;
-  readonly getnameoptions_host: (a: number) => number;
-  readonly getnameoptions_local_address: (a: number) => number;
-  readonly getnameoptions_new: (a: number, b: number, c: number, d: number) => number;
-  readonly getnameoptions_port: (a: number) => number;
-  readonly getnameoptions_set_family: (a: number, b: number) => void;
-  readonly getnameoptions_set_host: (a: number, b: number) => void;
-  readonly getnameoptions_set_local_address: (a: number, b: number) => void;
-  readonly getnameoptions_set_port: (a: number, b: number) => void;
+  readonly streamtransformoptions_flush: (a: number) => number;
+  readonly streamtransformoptions_new: (a: number, b: number) => number;
+  readonly streamtransformoptions_set_flush: (a: number, b: number) => void;
+  readonly streamtransformoptions_set_transform: (a: number, b: number) => void;
+  readonly streamtransformoptions_transform: (a: number) => number;
+  readonly writefilesyncoptions_encoding: (a: number) => number;
+  readonly writefilesyncoptions_flag: (a: number) => number;
+  readonly writefilesyncoptions_mode: (a: number) => number;
+  readonly writefilesyncoptions_new: (a: number, b: number, c: number) => number;
+  readonly writefilesyncoptions_set_encoding: (a: number, b: number) => void;
+  readonly writefilesyncoptions_set_flag: (a: number, b: number) => void;
+  readonly writefilesyncoptions_set_mode: (a: number, b: number) => void;
   readonly readstream_add_listener_with_close: (a: number, b: number) => number;
   readonly readstream_add_listener_with_open: (a: number, b: number) => number;
   readonly readstream_on_with_close: (a: number, b: number) => number;
@@ -8852,6 +9139,50 @@ export interface InitOutput {
   readonly readstream_prepend_listener_with_open: (a: number, b: number) => number;
   readonly readstream_prepend_once_listener_with_close: (a: number, b: number) => number;
   readonly readstream_prepend_once_listener_with_open: (a: number, b: number) => number;
+  readonly sys_alloc_aligned: (a: number, b: number) => number;
+  readonly sys_alloc_words: (a: number) => number;
+  readonly sys_argc: () => number;
+  readonly sys_log: (a: number, b: number) => void;
+  readonly sys_argv: (a: number, b: number, c: number) => number;
+  readonly sys_bigint: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly sys_bigint2_1: (a: number, b: number) => void;
+  readonly sys_bigint2_2: (a: number, b: number, c: number) => void;
+  readonly sys_bigint2_3: (a: number, b: number, c: number, d: number) => void;
+  readonly sys_bigint2_4: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly sys_bigint2_5: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly sys_bigint2_6: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly sys_cycle_count: () => bigint;
+  readonly sys_exit: (a: number) => void;
+  readonly sys_fork: () => number;
+  readonly sys_getenv: (a: number, b: number, c: number, d: number) => number;
+  readonly sys_halt: (a: number, b: number) => void;
+  readonly sys_input: (a: number) => number;
+  readonly sys_keccak: (a: number, b: number) => number;
+  readonly sys_pause: (a: number, b: number) => void;
+  readonly sys_pipe: (a: number) => number;
+  readonly sys_poseidon2: (a: number, b: number, c: number, d: number) => void;
+  readonly sys_prove_keccak: (a: number, b: number) => void;
+  readonly sys_rand: (a: number, b: number) => void;
+  readonly sys_read: (a: number, b: number, c: number) => number;
+  readonly sys_read_words: (a: number, b: number, c: number) => number;
+  readonly sys_sha_buffer: (a: number, b: number, c: number, d: number) => void;
+  readonly sys_sha_compress: (a: number, b: number, c: number, d: number) => void;
+  readonly sys_verify_integrity: (a: number, b: number) => void;
+  readonly sys_write: (a: number, b: number, c: number) => void;
+  readonly syscall_0: (a: number, b: number, c: number, d: number) => void;
+  readonly syscall_0_nr: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly syscall_1: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly syscall_1_nr: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly syscall_2: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly syscall_2_nr: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly syscall_3: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly syscall_3_nr: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+  readonly syscall_4: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+  readonly syscall_4_nr: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+  readonly syscall_5: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+  readonly syscall_5_nr: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
+  readonly sys_panic: (a: number, b: number) => void;
+  readonly sys_verify_integrity2: (a: number, b: number) => void;
   readonly rustsecp256k1_v0_10_0_context_create: (a: number) => number;
   readonly rustsecp256k1_v0_10_0_context_destroy: (a: number) => void;
   readonly rustsecp256k1_v0_10_0_default_error_callback_fn: (a: number, b: number) => void;
@@ -8864,10 +9195,10 @@ export interface InitOutput {
   readonly abortable_new: () => number;
   readonly abortable_reset: (a: number) => void;
   readonly setLogLevel: (a: number) => void;
-  readonly initWASM32Bindings: (a: number, b: number) => void;
   readonly defer: () => number;
   readonly initBrowserPanicHook: () => void;
   readonly initConsolePanicHook: () => void;
+  readonly initWASM32Bindings: (a: number, b: number) => void;
   readonly presentPanicHookLogs: () => void;
   readonly __wbindgen_export_0: (a: number) => void;
   readonly __wbindgen_export_1: (a: number, b: number) => number;
