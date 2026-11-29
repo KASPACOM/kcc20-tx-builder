@@ -30,7 +30,7 @@ Packages credentials are needed. Use the release version matching the examples.
 
 The host initializes WASM once. See [Node initialization](../examples/backend/runtime.ts)
 and [browser initialization](../examples/frontend/runtime.ts). Both use the
-included ISC-licensed `kaspa-wasm` bundle, version `1.1.1-toc.1`, and call
+included ISC-licensed `kaspa-wasm` bundle, version `2.1.0`, and call
 `initWASM32Bindings({ validateClassNames: false })`. This allows bindings to work
 when bundlers rename WASM classes. WASM remains host-owned; importing the package
 does not initialize it or open a connection.
