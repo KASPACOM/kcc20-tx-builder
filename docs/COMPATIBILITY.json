@@ -22,7 +22,7 @@
       "kaspa_bg.wasm": "4f86dd96862f8d1169ac9b50704f4808faebfba8fbfd1f19327202ecfcfaf578",
       "package.json": "8d1f0f475a590bb0b4a052564f12713ecbf5d19b1520bf3d231ae9768b90d269"
     },
-    "downloadBaseUrl": "https://raw.githubusercontent.com/KASPACOM/kcc20-frontend/b2bf058d6b8418a1acc8d69aa54a6abbeeff4969/public/kaspa-wasm/",
+    "downloadBaseUrl": "https://raw.githubusercontent.com/KASPACOM/kcc20-tx-builder/93df1aa5172b010069c8adab8f9cee83e046c930/examples/vendor/kaspa/",
     "distributionRepository": "https://github.com/KASPACOM/kcc20-frontend",
     "distributionCommit": "b2bf058d6b8418a1acc8d69aa54a6abbeeff4969"
   },

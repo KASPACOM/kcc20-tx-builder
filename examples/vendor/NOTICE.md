@@ -13,3 +13,9 @@ not a claim that an upstream release builds the identical binary.
 
 The TX Builder and example application code use the package's Apache-2.0 license.
 Vendored runtime code retains its own license.
+
+Public byte-for-byte distribution: https://github.com/KASPACOM/kcc20-tx-builder/tree/93df1aa5172b010069c8adab8f9cee83e046c930/examples/vendor/kaspa
+
+The frontend repository records distribution provenance and may require access.
+The public immutable copy above needs no GitHub credentials; its files match
+the hashes in `docs/COMPATIBILITY.json`.
