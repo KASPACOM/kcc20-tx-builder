@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3-fee.8
+
+- Keep KCOM campaign approval commitments stable when the live priority-fee quote changes between approval preparation and final transaction construction.
+- Add a regression test that prepares and finalizes the same approved campaign graph with different priority-fee quotes.
+- Keep npm latest unchanged; this release uses the next prerelease tag.
+
 ## 0.8.3-fee.7
 
 - Ship public lifecycle examples pinned to the fee.6 engine, with fresh node or backend priority quotes and signed-fee validation.
