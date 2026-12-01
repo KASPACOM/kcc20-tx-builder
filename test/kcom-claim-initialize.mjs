@@ -113,3 +113,35 @@ assert.equal(pricedTx.outputs[0].scriptPublicKey.script, deployTx.outputs[0].scr
 assert.ok(pricedTx.outputs[1].value > deployTx.outputs[1].value);
 assert.ok(BigInt(verified.paidFeeSompi) >= BigInt(verified.requiredFeeSompi));
 console.log('ok dynamic KCOM initializer returns unused fee reserve without changing custody');
+
+// Graph creation is approved by two administrators between prepare and final
+// builds. Changing priority quotes must not change the transaction they signed.
+let approvalQuoteCalls = 0;
+const approvalRates = ['100', '200'];
+const approvalStable = createKcc20PsktBuilderEngine({ ...options,
+  networkFeeQuoteProvider: async network => ({
+    network, source: 'offline-fixture', observedAtMs: Date.now(), tier: 'priority',
+    sompiPerNormalizedMass: approvalRates[Math.min(approvalQuoteCalls++, approvalRates.length - 1)],
+  }),
+});
+const dynamicallyPrepared = await approvalStable.build(request('kcom-claim.initialize', initializeParams));
+const dynamicallyUnsigned = kw.Transaction.deserializeFromSafeJSON(dynamicallyPrepared.psktTransactionJson);
+const dynamicApprovals = admins.map((key, i) => {
+  const script = Buffer.from(String(kw.createInputSignature(
+    dynamicallyUnsigned, 0, key, kw.SighashType.All,
+  )), 'hex');
+  return { publicKey: adminPublicKeys[i], signature: script.subarray(1).toString('hex') };
+});
+const dynamicallyFinalized = await approvalStable.build(request('kcom-claim.initialize', {
+  ...initializeParams,
+  adminApprovals: dynamicApprovals,
+  expectedSigningCommitment: dynamicallyPrepared.metadata.adminSigning.signingCommitment,
+}));
+assert.equal(approvalQuoteCalls, 2);
+assert.equal(dynamicallyFinalized.submitTransactionSupported, true);
+assert.deepEqual(dynamicallyFinalized.signInputs, [{ index: 1, sighashType: 1 }]);
+assert.equal(
+  kw.Transaction.deserializeFromSafeJSON(dynamicallyFinalized.psktTransactionJson).outputs[2].value,
+  dynamicallyUnsigned.outputs[2].value,
+);
+console.log('ok KCOM graph approvals survive a changed priority quote');
