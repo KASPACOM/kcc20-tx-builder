@@ -212,7 +212,12 @@ export async function buildKcomClaimInitialize({ options, kw, req, p, codec, add
     const graphId = String(tx.outputs[0].covenant?.covenantId ?? "");
     requireHex32(graphId, "derived campaign graph id");
     const sourceWitness = tx.inputs[0].signatureScript;
-    if (options.transactionWithMinimumCalculatedFeeChange)
+    // Administrator approvals commit to this exact transaction and may be
+    // collected over several minutes. A fresh priority quote during the final
+    // build must not change sponsor change and invalidate both approvals. Keep
+    // the conservative fixed fee reserve when dynamic pricing is enabled; the
+    // engine still checks that the reserve covers the live quote on each build.
+    if (options.transactionWithMinimumCalculatedFeeChange && !options.networkFeeQuote)
       tx = options.transactionWithMinimumCalculatedFeeChange(kw, tx, 2, req.network, req.builderKey);
     if (tx.version !== 1 || tx.lockTime !== 0n || tx.inputs.length !== 2 || tx.outputs.length !== 3 ||
         tx.inputs[0].signatureScript !== sourceWitness || tx.inputs[0].computeBudget !== 60 ||
