@@ -73,9 +73,9 @@ Then use existing fee-market builder flows to wrap, place/fill an order, cancel 
 - [x] Offline signed example and rejection of altered wallet intent.
 - [x] Invalid supply, wrong network/owner, spent funding, stale quotes, forged artifacts and fee cap regressions.
 - [x] Independent review, local package suite, example build and 72 example tests.
-- [ ] Hosted CI.
-- [ ] Exact signed consensus-engine execution and funded TN10 genesis acceptance.
-- [ ] First transfer/reveal, indexer discovery and backend import.
-- [ ] Market activation, wrap, trade, unwrap and cross-system accounting.
+- [x] Hosted CI for implementation head `a24f3bb`: run `49390752265`.
+- [x] Exact signed consensus-engine execution and funded TN10 genesis acceptance.
+- [x] First transfer/reveal, indexer discovery and backend import.
+- [x] Market activation, wrap, trade, unwrap and cross-system accounting.
 
-No funded transactions were submitted while implementing this workflow. Public minting, other owner schemes and external minter/TokenSeed deployment are outside this first workflow.
+Funded validation completed December 14, 2026. See [the transaction evidence](reference-token-tn10-proof-20261214.md). Public minting, other owner schemes and external minter/TokenSeed deployment remain outside this workflow.
