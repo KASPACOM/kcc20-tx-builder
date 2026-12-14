@@ -124,3 +124,7 @@ be HTTP 200 with incomplete asset identity; preserve unresolved raw rows and
 disable their spending controls. See the wallet integration guide's separate
 balances section and `examples/shared/wallet.ts`. Never feed combined balances
 to transaction builders; use authenticated asset-specific UTXOs.
+
+## External reference-token deployment
+
+For a fresh fixed-supply Argent reference token on TN10, use the [reference-token workflow](../docs/workflows/reference-token-tn10.md). `reference:deploy` builds unsigned safe JSON; `reference:submit` accepts wallet-signed JSON and writes a journal before broadcast. This is separate from the native deployment wizard.
