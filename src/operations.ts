@@ -53,6 +53,7 @@ export const KCC20_BUILDER_KEYS = [
   "kcc20fee.cancel-bid",
   "kcc20fee.buy-ask",
   "kcc20fee.buy-two-asks",
+  "kcc20fee.buy-two-asks-v2",
   "kcc20fee.sell-into-bids",
   "kcc20fee.claim",
   "kcc20fee.rotate-account",

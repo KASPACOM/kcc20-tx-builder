@@ -622,6 +622,7 @@ export function createKcc20PsktBuilderEngine(
     "kcc20fee.cancel-bid": buildFeeMarketCancelBidPskt,
     "kcc20fee.buy-ask": buildFeeMarketBuyAskPskt,
     "kcc20fee.buy-two-asks": buildFeeMarketBuyTwoAsksPskt,
+    "kcc20fee.buy-two-asks-v2": buildFeeMarketBuyTwoAsksPskt,
     "kcc20fee.sell-into-bids": buildFeeMarketSellIntoBidsPskt,
     "kcc20fee.claim": buildFeeMarketClaimPskt,
     "kcc20fee.rotate-account": buildFeeMarketRotateAccountPskt,
@@ -5094,6 +5095,13 @@ export function createKcc20PsktBuilderEngine(
     const request = input.request || {};
     const params = request.params || {};
     const asks = params.asks;
+    const partialCapable = request.builderKey === "kcc20fee.buy-two-asks-v2";
+    if (partialCapable && (!Array.isArray(params.fillAmounts) || params.fillAmounts.length !== 2)) {
+      throw new Error("buyer group v2 requires two explicit fill amounts");
+    }
+    if (!partialCapable && params.fillAmounts !== undefined) {
+      throw new Error("explicit fill amounts require buyer group v2");
+    }
     if (!Array.isArray(asks) || asks.length !== 2) {
       throw new Error("fee-market buyer group requires exactly two complete asks");
     }
@@ -5129,9 +5137,15 @@ export function createKcc20PsktBuilderEngine(
       if (!ask || String(ask.state?.mode) !== "2") {
         throw new Error(`fee-market ask ${index} is not an active ask`);
       }
-      const amount = parsePositiveU64(ask.state.amount, `ask ${index} amount`);
+      const originalAmount = parsePositiveU64(ask.state.amount, `ask ${index} amount`);
+      const amount = partialCapable ? parsePositiveU64(params.fillAmounts[index], `ask ${index} fill amount`) : originalAmount;
+      if (amount > originalAmount) throw new Error(`ask ${index} fill exceeds available amount`);
+      const remaining = originalAmount - amount;
       const price = parsePositiveU64(ask.state.unitPrice, `ask ${index} unit price`);
       const gross = exactGrossSompi(amount, price, priceScale, "fee-market buyer group");
+      if (remaining > 0n && exactGrossSompi(remaining, price, priceScale, "remaining ask") < MIN_FILL_GROSS_SOMPI) {
+        throw new Error(`ask ${index} remaining amount is below settlement minimum`);
+      }
       if (gross < MIN_FILL_GROSS_SOMPI || gross > (1n << 63n) - 1n) {
         throw new Error(`fee-market ask ${index} gross is outside contract range`);
       }
@@ -5160,15 +5174,22 @@ export function createKcc20PsktBuilderEngine(
       }
       const sellerPlan = prepareKcc20FeeMarketAsk({ ...base, owner: seller,
         ownerScheme: 0, payoutScriptHash: sellerPayoutHash,
-        holderAmount: amount, askAmount: amount, askUnitPrice: price });
+        holderAmount: originalAmount, askAmount: originalAmount, askUnitPrice: price });
       const address = requireKaspaAddress(ask.address);
       assertScriptAddress(kw, sellerPlan.ask.redeemScript, address,
         network, `fee-market ask ${index} address`);
       const fee = calculateKcc20EscrowFees({ grossSompi: gross,
         creatorFeeBps: params.feePolicy.creatorFeeBps, protocolWaived: Boolean(ticket) });
-      return { ask, amount, gross, sellerSpk, address, holder,
+      const continuation = remaining > 0n ? prepareKcc20FeeMarketAsk({ ...base,
+        owner: seller, ownerScheme: 0, payoutScriptHash: sellerPayoutHash,
+        holderAmount: remaining, askAmount: remaining, askUnitPrice: price }).ask : null;
+      return { ask, amount, remaining, continuation, gross, sellerSpk, address, holder,
         askScript: sellerPlan.ask, fee };
     });
+    const tokenAmount = legs.reduce((sum, leg) => sum + leg.amount, 0n);
+    if (partialCapable && tokenAmount !== parsePositiveU64(params.tokenAmount, "requested token amount")) {
+      throw new Error("buyer group fill total differs from requested token amount");
+    }
     if (asks[0].txidHex === asks[1].txidHex && Number(asks[0].vout) === Number(asks[1].vout)) {
       throw new Error("buyer group cannot spend the same ask twice");
     }
@@ -5235,13 +5256,19 @@ export function createKcc20PsktBuilderEngine(
         self_suffix: String(params.feePolicy.receiptTemplate.suffixLength) };
       const receipt = buildKcc20FeeEscrowScript(artifacts.receipt, receiptState);
       const outputs = [];
+      const layout = [];
       for (let index = 0; index < legs.length; index++) {
         const leg = legs[index];
+        const holderOutput = outputs.length;
         outputs.push(new TransactionOutput(50_000_000n,
           payToScriptHashScript(leg.holder.holder.redeemScript),
           new CovenantBinding(index, new Hash(marketId))));
-        outputs.push(new TransactionOutput(leg.gross + utxoAmountSompi(entries[index]),
-          leg.sellerSpk));
+        const continuationOutput = leg.continuation ? outputs.length : -1;
+        if (leg.continuation) outputs.push(new TransactionOutput(utxoAmountSompi(entries[index]),
+          payToScriptHashScript(leg.continuation.redeemScript), new CovenantBinding(index, new Hash(marketId))));
+        const sellerOutput = outputs.length;
+        outputs.push(new TransactionOutput(leg.gross + (leg.continuation ? 0n : utxoAmountSompi(entries[index])), leg.sellerSpk));
+        layout.push({ holderOutput, continuationOutput, sellerOutput });
       }
       const receiptOutputIndex = feeTotal > 0n ? outputs.length : -1;
       if (receiptOutputIndex >= 0) outputs.push(new TransactionOutput(feeTotal,
@@ -5282,7 +5309,7 @@ export function createKcc20PsktBuilderEngine(
       const legBytes = new Uint8Array(64);
       const view = new DataView(legBytes.buffer);
       for (let index = 0; index < 2; index++) {
-        for (const [slot, value] of [legs[index].amount, index * 2, 0, index * 2 + 1].entries()) {
+        for (const [slot, value] of [legs[index].amount, layout[index].holderOutput, Math.max(0, layout[index].continuationOutput), layout[index].sellerOutput].entries()) {
           view.setBigInt64(index * 32 + slot * 8, BigInt(value), true);
         }
       }
@@ -5305,8 +5332,8 @@ export function createKcc20PsktBuilderEngine(
       transaction.inputs[0].signatureScript = encodeCovenantP2shSignatureScript(
         leader.drain(), legs[0].askScript.redeemScript);
       const follower = covenantScriptBuilder(kw);
-      for (const value of [0, 1, 2, -1]) follower.addI64(BigInt(value));
-      addExplicitByte(follower, 0);
+      for (const value of [0, 1, layout[1].holderOutput, layout[1].continuationOutput]) follower.addI64(BigInt(value));
+      addExplicitByte(follower, legs[1].remaining > 0n ? 1 : 0);
       follower.addData(dispatchTagFor(artifacts.ask, "delegateBuyerGroup"));
       transaction.inputs[1].signatureScript = encodeCovenantP2shSignatureScript(
         follower.drain(), legs[1].askScript.redeemScript);
@@ -5341,9 +5368,10 @@ export function createKcc20PsktBuilderEngine(
         // The pinned two-ask follower and optional ticket budgets passed the
         // signed consensus proof in kaspa-covenants PR #718.
         submitTransactionSupported: true,
-        metadata: { builderKey: "kcc20fee.buy-two-asks",
+        metadata: { builderKey: request.builderKey,
           operation: "fee-market-buy-two-asks", network, walletAddress,
-          tokenId, marketId, policyId, fillCount: 2,
+          tokenId, marketId, policyId, fillCount: 2, tokenAmount: tokenAmount.toString(),
+          fillAmounts: legs.map(leg => leg.amount.toString()), outputLayout: layout,
           grossSompi: legs.reduce((sum, leg) => sum + leg.gross, 0n).toString(),
           protocolFeeSompi: protocolTotal.toString(),
           creatorFeeSompi: creatorTotal.toString(), receiptOutputIndex,

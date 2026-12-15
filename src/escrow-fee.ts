@@ -57,8 +57,8 @@ export function quoteKcc20EscrowSettlement(input: {
 }) {
   const fees = calculateKcc20EscrowFees(input);
   if (!["take-ask", "fill-bid", "cross-match"].includes(input.kind)) throw new Error("unsupported settlement kind");
-  if (input.kind === "fill-bid" && input.grossSompi < fees.totalFeeSompi) {
-    throw new Error("fill gross cannot cover protocol and creator fees");
+  if (input.kind === "fill-bid" && input.grossSompi <= fees.totalFeeSompi) {
+    throw new Error("fill gross must leave positive seller proceeds after protocol and creator fees");
   }
   return {
     ...fees,

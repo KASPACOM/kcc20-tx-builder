@@ -117,3 +117,9 @@ test('five independent receipts aggregate exactly', () => {
   assert.equal(result.claimSompi, 5n*KAS/2n);
   assert.equal(result.remainderSompi, 5n*KAS/2n);
 });
+
+
+test('each bid fill must leave positive proceeds, even when group proceeds are positive', () => {
+  assert.throws(()=>group({kind:'fill-bid',fillGrossSompi:[2n*KAS,KAS],creatorFeeBps:100,protocolWaived:false}),/positive seller proceeds/);
+  assert.equal(group({kind:'fill-bid',fillGrossSompi:[2n*KAS,KAS],creatorFeeBps:100,protocolWaived:true}).sellerReceivesSompi,2n*KAS);
+});
