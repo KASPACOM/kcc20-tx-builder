@@ -183,3 +183,9 @@ The engine RPC adapter now supports frozen WASM exports from browser bundlers.
 - Add runnable browser and Node deploy/transfer examples with WASM and offline fixtures.
 - Fix the engine RPC adapter for frozen WASM module exports produced by bundlers.
 - Verify packed-package browser/Node parity without external network requests.
+
+## 0.8.3-fee.9 (candidate)
+
+- Add `kcc20fee.buy-two-asks-v2` with explicit per-ask amounts and partial order continuations; preserve legacy full-fill behavior.
+- Reject zero-proceeds bid fills in shared fee quotes, matching transaction construction.
+- Add signed partial-group accounting, authority-output layout and consensus regression coverage.

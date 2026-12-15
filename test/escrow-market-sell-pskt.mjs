@@ -52,7 +52,7 @@ const base = { tokenId, feeTicketId: "00".repeat(32), priceScale: 1n,
   policy, wrapperProfile: "native", artifacts, marketId };
 const policyId = prepareKcc20FeeMarketGenesis(base).policyId;
 
-function fixture(count, { partialFirst = false, holderExtra = 0, useTicket = false,
+function fixture(count, { partialFirst = false, partialAll = false, holderExtra = 0, useTicket = false,
   wrapperProfile = "native", creatorFeeBps = 0, bidPriceSompi = 100_000_000n } = {}) {
   const ticketRoot = useTicket ? "05".repeat(32) : "00".repeat(32);
   const marketPolicy = creatorFeeBps > 0
@@ -70,7 +70,7 @@ function fixture(count, { partialFirst = false, holderExtra = 0, useTicket = fal
     covenantId: marketId,
   };
   const bids = Array.from({ length: count }, (_, slot) => {
-    const bidAmount = partialFirst && slot === 0 ? 2 : 1;
+    const bidAmount = partialAll || (partialFirst && slot === 0) ? 2 : 1;
     const bidSompi = BigInt(bidAmount) * bidPriceSompi + 200_000_000n;
     const buyer = new kw.PrivateKey((slot + 4).toString(16).padStart(64, "0"))
       .toKeypair().xOnlyPublicKey.toString();
@@ -314,4 +314,14 @@ test("partial ten-bid sale selects a fitting wallet UTXO without changing payout
   f.request.request.params.fundingOutpoint = f.fundingEntry.outpoint;
   await assert.rejects(() => f.engine.build(f.request), error =>
     error.builderErrorCode === "TRANSACTION_MASS_EXCEEDED");
+});
+
+for(const useTicket of [false,true]) test(`multiple partial bids and holder change ticket=${useTicket}`,async()=>{
+  const f=fixture(3,{partialAll:true,holderExtra:2,useTicket,creatorFeeBps:100,bidPriceSompi:300000000n});
+  const built=await f.engine.build(f.request),tx=signBuilt(built,f),j=JSON.parse(tx.serializeToSafeJSON());
+  for(const index of [1,4,7]) assert.equal(BigInt(j.outputs[index].value),500000000n);
+  assert.equal(built.metadata.creatorFeeSompi,'150000000');
+  assert.equal(built.metadata.protocolFeeSompi,useTicket?'0':'150000000');
+  assert.equal(BigInt(j.outputs[9].value),f.holderEntry.amount);
+  assert(f.engine.protocol.calculateToccataV1NonContextualMass(tx,'multiple partial').computeMass<=500000n);
 });

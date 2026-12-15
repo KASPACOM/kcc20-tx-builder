@@ -1597,3 +1597,110 @@ for (const scheme of [2, 3]) for (const first of ["protocol", "creator"]) {
     recordAuthority(b, builtB, txB, `authority-${scheme}-${second}-second`);
   });
 }
+
+const groupedPartialEvidence = [];
+function partialGroupFixture(fills, options = {}) {
+  const f = buyAskFixture(5n, options);
+  const secondEntry = { ...f.askEntry, outpoint: { transactionId: '1c'.repeat(32), index: 0 } };
+  const secondAsk = { ...f.askUtxo, txidHex: secondEntry.outpoint.transactionId };
+  const engine = createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(), wasm: kw,
+    artifacts: { ...artifactMap, 'KCC20.placeholder.json': native, 'ArgentKCC20.reference.json': argent },
+    rpcClientFactory: () => ({ connect: async () => {}, disconnect: async () => {},
+      getUtxosByAddresses: async ({ addresses }) => ({ entries: addresses.flatMap(address =>
+        address === wallet ? [f.fundingEntry] : address === f.ticket?.utxo.address ? [f.ticket.entry] : [f.askEntry, secondEntry]) }) }) });
+  f.request.request.builderKey = 'kcc20fee.buy-two-asks-v2';
+  f.request.request.params.asks = [f.askUtxo, secondAsk];
+  f.request.request.params.fillAmounts = fills.map(String);
+  f.request.request.params.tokenAmount = fills.reduce((s,n) => s + n, 0n).toString();
+  return { ...f, engine, secondEntry, secondAsk };
+}
+
+for (const fills of [[5n,5n],[5n,2n],[2n,5n],[2n,3n]]) {
+  for (const useTicket of [false,true]) for (const creatorFeeBps of [0,100,500]) {
+    test(`partial group v2 ${fills} ticket=${useTicket} creator=${creatorFeeBps}`, async () => {
+      const f = partialGroupFixture(fills, { useTicket, creatorFeeBps });
+      const built = await f.engine.build(f.request);
+      const tx = JSON.parse(built.psktTransactionJson);
+      let out = 0;
+      for (let i=0;i<2;i++) {
+        const holder = tx.outputs[out++];
+        assert.equal(holder.covenant.authorizingInput, i);
+        assert.equal(BigInt(holder.value), 50000000n);
+        if (fills[i]<5n) {
+          const continuation = tx.outputs[out++];
+          assert.equal(BigInt(continuation.value), f.askEntry.amount);
+          assert.equal(continuation.covenant.authorizingInput, i);
+          const expected = prepareKcc20FeeMarketAsk({ tokenId, marketId,
+            feeTicketId:f.request.request.params.feeTicketId, priceScale:1n,
+            policy:f.marketPolicy, wrapperProfile:'native', artifacts,
+            owner:f.askUtxo.state.owner, ownerScheme:0,
+            payoutScriptHash:f.askUtxo.state.payout_script_hash,
+            holderAmount:5n-fills[i],askAmount:5n-fills[i],askUnitPrice:100000000n });
+          assert.equal(continuation.scriptPublicKey, '0000'+expected.ask.scriptPublicKey.scriptHex);
+        }
+        assert.equal(BigInt(tx.outputs[out++].value), fills[i]*100000000n+(fills[i]===5n?f.askEntry.amount:0n));
+      }
+      assert.equal(built.metadata.tokenAmount, fills.reduce((s,n)=>s+n,0n).toString());
+      assert.equal(built.metadata.protocolFeeSompi,useTicket?'0':'100000000');
+      assert.equal(built.metadata.creatorFeeSompi,creatorFeeBps?'100000000':'0');
+      const signed = signBuyerTicketBuild(built);
+      assertSignedPriorityFee(kw,built,signed);
+      if (process.env.GROUPED_PARTIAL_EVIDENCE) {
+        groupedPartialEvidence.push({name:`partial-${fills}-${useTicket}-${creatorFeeBps}`,
+          profileId:'grouped-partial',count:2,
+          covenantIds:[marketId,marketId,...(useTicket?[f.request.request.params.feeTicketId]:[]),null],
+          signedTransaction:JSON.parse(signed.serializeToSafeJSON()),built:{metadata:{covenantId:marketId}}});
+        mkdirSync(process.env.GROUPED_PARTIAL_EVIDENCE,{recursive:true});
+        writeFileSync(process.env.GROUPED_PARTIAL_EVIDENCE+'/grouped-partial-transactions.json',JSON.stringify(groupedPartialEvidence,null,2));
+      }
+      const mass = f.engine.protocol.calculateToccataV1NonContextualMass(signed,'partial group');
+      assert(mass.computeMass<=500000n);
+      assert(mass.transientMass<=1000000n);
+      assert(f.engine.protocol.calculateToccataStorageMass(signed,'partial group')<=500000n);
+    });
+  }
+}
+
+test('partial group v2 rejects missing, excessive and mismatched fill amounts', async () => {
+  for(const mutation of [p=>delete p.fillAmounts,p=>p.fillAmounts=['6','2'],p=>p.fillAmounts=['0','2'],p=>p.tokenAmount='8',p=>p.fillAmounts=['2']]) {
+    const f=partialGroupFixture([2n,3n]);mutation(f.request.request.params);
+    await assert.rejects(f.engine.build(f.request),/fill|amount|total/i);
+  }
+});
+
+
+test('legacy buyer key rejects explicit partial amounts instead of overbuying', async()=>{
+  const f=partialGroupFixture([2n,3n]);f.request.request.builderKey='kcc20fee.buy-two-asks';
+  await assert.rejects(f.engine.build(f.request),/require buyer group v2/);
+});
+
+
+test('partial group v2 isolates different sellers, prices and native deposits',async()=>{
+  const f=partialGroupFixture([5n,2n],{creatorFeeBps:100});
+  const other=new kw.PrivateKey('09'.padStart(64,'0'));
+  const otherOwner=other.toKeypair().xOnlyPublicKey.toString();
+  const spk=kw.payToAddressScript(other.toAddress('testnet-10').toString());
+  const script=Buffer.from(String(spk.script),'hex'),bytes=Buffer.alloc(11+script.length);
+  bytes[0]=0xe3;bytes.writeUInt16LE(Number(spk.version),1);bytes.writeBigUInt64LE(BigInt(script.length),3);script.copy(bytes,11);
+  const ask=prepareKcc20FeeMarketAsk({tokenId,marketId,feeTicketId:f.request.request.params.feeTicketId,
+    priceScale:1n,policy:f.marketPolicy,wrapperProfile:'native',artifacts,owner:otherOwner,
+    ownerScheme:0,payoutScriptHash:hex(blake3(bytes)),holderAmount:5n,askAmount:5n,askUnitPrice:300000000n});
+  const askSpk=kw.payToScriptHashScript(ask.ask.redeemScript);
+  Object.assign(f.secondEntry,{amount:125000000n,scriptPublicKey:askSpk});
+  Object.assign(f.secondAsk,{amountSompiExact:'125000000',address:kw.addressFromScriptPublicKey(askSpk,'testnet-10').toString(),state:ask.askState});
+  const built=await f.engine.build(f.request),tx=signBuyerTicketBuild(built),j=JSON.parse(tx.serializeToSafeJSON());
+  assert.equal(j.outputs[1].value,'550000000');
+  assert.equal(j.outputs[3].value,'125000000');
+  assert.equal(j.outputs[4].value,'600000000');
+  assert.equal(j.outputs[4].scriptPublicKey,'0000'+String(spk.script));
+  if(process.env.GROUPED_PARTIAL_EVIDENCE){groupedPartialEvidence.push({name:'different-sellers-prices-deposits',profileId:'grouped-partial',count:2,covenantIds:[marketId,marketId,null],signedTransaction:j,built:{metadata:{covenantId:marketId}}});writeFileSync(process.env.GROUPED_PARTIAL_EVIDENCE+'/grouped-partial-transactions.json',JSON.stringify(groupedPartialEvidence,null,2));}
+});
+
+test('partial group v2 consensus rejects diverted continuation deposits',async()=>{
+  const f=partialGroupFixture([5n,2n]);const built=await f.engine.build(f.request);
+  const j=JSON.parse(built.psktTransactionJson),layout=built.metadata.outputLayout[1];
+  j.outputs[layout.continuationOutput].value=String(BigInt(j.outputs[layout.continuationOutput].value)-1n);
+  j.outputs[layout.sellerOutput].value=String(BigInt(j.outputs[layout.sellerOutput].value)+1n);
+  const tx=signBuyerTicketBuild({...built,psktTransactionJson:JSON.stringify(j)});
+  if(process.env.GROUPED_PARTIAL_EVIDENCE){groupedPartialEvidence.push({name:'reject-diverted-continuation-deposit',profileId:'grouped-partial',count:2,covenantIds:[marketId,marketId,null],expectFailure:true,expectedFailureInputs:[0],signedTransaction:JSON.parse(tx.serializeToSafeJSON()),built:{metadata:{covenantId:marketId}}});writeFileSync(process.env.GROUPED_PARTIAL_EVIDENCE+'/grouped-partial-transactions.json',JSON.stringify(groupedPartialEvidence,null,2));}
+});
