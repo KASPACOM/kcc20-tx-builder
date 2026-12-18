@@ -94,7 +94,7 @@ export function attachScripts(
     if (template && template.mode !== "wrap-signature") {
       if (!["ordered-args", "signature-first-args"].includes(template.mode))
         throw new Error("Unsupported script template");
-      const builder = new wasm.ScriptBuilder();
+      const builder = new wasm.ScriptBuilder({ flags: { covenantsEnabled: true } });
       if (template.mode === "signature-first-args") builder.addData(signature);
       let signatures = 0;
       for (const arg of template.args ?? []) {
@@ -120,6 +120,7 @@ export function attachScripts(
     }
     input.signatureScript = wasm.ScriptBuilder.fromScript(
       hint.scriptHex,
+      { flags: { covenantsEnabled: true } },
     ).encodePayToScriptHashSignatureScript(prefix);
   }
   tx.finalize();

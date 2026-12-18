@@ -424,3 +424,33 @@ Historical coverage is incomplete; settled replay reports reconciling without th
 previous missing-source error. Use the [wallet checklist](WALLET_INTEGRATION_CHECKLIST.md)
 for the wallet-first scope and remaining provider-specific extension tests.
 No new funded transaction or frontend merge is claimed.
+
+## Markets V2 and public runtime retest, 2026-12-18
+
+Status: **In progress**. [Readiness evidence](evidence/public-readiness-20261218.json).
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Published fee.9 archive install and nested example baseline | Verified | Clean registry archive extraction; 69 tests and browser/type build pass. Nested engine remains fee.7. |
+| Candidate examples pinned to fee.9 | Verified | 71 tests and browser/type build pass against registry fee.9. |
+| Explicit covenant flags in signing adapter | Verified | Two tests failed before the change and passed afterward; argument and script assembly both receive flags. This is offline assembly proof, not a funded execution. |
+| Public API readiness after indexer replacement | Blocked | Freshness stale, mint listing 503, sampled wallet identity incomplete, discovery retained stale snapshot. |
+| Public fee-account read | In progress | Initial public 502 with direct-backend 200; public retry at 11:16 UTC returned 200 in 0.96 seconds. Intermittent failure cause remains unproven. |
+| Dagger's eleven earlier transactions | Blocked | Current REST returns 404 and settlement reports indexed=false for all eleven; independent fee accounting cannot be reconstructed from these responses. |
+| Funded fee.9 lifecycle on current indexer | Not started | Requires qualified current inputs, account reads and acceptance/indexed accounting. Earlier proof retains its original package and source scope. |
+| Forced disconnect, restart and reorg integration | Not started | Not established by API reads or offline examples. |
+
+Current discovery returned 13 rows rather than the reported empty list. This does
+not close intermittent-empty-discovery testing. The mint route currently fails its
+verification gate, so the earlier nine-second successful response has not been
+reproduced. Keep these reports open until repeated healthy-source checks and
+failure-path tests establish their behavior.
+
+No new package was published and no frontend or indexer changes were made.
+
+Backend follow-up: one uncached wallet request recorded 49 source HTTP 429 responses
+and returned 11 unresolved holdings. The proposed backend change scopes wrapper
+processing to held token groups and limits wallet premint recovery to submission
+candidates, preserving the existing full-recovery behavior for other callers.
+Deployment and before/after request-volume measurements remain open; this is not
+yet evidence that source rate limiting is resolved.

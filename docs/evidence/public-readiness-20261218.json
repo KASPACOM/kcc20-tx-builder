@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-18",
+  "scope": "Read-only probes; no new funded transaction or indexer change",
+  "publishedPackage": "0.8.3-fee.9",
+  "archiveExamplesEngine": "0.8.3-fee.7",
+  "archiveExamplesTestsPassed": 69,
+  "candidateExamplesEngine": "0.8.3-fee.9",
+  "candidateExamplesTestsPassed": 71,
+  "candidateExamplesBuildPassed": true,
+  "apiChecks": [
+    {
+      "url": "https://dev-api-kcc20.kaspa.com/health",
+      "httpStatus": "200",
+      "seconds": 0.07,
+      "ok": true
+    },
+    {
+      "url": "https://dev-api-kcc20.kaspa.com/trading/freshness",
+      "httpStatus": "200",
+      "seconds": 0.41,
+      "ok": false,
+      "stale": true
+    },
+    {
+      "url": "https://dev-api-kcc20.kaspa.com/trading/markets/discovery",
+      "httpStatus": "200",
+      "seconds": 1.4,
+      "total": 13,
+      "freshness": {
+        "rowCount": 13,
+        "lastVerifiedAtMs": 1797591589567,
+        "cacheStatus": "stale"
+      }
+    },
+    {
+      "url": "https://dev-api-kcc20.kaspa.com/wallet-provider/tokens",
+      "httpStatus": "200",
+      "seconds": 0.71,
+      "total": 108
+    },
+    {
+      "url": "https://dev-api-kcc20.kaspa.com/tokens/mints/v2",
+      "httpStatus": "503",
+      "seconds": 0.73,
+      "message": "Market source verification is incomplete"
+    },
+    {
+      "url": "https://tn10-indexer.kaspa.com/health",
+      "httpStatus": "200",
+      "seconds": 0.06,
+      "historyComplete": false,
+      "preexistingStateComplete": false,
+      "currentImportsIncomplete": true,
+      "sourceAgeSeconds": 46.914114
+    },
+    {
+      "url": "https://tn10-indexer.kaspa.com/kcc20/freshness",
+      "httpStatus": "200",
+      "seconds": 0.13,
+      "ok": false,
+      "stale": true,
+      "historyComplete": false,
+      "sourceAgeSeconds": 47.019955,
+      "identityPending": 6044
+    },
+    {
+      "url": "https://dev-api-kcc20.kaspa.com/public-docs-json",
+      "httpStatus": "200",
+      "seconds": 0.14
+    }
+  ],
+  "daggerTransactions": [
+    {
+      "txid": "42e7e1ce078b3c23280d1a99e553957015782255911c3100f42d5d7b7afed63f",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "62a0fe90c21b07cbbc1b9e6c01fd846f23de2fcb75fb69e19a69c373fd415f79",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "c753c9bf78db3e4f1010b9e5bfb54f7a33aa8b8ac165d1825e0beb018be336cb",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "387aefc143833683fe0bcc3b57bdedf40126f8309e7e9dcd4aa2a153889eeee2",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "45a6f99b9229f43dda65f2ad6b2303b799adf50e18872afcbdedf0e800b659ff",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "225974ef6d207d13ec83bea23fa5a3262ab550bc9fa418fee0c7c5026d1322b0",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "ee84e48ad90e7de85a588e30c62076edc68af1c94e6dda5053f1647c61ad96c4",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "a993ea61e9a4e640d1fea178192b21355210ddd39c53292b1f724d57acc1d22b",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "059c2bfbca3e09504356e91caf17cc0c5b2e5236fcb11599ecf02d98d1abbbaf",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "5e2a3aa8b537b86e61736ae1214b8dac170313b951b3f15751fb24e7b913fdfa",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    },
+    {
+      "txid": "015c054a03f5694d1f3f3e35d41d6435545155e2ff47944029b27ef44fa0e2f7",
+      "restStatus": "404",
+      "settlementStatus": "200",
+      "indexed": false,
+      "decoded": false
+    }
+  ],
+  "limitations": [
+    "REST 404 and indexed false do not prove transaction rejection; source history unavailable for independent accounting",
+    "New funded lifecycle and claims remain unverified against this exact package and current indexer",
+    "Fee accounts returned public 502 but direct backend HTTP 200; failure location needs follow-up",
+    "Wallet API and positions disagree on identity availability for a sampled current wallet"
+  ],
+  "followup": {
+    "publicFeeAccounts": {
+      "status": 200,
+      "timeUtc": "2026-12-18T11:16:40Z",
+      "durationSeconds": 0.96,
+      "intermittentCause": "unproven"
+    },
+    "walletRequest": {
+      "requestId": "integration-wallet-20261218",
+      "source429Responses": 49,
+      "unresolvedHoldings": 11,
+      "backendFix": "candidate only, live verification pending"
+    }
+  }
+}

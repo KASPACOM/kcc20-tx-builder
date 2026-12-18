@@ -230,3 +230,34 @@ test('node fee estimate failures and invalid rates have no fixed-rate fallback',
   assert.equal(quote.source, 'connected-tn10-node');
   assert(!JSON.stringify(quote).includes('://'));
 });
+
+// Exercise witness assembly with an external runtime whose default disables covenants.
+// This checks SDK compatibility only, not consensus execution of the synthetic script.
+for (const shape of ['large-argument', 'large-script'] as const) {
+  test(`external runtime enables covenant witness assembly: ${shape}`, async () => {
+    const { attachScripts } = await import('../shared/signing.ts');
+    const f = fixture(wasm);
+    const built = await lifecycleBuilder(wasm, f.sources, loadArtifact).build(engineInput(deployOperation(f.wallet)));
+    const flagsSeen: boolean[] = [];
+    class ExternalScriptBuilder extends wasm.ScriptBuilder {
+      constructor(options?: ConstructorParameters<typeof wasm.ScriptBuilder>[0]) {
+        flagsSeen.push(options?.flags?.covenantsEnabled === true);
+        super(options ?? { flags: { covenantsEnabled: false } });
+      }
+      static fromScript(script: Parameters<typeof wasm.ScriptBuilder.fromScript>[0], options?: Parameters<typeof wasm.ScriptBuilder.fromScript>[1]) {
+        flagsSeen.push(options?.flags?.covenantsEnabled === true);
+        return wasm.ScriptBuilder.fromScript(script, options ?? { flags: { covenantsEnabled: false } });
+      }
+    }
+    const external = { ...wasm, ScriptBuilder: ExternalScriptBuilder };
+    const request = { ...built, signInputs: [], scripts: [{
+      inputIndex: 0,
+      scriptHex: shape === 'large-script' ? '51'.repeat(24716) : '51',
+      signatureScript: { mode: 'ordered-args' as const, args: [{ type: 'data' as const, hex: '00'.repeat(shape === 'large-argument' ? 24716 : 1) }] },
+    }] };
+    const signed = attachScripts(external, built.psktTransactionJson, request);
+    assert.deepEqual(flagsSeen, [true, true]);
+    const tx = wasm.Transaction.deserializeFromSafeJSON(signed);
+    assert((tx.inputs[0].signatureScript?.length ?? 0) > 24716);
+  });
+}
