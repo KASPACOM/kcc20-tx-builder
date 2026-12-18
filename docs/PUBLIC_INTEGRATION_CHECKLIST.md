@@ -467,3 +467,12 @@ In progress: publish the merged public example fixes as immutable fee.10, verify
 the registry archive, then pin backend, frontend and E2E consumers. Frontend
 remains unmerged. fee.10 changes distribution/docs/examples, not the transaction
 engine; standalone examples retain the tested fee.9 engine pin.
+
+
+## fee.10 registry and consumer evidence, 2026-12-18
+
+- Verified: #89 and release #90 merged; fee.10 published to npm and GitHub Packages. Registry verification workflow 50293980336 passed.
+- Verified: downloaded npm archive integrity equals the tested local archive; 578 engine/source/artifact files match fee.9 exactly.
+- Verified: registry archive examples pass 71 tests and build. The archive's example lockfile uses fee.9; the online examples README corrects older archive instructions retained in the immutable package.
+- In progress: backend [#887](https://github.com/KASPACOM/kcc20-backend/pull/887), frontend [#569](https://github.com/KASPACOM/kcc20-frontend/pull/569), E2E [#126](https://github.com/KASPACOM/E2E-Tests/pull/126) pin fee.10 with npm-generated integrity. Backend build and two docs tests passed; frontend DEV build passed; E2E offline suite passed 646 tests with 3 skips.
+- Frontend stays unmerged. Hosted consumer CI, merges and DEV rollout are separate gates; no new funded transaction is claimed.

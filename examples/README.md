@@ -17,7 +17,7 @@ npm --prefix examples run frontend
 ```
 
 `test:examples` packs the current candidate and installs it into the examples
-before testing. The checked-in repository examples pin the published `0.8.3-fee.7`
+before testing. The checked-in repository examples pin the published `0.8.3-fee.9`
 prerelease; candidate testing intentionally replaces that dependency temporarily.
 
 Synthetic offline examples use the same digest-authenticated bundled profile as
@@ -27,7 +27,7 @@ After publication, users can copy `examples` from the package or repository,
 run `npm ci` inside it, then install the matching release explicitly:
 
 ```sh
-npm install --no-save --package-lock=false @kaspacom/kcc20-tx-builder@0.8.3-fee.7 \
+npm install --no-save --package-lock=false @kaspacom/kcc20-tx-builder@0.8.3-fee.10 \
   --registry=https://registry.npmjs.org/ --@kaspacom:registry=https://registry.npmjs.org/
 npm run backend -- offline
 npm run frontend
@@ -101,14 +101,15 @@ integrations. These commands do not use the legacy order recipes above.
 
 ## Release archive
 
-The immutable `0.8.3-fee.7` archive contains these examples with a lockfile
-pinned to the unchanged `0.8.3-fee.6` engine. The repository examples now pin
-`0.8.3-fee.7` directly. The archive is not rewritten after publication.
+The immutable `0.8.3-fee.10` archive contains the covenant-flag signing fix and
+an example lockfile pinned to the fee.9 engine, unchanged in fee.10. Its embedded
+README still cites an older archive; use the commands here for the current release.
+The archive is not rewritten after publication.
 Extract the public archive and install the example dependencies:
 
 ```sh
-npm pack @kaspacom/kcc20-tx-builder@0.8.3-fee.7 --ignore-scripts --registry=https://registry.npmjs.org/
-tar -xzf kaspacom-kcc20-tx-builder-0.8.3-fee.7.tgz
+npm pack @kaspacom/kcc20-tx-builder@0.8.3-fee.10 --ignore-scripts --registry=https://registry.npmjs.org/
+tar -xzf kaspacom-kcc20-tx-builder-0.8.3-fee.10.tgz
 cd package/examples
 npm ci --registry=https://registry.npmjs.org/ --@kaspacom:registry=https://registry.npmjs.org/
 npm test
