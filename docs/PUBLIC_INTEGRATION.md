@@ -32,7 +32,7 @@ HTTP requests and application logs.
 ## Install an exact version
 
 ```sh
-npm install --save-exact @kaspacom/kcc20-tx-builder@0.8.3-fee.7 \
+npm install --save-exact @kaspacom/kcc20-tx-builder@0.8.3-fee.9 \
   --registry=https://registry.npmjs.org/ \
   --@kaspacom:registry=https://registry.npmjs.org/
 ```
@@ -46,6 +46,40 @@ Node 22 is the reference runtime for the examples.
 Use the matching package artifacts and a compatible initialized Kaspa WASM
 runtime. The core builder does not initialize WASM or own an RPC connection.
 [Compatibility pins](COMPATIBILITY.json) identify the example runtime and artifacts.
+
+## External WASM runtimes
+
+Use one initialized WASM instance for UTXOs, transaction objects and signing.
+Enable covenant support for both argument assembly and covenant script parsing:
+
+```typescript
+const args = new wasm.ScriptBuilder({ flags: { covenantsEnabled: true } });
+const script = wasm.ScriptBuilder.fromScript(scriptHex, {
+  flags: { covenantsEnabled: true },
+});
+```
+
+A receipt covenant can exceed the default non-covenant script limit when supplied
+as a witness argument. The example signing adapter sets these options explicitly;
+custom adapters must do the same with a compatible runtime. This does not bypass
+node consensus or signed transaction mass limits.
+
+## Data availability with Markets V2
+
+Check `/trading/freshness` fields, not just HTTP status: HTTP 200 can contain
+`ok: false` and `stale: true`. Discovery can return a retained snapshot marked
+`freshness.cacheStatus: "stale"`; it is unsuitable as proof of spendable inputs.
+Revalidate selected inputs against your node before signing.
+
+Wallet responses can include `unresolvedItems` and identity-scoped `coverage`.
+Preserve those unresolved holdings and their warning. Identity coverage alone
+does not certify historical completeness. A transaction outside retained indexer
+history may report `indexed: false`; check chain evidence separately and do not
+interpret that response as transaction rejection or resubmit automatically.
+
+The current-state source and historical verification have separate readiness
+conditions. See the [integration checklist](PUBLIC_INTEGRATION_CHECKLIST.md) for
+timestamped API probes and outstanding funded replay gates.
 
 ## First runnable examples
 
