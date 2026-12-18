@@ -457,6 +457,6 @@ Both have regression tests; the held-token wrapper filter was removed.
 Deployment and before/after request-volume measurements remain open; this is not
 yet evidence that source rate limiting is resolved.
 
-Follow-up PRs (open, not deployed):
+Follow-up delivery status:
 - [Builder #89](https://github.com/KASPACOM/kcc20-tx-builder/pull/89): external-runtime flags, fee.9 example pin and guide/readiness evidence.
-- [Backend #881](https://github.com/KASPACOM/kcc20-backend/pull/881): wallet recovery scope, complete identity conflict checks and served documentation. Local validation: 359 targeted tests and build passed; independent implementation review found no blocking issues. Live before/after verification remains open.
+- [Backend #881](https://github.com/KASPACOM/kcc20-backend/pull/881): merged as `649f794168ec7825a84a47ecaeadcd489fa14df1`. Both Copilot findings were fixed and re-reviewed with no open code issues. Final local validation: 359 targeted tests and build passed. Hosted CI was still running when GitHub merged the auto-merge request immediately. Deployment and live before/after verification remain open.
