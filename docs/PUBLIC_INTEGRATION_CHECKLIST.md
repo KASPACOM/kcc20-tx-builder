@@ -449,12 +449,14 @@ failure-path tests establish their behavior.
 No new package was published and no frontend or indexer changes were made.
 
 Backend follow-up: one uncached wallet request recorded 49 source HTTP 429 responses
-and returned 11 unresolved holdings. The proposed backend change scopes wrapper
-processing to held token groups and limits wallet premint recovery to submission
+and returned 11 unresolved holdings. The proposed backend change limits wallet premint recovery to submission
 candidates, preserving the existing full-recovery behavior for other callers.
+Copilot review caught two regressions: recovery must preserve identifier/minter
+balance keys, and conflict checks need the full lightweight wrapper identity set.
+Both have regression tests; the held-token wrapper filter was removed.
 Deployment and before/after request-volume measurements remain open; this is not
 yet evidence that source rate limiting is resolved.
 
 Follow-up PRs (open, not deployed):
 - [Builder #89](https://github.com/KASPACOM/kcc20-tx-builder/pull/89): external-runtime flags, fee.9 example pin and guide/readiness evidence.
-- [Backend #881](https://github.com/KASPACOM/kcc20-backend/pull/881): wallet recovery scope, held wrapper groups and served documentation. Local validation: 359 targeted tests and build passed; independent implementation review found no blocking issues. Live before/after verification remains open.
+- [Backend #881](https://github.com/KASPACOM/kcc20-backend/pull/881): wallet recovery scope, complete identity conflict checks and served documentation. Local validation: 359 targeted tests and build passed; independent implementation review found no blocking issues. Live before/after verification remains open.
