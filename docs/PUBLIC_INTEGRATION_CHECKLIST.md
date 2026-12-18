@@ -460,3 +460,10 @@ yet evidence that source rate limiting is resolved.
 Follow-up delivery status:
 - [Builder #89](https://github.com/KASPACOM/kcc20-tx-builder/pull/89): external-runtime flags, fee.9 example pin and guide/readiness evidence.
 - [Backend #881](https://github.com/KASPACOM/kcc20-backend/pull/881): merged as `649f794168ec7825a84a47ecaeadcd489fa14df1`. Both Copilot findings were fixed and re-reviewed with no open code issues. Final local validation: 359 targeted tests and build passed. Hosted CI was still running when GitHub merged the auto-merge request immediately. Deployment and live before/after verification remain open.
+
+## fee.10 distribution follow-up
+
+In progress: publish the merged public example fixes as immutable fee.10, verify
+the registry archive, then pin backend, frontend and E2E consumers. Frontend
+remains unmerged. fee.10 changes distribution/docs/examples, not the transaction
+engine; standalone examples retain the tested fee.9 engine pin.

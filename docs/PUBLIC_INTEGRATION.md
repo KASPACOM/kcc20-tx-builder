@@ -32,7 +32,7 @@ HTTP requests and application logs.
 ## Install an exact version
 
 ```sh
-npm install --save-exact @kaspacom/kcc20-tx-builder@0.8.3-fee.9 \
+npm install --save-exact @kaspacom/kcc20-tx-builder@0.8.3-fee.10 \
   --registry=https://registry.npmjs.org/ \
   --@kaspacom:registry=https://registry.npmjs.org/
 ```
@@ -188,3 +188,7 @@ be HTTP 200 with incomplete asset identity; preserve unresolved raw rows and
 disable their spending controls. See the wallet integration guide's separate
 balances section and `examples/shared/wallet.ts`. Never feed combined balances
 to transaction builders; use authenticated asset-specific UTXOs.
+
+The fee.10 archive includes the explicit covenant-flag signing adapter. Its
+standalone examples pin the fee.9 transaction engine, which is unchanged in
+fee.10; this avoids depending on an unpublished package during release CI.
