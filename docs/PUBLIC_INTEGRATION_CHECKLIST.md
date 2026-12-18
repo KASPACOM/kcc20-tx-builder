@@ -454,3 +454,7 @@ processing to held token groups and limits wallet premint recovery to submission
 candidates, preserving the existing full-recovery behavior for other callers.
 Deployment and before/after request-volume measurements remain open; this is not
 yet evidence that source rate limiting is resolved.
+
+Follow-up PRs (open, not deployed):
+- [Builder #89](https://github.com/KASPACOM/kcc20-tx-builder/pull/89): external-runtime flags, fee.9 example pin and guide/readiness evidence.
+- [Backend #881](https://github.com/KASPACOM/kcc20-backend/pull/881): wallet recovery scope, held wrapper groups and served documentation. Local validation: 359 targeted tests and build passed; independent implementation review found no blocking issues. Live before/after verification remains open.
