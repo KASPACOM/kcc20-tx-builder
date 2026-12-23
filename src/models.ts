@@ -88,6 +88,8 @@ export interface Kcc20PsktBuildResult {
 }
 
 export interface Kcc20PsktBuilderDependencies {
+  /** Emit decoder hints before construction; off preserves legacy payloads. */
+  protocolIdentifier?: "v1" | "off";
   networkFeeQuoteProvider?: (network: string) => Promise<NetworkFeeQuote>;
   networkFeeQuote?: NetworkFeeQuote;
   wasm: KaspaWasmRuntime;

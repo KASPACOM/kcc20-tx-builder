@@ -17,6 +17,7 @@ export async function buildKcc20Pskt(
   }
   const engine = createKcc20PsktBuilderEngine({
     wasm: dependencies.wasm,
+    protocolIdentifier: dependencies.protocolIdentifier,
     artifacts: dependencies.artifacts ?? {},
     artifactProvider: dependencies.artifactProvider,
     config: dependencies.config,
