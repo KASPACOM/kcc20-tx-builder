@@ -6,7 +6,10 @@ const le = (n, size) => { const b = Buffer.alloc(size); let v = BigInt(n);
   for (let i = 0; i < size; i++) { b[i] = Number(v & 255n); v >>= 8n; } return b; };
 export function feeSigningHash(kw, tx, index, ecdsa = false) {
   const t = JSON.parse(tx.serializeToSafeJSON());
-  assert.equal(t.version, 1); assert.equal(t.payload, '');
+  assert.equal(t.version, 1);
+  // Mirrors the pinned consensus payload_hash: zero only for an empty native
+  // payload; otherwise hash the length-prefixed payload with TransactionSigningHash.
+  assert.equal(t.subnetworkId, '00'.repeat(20));
   const hash = (chunks, E = false) => {
     const h = new (E ? kw.TransactionSigningHashECDSA : kw.TransactionSigningHash)();
     try { for (const c of chunks) h.update(c); return raw(h.finalize()); } finally { h.free(); }
@@ -19,7 +22,8 @@ export function feeSigningHash(kw, tx, index, ecdsa = false) {
     ...spk(i.utxo.scriptPublicKey), le(i.utxo.amount, 8), le(i.sequence, 8),
     hash(t.outputs.flatMap(o => [le(o.value, 8), ...spk(o.scriptPublicKey),
       ...(!o.covenant ? [le(0, 1)] : [le(1, 1), le(o.covenant.authorizingInput, 2), raw(o.covenant.covenantId)])])),
-    le(t.lockTime, 8), raw(t.subnetworkId), le(t.gas, 8), Buffer.alloc(32), le(1, 1)]);
+    le(t.lockTime, 8), raw(t.subnetworkId), le(t.gas, 8),
+    t.payload ? hash([le(raw(t.payload).length, 8), raw(t.payload)]) : Buffer.alloc(32), le(1, 1)]);
   return ecdsa ? hash([h], true) : h;
 }
 export function signFeeAuthorityBuild(kw, built, key, mutate = () => {}, mutateWitness = () => {}) {
