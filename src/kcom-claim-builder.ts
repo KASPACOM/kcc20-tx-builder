@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import {
   buildKcc20ScriptForState,
   buildKcc20TransferSigScript,
@@ -112,7 +113,7 @@ async function buildFactoryStep({ options, kw, req, p, codec, graphId, address }
     inputs[0].signatureScript = kw.ScriptBuilder.fromScript(factoryScript).encodePayToScriptHashSignatureScript(witness.drain());
     let tx = new kw.Transaction({
       version: 1, lockTime: 0n, inputs, outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "",
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier),
     });
     setVersionOneInputMassFields(tx, budget);
     tx.inputs[1].computeBudget = 10;
@@ -264,7 +265,7 @@ export function createKcomClaimPsktBuilder(options) {
         buildKcc20TransferSigScript(kw, canonical, { nextStates: [tokenInput], witness: ownerAuthorizationWitness(new Uint8Array()) }));
       let tx = new kw.Transaction({
         version: 1, lockTime: 0n, inputs, outputs,
-        subnetworkId: "00".repeat(20), gas: 0n, payload: "",
+        subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(tx, 60);
       tx.inputs[1].computeBudget = 20;
