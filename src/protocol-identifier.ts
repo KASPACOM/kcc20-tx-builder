@@ -112,7 +112,14 @@ export function withProtocolIdentifier(
   if (!parsed || parsed.spans.length > 1) return payload;
   const existing = (parsed.value as Record<string, unknown>).kaspacom;
   if (parsed.spans.length && !validIdentifier(existing)) return payload;
-  const ids = [...new Set([...protocols, ...(validIdentifier(existing) ? existing.protocols : [])])].sort();
+  const requested = [...new Set(protocols)];
+  if (requested.length && !validIdentifier({ v: 1, protocols: requested })) {
+    throw new Error("invalid protocol identifier list");
+  }
+  const ids = [...new Set([...requested, ...(validIdentifier(existing) ? existing.protocols : [])])].sort();
+  // Hints are optional. A valid existing marker must not block construction
+  // just because its union with the builder's valid hints exceeds the cap.
+  if (ids.length > 16) return payload;
   const identifier = { v: 1 as const, protocols: ids };
   if (!validIdentifier(identifier)) throw new Error("invalid protocol identifier list");
   const marker = JSON.stringify(identifier);
