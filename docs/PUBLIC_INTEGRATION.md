@@ -32,7 +32,7 @@ HTTP requests and application logs.
 ## Install an exact version
 
 ```sh
-npm install --save-exact @kaspacom/kcc20-tx-builder@0.8.3-fee.10 \
+npm install --save-exact @kaspacom/kcc20-tx-builder@0.8.3-fee.11 \
   --registry=https://registry.npmjs.org/ \
   --@kaspacom:registry=https://registry.npmjs.org/
 ```

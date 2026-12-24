@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { blake3 } from "@noble/hashes/blake3";
 import { concatBytes } from "./abi.js";
 import { bytesToHex, hexToBytes, requireHex32, selectFundingEntry, setVersionOneInputMassFields, utxoAmountSompi } from "./sale-common.js";
@@ -130,7 +131,7 @@ export async function buildKcomClaimCollect({ options, kw, req, p, codec, graphI
       .encodePayToScriptHashSignatureScript(shardWitness.drain());
     let tx = new kw.Transaction({
       version: 1, lockTime: closeTime + 2n, inputs, outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "",
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier),
     });
     setVersionOneInputMassFields(tx, budgets[0]);
     tx.inputs[1].computeBudget = budgets[1]; tx.inputs[2].computeBudget = budgets[2];

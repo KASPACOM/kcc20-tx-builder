@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { requireHex32, selectFundingEntry, setVersionOneInputMassFields, utxoAmountSompi } from "./sale-common.js";
 import { ADMIN_SIGNATURE_PLACEHOLDER, checkedKcomAdminPair, finishKcomAdminIntent, kcomAdminWitness } from "./kcom-claim-admin.js";
 
@@ -75,7 +76,7 @@ export async function buildKcomClaimOpen({ options, kw, req, p, codec, graphId, 
       .encodePayToScriptHashSignatureScript(delegate.drain());
     let tx = new kw.Transaction({
       version: 1, lockTime: 0n, inputs, outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "",
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier),
     });
     setVersionOneInputMassFields(tx, budgets[0]);
     tx.inputs[1].computeBudget = budgets[1]; tx.inputs[2].computeBudget = budgets[2];
