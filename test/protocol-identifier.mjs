@@ -49,6 +49,16 @@ test("bounded hint parsing, including malformed UTF-8/hex and oversized JSON", (
   assert.strictEqual(withProtocolIdentifier(bytes, ids), bytes);
 });
 
+test("valid hint union over the cap preserves original payload", () => {
+  const existing = enc(JSON.stringify({kaspacom: {v: 1,
+    protocols: Array.from({length: 16}, (_, i) => `example:p${i}`)}, tn10: {v: 1}}));
+  assert.equal(readProtocolIdentifier(existing).length, 16);
+  assert.strictEqual(withProtocolIdentifier(existing, protocolsForBuilder("kcc20-snapshot.transaction")), existing);
+  const hex = Buffer.from(existing).toString("hex");
+  assert.equal(withProtocolIdentifier(hex, ids), hex);
+  assert.throws(() => withProtocolIdentifier(existing, ["invalid identifier"]), /invalid/);
+});
+
 test("all registered public and backend-only paths have complete family hints", () => {
   for (const key of [...KCC20_BUILDER_KEYS, ...BACKEND_ONLY_BUILDER_KEYS]) {
     const list = protocolsForBuilder(key);
