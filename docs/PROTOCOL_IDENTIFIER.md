@@ -21,7 +21,13 @@ multiple families. Lists may conservatively include companion families; a reader
 must still discover components omitted by the sender.
 
 Readers accept version 1 and at most 16 distinct ASCII identifiers, each at most
-64 bytes. Unknown identifiers do not prevent known families being considered.
+64 bytes. Every identifier must match the case-sensitive ASCII grammar
+`^[a-z][a-z0-9.-]*:[a-z][a-z0-9.-]*$`: exactly one colon, with each part starting
+with a lowercase letter and continuing with lowercase letters, digits, dots or
+hyphens. Unknown identifiers that satisfy this grammar do not prevent known
+families being considered. For example, `other:future-v2` is valid but unknown;
+`other:future_v2` and `KaspaCom:kcc20` invalidate the entire hint, so readers
+continue normal recognition without hints.
 Duplicate identifiers, duplicate `kaspacom` keys, wrong types and unsupported
 versions invalidate the hint only. Read at most 64 KiB of payload for hinting;
 larger payloads continue through existing processing. Empty and non-JSON payloads
