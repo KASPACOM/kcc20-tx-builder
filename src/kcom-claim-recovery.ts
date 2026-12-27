@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { buildKcc20ScriptForState, buildKcc20TransferSigScript,
   normalizeSilverScriptArtifact, ownerAuthorizationWitness, templateParts } from "./abi.js";
 import { assertKcc20ArtifactScriptHash } from "./artifacts.js";
@@ -114,7 +115,7 @@ export async function buildKcomClaimRecovery({ options, kw, req, p, codec, graph
         nextStates: tokenStates, witness: ownerAuthorizationWitness(new Uint8Array()),
       }));
     let tx = new kw.Transaction({ version: 1, lockTime: 0n, inputs, outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "" });
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier) });
     setVersionOneInputMassFields(tx, budgets[0]);
     tx.inputs[1].computeBudget = budgets[1]; tx.inputs[2].computeBudget = budgets[2];
     const protectedInputs = [0, 1].map(i => ({ signatureScript: tx.inputs[i].signatureScript,

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { decodeKcomSchedules, validateKcomSchedule } from "./kcom-configurable-schedule.js";
 import {
   buildKcc20ScriptForState,
@@ -157,7 +158,7 @@ export async function buildKcomClaimActivation({ options, kw, req, p, codec, gra
       }));
     let tx = new kw.Transaction({
       version: 1, lockTime: 0n, inputs, outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "",
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier),
     });
     setVersionOneInputMassFields(tx, budgets[0]);
     for (let i = 1; i < budgets.length; i++) tx.inputs[i].computeBudget = budgets[i];

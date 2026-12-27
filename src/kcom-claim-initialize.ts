@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { KCOM_V2_PINS } from "./kcom-configurable-pins.js";
 import { decodeKcomSchedules, validateKcomSchedule } from "./kcom-configurable-schedule.js";
 import { blake3 } from "@noble/hashes/blake3";
@@ -132,7 +133,7 @@ export async function buildKcomClaimDeployInitializer({ options, kw, req, p, cod
     let tx = new kw.Transaction({ version: 1, lockTime: 0n,
       inputs: [{ previousOutpoint: funding.outpoint, utxo: funding, sequence: 0n,
         computeBudget: 100, sigOpCount: 0 }], outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "" });
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier) });
     setVersionOneInputMassFields(tx, 100);
     tx.populateGenesisCovenants([new kw.GenesisCovenantGroup(0, [0])]);
     tx.finalize();
@@ -205,7 +206,7 @@ export async function buildKcomClaimInitialize({ options, kw, req, p, codec, add
     inputs[0].signatureScript = kcomAdminWitness(kw, codec, script, "KCOMInitialize", "initialize",
       publicKeys, [ADMIN_SIGNATURE_PLACEHOLDER, ADMIN_SIGNATURE_PLACEHOLDER], appendExplicit, hiddenOptions);
     let tx = new kw.Transaction({ version: 1, lockTime: 0n, inputs, outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "" });
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier) });
     setVersionOneInputMassFields(tx, 60); tx.inputs[1].computeBudget = 10;
     tx.populateGenesisCovenants([new kw.GenesisCovenantGroup(0, [0, 1])]);
     tx.finalize();

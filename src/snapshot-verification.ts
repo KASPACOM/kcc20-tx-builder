@@ -1,5 +1,6 @@
 import { prepareSnapshotDeployment, type SnapshotArtifacts, type SnapshotDeploymentDefinition } from './snapshot-deployment.js';
 import * as tx from './snapshot-signerless-transactions.js';
+import type { ProtocolIdentifierMode } from './protocol-identifier.js';
 
 export function snapshotStartPayload(definition: SnapshotDeploymentDefinition, prepared: ReturnType<typeof prepareSnapshotDeployment>): Uint8Array {
   const plan = prepared.plan;
@@ -24,6 +25,8 @@ export function snapshotStartPayload(definition: SnapshotDeploymentDefinition, p
 export function verifySnapshotDeploymentTransaction(kw: any, args: {
   definition: SnapshotDeploymentDefinition; artifacts: SnapshotArtifacts; transactionJson: string;
   walletAddress: string; maximumFeeSompi: string; stage: string; signingInputIndexes: number[];
+  /** Omit to accept either exact supported encoding, including legacy payloads. */
+  protocolIdentifier?: ProtocolIdentifierMode;
 }) {
   const prepared = prepareSnapshotDeployment(kw, args.definition, args.artifacts);
   if (prepared.stage !== args.stage) throw new Error('snapshot stage differs from approved custody');
@@ -50,31 +53,34 @@ export function verifySnapshotDeploymentTransaction(kw: any, args: {
   const fee = transaction.inputs.reduce((sum: bigint, value: any) => sum + BigInt(value.utxo.amount), 0n) -
     transaction.outputs.reduce((sum: bigint, value: any) => sum + BigInt(value.value), 0n);
   if (fee < 0n || fee > BigInt(args.maximumFeeSompi)) throw new Error('snapshot fee exceeds reviewed amount');
-  const common = { ...args.artifacts, plan: prepared.plan, fundingInput, changeAddress: args.walletAddress, feeSompi: fee };
-  let expected;
-  if (prepared.stage === 'controller-deploy') expected = tx.buildControllerGenesisUnsignedTransaction(kw, common);
-  else if (prepared.stage === 'bootstrap-deploy') expected = tx.buildBootstrapGenesisUnsignedTransaction(kw, common);
-  else {
-    const plan = prepared.plan;
-    const bootstrapInput = input(0, tx.buildSnapshotBootstrapScriptForState(args.artifacts.bootstrapArtifact, plan.bootstrapState));
-    const approvedBootstrap = args.definition.bootstrapOutpoint;
-    if (!approvedBootstrap || bootstrapInput.previousOutpoint.transactionId !== approvedBootstrap.transactionId || bootstrapInput.previousOutpoint.index !== approvedBootstrap.index) {
-      throw new Error('snapshot bootstrap input differs from approved genesis');
+  const reconstruct = (protocolIdentifier: ProtocolIdentifierMode) => {
+    const common = { ...args.artifacts, plan: prepared.plan, fundingInput, changeAddress: args.walletAddress, feeSompi: fee, protocolIdentifier };
+    let expected;
+    if (prepared.stage === 'controller-deploy') expected = tx.buildControllerGenesisUnsignedTransaction(kw, common);
+    else if (prepared.stage === 'bootstrap-deploy') expected = tx.buildBootstrapGenesisUnsignedTransaction(kw, common);
+    else {
+      const plan = prepared.plan;
+      const bootstrapInput = input(0, tx.buildSnapshotBootstrapScriptForState(args.artifacts.bootstrapArtifact, plan.bootstrapState));
+      const approvedBootstrap = args.definition.bootstrapOutpoint;
+      if (!approvedBootstrap || bootstrapInput.previousOutpoint.transactionId !== approvedBootstrap.transactionId || bootstrapInput.previousOutpoint.index !== approvedBootstrap.index) {
+        throw new Error('snapshot bootstrap input differs from approved genesis');
+      }
+      expected = tx.buildSnapshotStartUnsignedTransaction(kw, {
+        ...common,
+        payload: snapshotStartPayload(args.definition, prepared),
+        bootstrapInput,
+        controllerInputs: plan.controllers.map((controller: any, index: number) => {
+          const actual = input(index + 1, tx.buildSnapshotControllerScriptForState(args.artifacts.controllerArtifact, controller.stateBefore));
+          const approved = args.definition.shards.find(shard => shard.shardIndex === index)?.genesisOutpoint;
+          if (!approved || actual.previousOutpoint.transactionId !== approved.transactionId || actual.previousOutpoint.index !== approved.index) {
+            throw new Error('snapshot controller input differs from approved genesis');
+          }
+          return actual;
+        }),
+      });
     }
-    expected = tx.buildSnapshotStartUnsignedTransaction(kw, {
-      ...common,
-      payload: snapshotStartPayload(args.definition, prepared),
-      bootstrapInput,
-      controllerInputs: plan.controllers.map((controller: any, index: number) => {
-        const actual = input(index + 1, tx.buildSnapshotControllerScriptForState(args.artifacts.controllerArtifact, controller.stateBefore));
-        const approved = args.definition.shards.find(shard => shard.shardIndex === index)?.genesisOutpoint;
-        if (!approved || actual.previousOutpoint.transactionId !== approved.transactionId || actual.previousOutpoint.index !== approved.index) {
-          throw new Error('snapshot controller input differs from approved genesis');
-        }
-        return actual;
-      }),
-    });
-  }
+    return expected.unsignedTransaction;
+  };
   const canonical = (value: any): string => {
     const copy = JSON.parse(JSON.stringify(value));
     delete copy.id; delete copy.mass; delete copy.storageMass;
@@ -85,6 +91,11 @@ export function verifySnapshotDeploymentTransaction(kw: any, args: {
       ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)).map(([key, val]) => [key, sort(val)])) : item;
     return JSON.stringify(sort(copy));
   };
-  if (canonical(transaction) !== canonical(expected.unsignedTransaction)) throw new Error('snapshot transaction differs from the approved plan');
+  const modes: ProtocolIdentifierMode[] = args.protocolIdentifier ? [args.protocolIdentifier] : ['v1', 'off'];
+  // Compare complete reconstructions. Never strip or trust metadata supplied by
+  // the transaction to bypass approved outputs, scripts, fees or payload bytes.
+  if (!modes.some(mode => canonical(transaction) === canonical(reconstruct(mode)))) {
+    throw new Error('snapshot transaction differs from the approved plan');
+  }
   return prepared;
 }

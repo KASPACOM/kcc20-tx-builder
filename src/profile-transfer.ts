@@ -1,3 +1,4 @@
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import {
   authenticateTokenArtifact,
   requireTokenCapability,
@@ -41,6 +42,8 @@ export interface ProfileAuthorityInput {
   signatureAlgorithm?: "schnorr" | "ecdsa";
 }
 export interface ProfileTransferPlan {
+  /** Emit decoder hints before construction; off preserves legacy payloads. */
+  protocolIdentifier?: "v1" | "off";
   /** Host-authenticated registry input; never populate this from transaction request data. */
   tokenProfileRegistry: AuthenticatedTokenProfileRegistry;
   profileId: string;
@@ -398,7 +401,7 @@ export function buildProfileTransferTransaction(
     lockTime: 0n,
     subnetworkId: "00".repeat(20),
     gas: 0n,
-    payload: "",
+    payload: withProtocolIdentifier("", protocolsForBuilder("kcc20.transfer"), plan.protocolIdentifier),
     inputs: entries.map((e) => ({
       previousOutpoint: outpoint(e),
       utxo: e,

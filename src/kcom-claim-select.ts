@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { blake3 } from "@noble/hashes/blake3";
 import { sha256 } from "@noble/hashes/sha256";
 import { verifyKcomClaimProof, kcomClaimNullifier } from "./kcom-claim-policy.js";
@@ -138,7 +139,7 @@ export async function buildKcomClaimSelect({ options, kw, req, p, codec, graphId
     }));
     inputs[0].signatureScript = witness(kw, codec, script, p, proof, route, ADMIN_SIGNATURE_PLACEHOLDER);
     let tx = new kw.Transaction({ version: 1, lockTime: opens + 1n, inputs, outputs,
-      subnetworkId: "00".repeat(20), gas: 0n, payload: "" });
+      subnetworkId: "00".repeat(20), gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder("kcom-claim.transaction"), options.protocolIdentifier) });
     setVersionOneInputMassFields(tx, 40); tx.inputs[1].computeBudget = 10;
     const sourceWitness = tx.inputs[0].signatureScript;
     if (options.transactionWithMinimumCalculatedFeeChange)

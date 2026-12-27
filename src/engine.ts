@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { priceNetworkFee, validateNetworkFeeQuote } from "./network-fee.js";
 import type { NetworkFeeQuote } from "./network-fee.js";
 import { planFeeAccountAuthority } from "./escrow-authority.js";
@@ -104,6 +105,8 @@ import {
 } from "./artifacts.js";
 
 export interface Kcc20PsktBuilderEngineOptions {
+  /** Emit decoder hints before construction; off preserves legacy payloads. */
+  protocolIdentifier?: "v1" | "off";
   /** Host-owned estimate transport. Each build receives an isolated quote. */
   networkFeeQuoteProvider?: (network: string) => Promise<NetworkFeeQuote>;
   networkFeeQuote?: NetworkFeeQuote;
@@ -563,6 +566,7 @@ export function createKcc20PsktBuilderEngine(
   }
 
   const buildSnapshotMigrationPskt = createKcc20SnapshotPsktBuilder({
+    protocolIdentifier: options.protocolIdentifier,
     wasm: options.wasm,
     artifacts: options.artifacts,
     artifactProvider: options.artifactProvider,
@@ -755,7 +759,7 @@ export function createKcc20PsktBuilderEngine(
         ],
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: "",
+        payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 30);
       transaction.populateGenesisCovenants([new GenesisCovenantGroup(0, [0])]);
@@ -925,7 +929,7 @@ export function createKcc20PsktBuilderEngine(
         ],
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: "",
+        payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[1].computeBudget = 30;
@@ -1140,13 +1144,13 @@ export function createKcc20PsktBuilderEngine(
         ],
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildFeeTicketRootUpdatePayload({
+        payload: withProtocolIdentifier(buildFeeTicketRootUpdatePayload({
           rootId,
           owner: rootOwner,
           utilityTokenId,
           previousDenomination: currentState.denomination,
           newDenomination,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -1465,7 +1469,7 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: "",
+        payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
 
@@ -1713,11 +1717,11 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildFeeTicketBurnPayload({
+        payload: withProtocolIdentifier(buildFeeTicketBurnPayload({
           rootId: ticketId,
           owner,
           sourceOutpoints,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -1960,12 +1964,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildFeeTicketTransferPayload({
+        payload: withProtocolIdentifier(buildFeeTicketTransferPayload({
           rootId: ticketId,
           owner,
           recipientOwner,
           sourceOutpoints,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -3239,7 +3243,7 @@ export function createKcc20PsktBuilderEngine(
           new TransactionOutput(principalSompi, payToScriptHashScript(genesis.wrapper.redeemScript)),
           new TransactionOutput(change, payToAddressScript(walletAddress)),
         ],
-        subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 30);
       transaction.populateGenesisCovenants([new GenesisCovenantGroup(0, [0])]);
@@ -3468,7 +3472,7 @@ export function createKcc20PsktBuilderEngine(
             payToScriptHashScript(creatorToken.script), new CovenantBinding(1, new Hash(tokenId)))] : []),
           new TransactionOutput(change, payToAddressScript(walletAddress)),
         ],
-        subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingIndex].computeBudget = 30;
@@ -3697,7 +3701,7 @@ export function createKcc20PsktBuilderEngine(
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
         ],
-        outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, computeBudget);
       transaction.inputs[0].computeBudget = tokenComputeBudget;
@@ -3951,7 +3955,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: wrapperBudget },
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, wrapperBudget);
       transaction.inputs[0].computeBudget = holderBudget;
@@ -4145,7 +4149,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: 750 })),
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 750);
       transaction.inputs[entries.length].computeBudget = 30;
@@ -4305,7 +4309,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: 300 },
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 300);
       transaction.inputs[1].computeBudget = 30;
@@ -4451,7 +4455,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: 300 },
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 300);
       transaction.inputs[1].computeBudget = 30;
@@ -4603,7 +4607,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: 300 },
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 300);
       transaction.inputs[1].computeBudget = 30;
@@ -4748,7 +4752,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: 300 },
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 300);
       transaction.inputs[1].computeBudget = 30;
@@ -5015,7 +5019,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: 300 }] : []),
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 1500);
       const ticketInputIndex = ticketEntry ? 1 : -1;
@@ -5297,7 +5301,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: 300 }] : []),
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 1500);
       transaction.inputs[1].computeBudget = 600;
@@ -5682,7 +5686,7 @@ export function createKcc20PsktBuilderEngine(
               sequence: 0n, sigOpCount: 0, computeBudget: 600 }] : []),
             { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
               sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-          ], outputs: candidateOutputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+          ], outputs: candidateOutputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
         });
         // Pinned signed consensus proof uses 394 units for ten-bid leader and
         // 43 for each bid delegator. Leave more than 2x headroom per role.
@@ -5960,7 +5964,7 @@ export function createKcc20PsktBuilderEngine(
           sequence: 0n, sigOpCount: 0, computeBudget: 30 },
       ];
       const transaction = new Transaction({ version: 1, lockTime: 0n,
-        inputs, outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        inputs, outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 200);
       checkedReceipts.forEach((_, index) => {
@@ -6208,7 +6212,7 @@ export function createKcc20PsktBuilderEngine(
             sequence: 0n, sigOpCount: 0, computeBudget: authorityPlan.authority.computeBudget }] : []),
           { previousOutpoint: fundingEntry.outpoint, utxo: fundingEntry,
             sequence: 0n, sigOpCount: 0, computeBudget: 30 },
-        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "",
+        ], outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, 100);
       transaction.inputs[fundingInputIndex].computeBudget = 30;
@@ -6464,13 +6468,13 @@ export function createKcc20PsktBuilderEngine(
         ],
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrapperMarketDeployPayload({
+        payload: withProtocolIdentifier(buildWrapperMarketDeployPayload({
           canonicalTokenId: appCanonicalTokenId,
           feeTicketId,
           rootAmount,
           priceScale,
           stateOwner: deployerOwner,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       unsignedTx.version = 1;
       setVersionOneInputMassFields(unsignedTx, computeBudget);
@@ -6958,12 +6962,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrapperWrapPayload({
+        payload: withProtocolIdentifier(buildWrapperWrapPayload({
           canonicalTokenId,
           wrapperId: wrapperSpendCovenantId,
           recipientOwner,
           tokenAmount,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[2].computeBudget = 30;
@@ -7418,12 +7422,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrapperUnwrapPayload({
+        payload: withProtocolIdentifier(buildWrapperUnwrapPayload({
           canonicalTokenId,
           wrapperId: wrapperSpendCovenantId,
           recipientOwner,
           tokenAmount,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[3].computeBudget = 30;
@@ -7798,7 +7802,7 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedOrderPayload({
+        payload: withProtocolIdentifier(buildWrappedOrderPayload({
           canonicalTokenId,
           wrapperId: activeSpendCovenantId,
           owner,
@@ -7806,7 +7810,7 @@ export function createKcc20PsktBuilderEngine(
           tokenAmount,
           unitPriceSompi,
           feeTicketId: activeFeeTicketId,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[1].computeBudget = 30;
@@ -8226,14 +8230,14 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedFillPayload({
+        payload: withProtocolIdentifier(buildWrappedFillPayload({
           canonicalTokenId,
           wrapperId: askSpendCovenantId,
           side: "buy",
           targetOrderId: `${askTxid}:${askVout}`,
           tokenAmount: fillAmount,
           unitPriceSompi,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -8777,14 +8781,14 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedFillPayload({
+        payload: withProtocolIdentifier(buildWrappedFillPayload({
           canonicalTokenId,
           wrapperId: bidSpendCovenantId,
           side: "sell",
           targetOrderId: `${bidTxid}:${bidVout}`,
           tokenAmount: fillAmount,
           unitPriceSompi,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -9320,12 +9324,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedSweepPayload({
+        payload: withProtocolIdentifier(buildWrappedSweepPayload({
           canonicalTokenId,
           wrapperId,
           side: "buy",
           fills: metadataFills,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       const computeBudgetProfile = applySweepAskComputeBudgetProfile(
         unsignedTx,
@@ -10047,12 +10051,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedSweepPayload({
+        payload: withProtocolIdentifier(buildWrappedSweepPayload({
           canonicalTokenId,
           wrapperId,
           side: "sell",
           fills: metadataFills,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       const computeBudgetProfile = applySweepBidComputeBudgetProfile(
         unsignedTx,
@@ -10793,12 +10797,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedSweepPayload({
+        payload: withProtocolIdentifier(buildWrappedSweepPayload({
           canonicalTokenId,
           wrapperId,
           side: "sell",
           fills: metadataFills,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       const computeBudgetProfile = applySweepBidComputeBudgetProfile(
         unsignedTx,
@@ -11207,12 +11211,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedConsolidatePayload({
+        payload: withProtocolIdentifier(buildWrappedConsolidatePayload({
           canonicalTokenId,
           wrapperId: spendCovenantId,
           sourceOutpoints,
           tokenAmount: mergedState.amount,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       for (let index = 1; index < fundingInputIndex; index += 1) {
@@ -11455,7 +11459,7 @@ export function createKcc20PsktBuilderEngine(
       const transaction = new kw.Transaction({ version: 1, lockTime: 0n,
         inputs: [...entries, fundingEntry].map((entry, index) => ({ previousOutpoint: entry.outpoint,
           utxo: entry, sequence: 0n, sigOpCount: 0, computeBudget: [1500, 100, 30][index] })),
-        outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: "" });
+        outputs, subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier) });
       setVersionOneInputMassFields(transaction, 1500);
       transaction.inputs[1].computeBudget = 100;
       transaction.inputs[2].computeBudget = 30;
@@ -12001,14 +12005,14 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedCrossPayload({
+        payload: withProtocolIdentifier(buildWrappedCrossPayload({
           canonicalTokenId,
           wrapperId: askSpendCovenantId,
           askOrderId: `${askTxid}:${askVout}`,
           bidOrderId: `${bidTxid}:${bidVout}`,
           tokenAmount: fillAmount,
           unitPriceSompi: clearingUnitPriceSompi,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -12397,14 +12401,14 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildWrappedCancelPayload({
+        payload: withProtocolIdentifier(buildWrappedCancelPayload({
           canonicalTokenId,
           wrapperId: orderSpendCovenantId,
           side: cancelsAsk ? "ask" : "bid",
           targetOrderId,
           tokenAmount: orderState.amount,
           unitPriceSompi: orderState.unitPriceSompi,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -12791,7 +12795,7 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildMintPayload({
+        payload: withProtocolIdentifier(buildMintPayload({
           covenantId: spendCovenantId,
           recipientOwner,
           recipientOwnerScheme,
@@ -12801,7 +12805,7 @@ export function createKcc20PsktBuilderEngine(
           treasury,
           feeRecipient,
           mintPath,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
 
@@ -13173,7 +13177,7 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: new Uint8Array(),
+        payload: withProtocolIdentifier(new Uint8Array(), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -13534,13 +13538,13 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildKcc20ConsolidatePayload({
+        payload: withProtocolIdentifier(buildKcc20ConsolidatePayload({
           covenantId: spendCovenantId,
           tokenAmount: mergedState.amount,
           sourceOutpoints: sources.map(
             (source) => `${source.txid}:${source.vout}`,
           ),
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       for (let index = 1; index < fundingInputIndex; index += 1) {
@@ -13740,12 +13744,12 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildRevealPayload({
+        payload: withProtocolIdentifier(buildRevealPayload({
           covenantId: spendCovenantId,
           revealMode: "self-transfer",
           owner,
           tokenAmount: inputState.amount,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -14029,13 +14033,13 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildAuthenticatedKcc20TransferPayload({
+        payload: withProtocolIdentifier(buildAuthenticatedKcc20TransferPayload({
           covenantId: spendCovenantId,
           fromOwnerIdentifier: bytesToHex(inputState.ownerIdentifier),
           recipientOwner,
           recipientOwnerScheme,
           tokenAmount: transferAmount,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(unsignedTx, computeBudget);
       unsignedTx.inputs[fundingInputIndex].computeBudget = 30;
@@ -14339,7 +14343,7 @@ export function createKcc20PsktBuilderEngine(
         outputs,
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: buildKcc20DeployPayload({
+        payload: withProtocolIdentifier(buildKcc20DeployPayload({
           owner,
           maxSupply,
           premintSupply,
@@ -14354,7 +14358,7 @@ export function createKcc20PsktBuilderEngine(
           mintLaneCount: immutableExtension.mintLaneCount,
           holderExtensionCommitment: bytesToHex(holderCommitment),
           metadata,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       unsignedTx.version = 1;
       setVersionOneInputMassFields(unsignedTx);
@@ -14558,12 +14562,12 @@ export function createKcc20PsktBuilderEngine(
         changeAddress: walletAddress,
         priorityFee,
         networkId: network,
-        payload: buildFeeTicketPayload({
+        payload: withProtocolIdentifier(buildFeeTicketPayload({
           owner,
           stateMode: 1,
           utilityTokenId,
           denomination,
-        }),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
       });
       if (created.transactions.length !== 1) {
         throw new Error(

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import {
   buildKcc20ScriptForState,
   buildKcc20TransferSigScript,
@@ -480,6 +481,7 @@ export function buildControllerGenesisUnsignedTransaction(
     changeAddress,
     feeSompi,
     payload = null,
+    protocolIdentifier = "v1",
   },
 ) {
   requirePlan(plan, "snapshot-controller-genesis-plan");
@@ -492,6 +494,7 @@ export function buildControllerGenesisUnsignedTransaction(
     fundingInput,
     changeAddress,
     feeSompi,
+    protocolIdentifier,
     payload:
       payload ??
       deploymentPayload(
@@ -514,6 +517,7 @@ export function buildBootstrapGenesisUnsignedTransaction(
     changeAddress,
     feeSompi,
     payload = null,
+    protocolIdentifier = "v1",
   },
 ) {
   requirePlan(plan, "snapshot-bootstrap-genesis-plan");
@@ -526,6 +530,7 @@ export function buildBootstrapGenesisUnsignedTransaction(
     fundingInput,
     changeAddress,
     feeSompi,
+    protocolIdentifier,
     payload:
       payload ??
       deploymentPayload(
@@ -552,6 +557,7 @@ export function buildSnapshotStartUnsignedTransaction(
     changeAddress,
     feeSompi,
     payload = new Uint8Array() as Uint8Array<ArrayBufferLike>,
+    protocolIdentifier = "v1",
   },
 ) {
   requirePlan(plan, "snapshot-start-plan");
@@ -630,7 +636,7 @@ export function buildSnapshotStartUnsignedTransaction(
     fundingInput,
     changeAddress,
   );
-  const transaction = transactionOf(kw, inputs, outputs, 0n, payload);
+  const transaction = transactionOf(kw, inputs, outputs, 0n, payload, protocolIdentifier);
   transaction.populateGenesisCovenants([
     new kw.GenesisCovenantGroup(
       1,
@@ -689,6 +695,7 @@ export function buildClaimUnsignedTransaction(
     feeSompi,
     ownerWitness,
     payload = "",
+    protocolIdentifier = "v1",
   },
 ) {
   requirePlan(plan, "snapshot-claim-plan");
@@ -771,6 +778,7 @@ export function buildClaimUnsignedTransaction(
     outputs,
     BigInt(plan.transaction.lockTime),
     payload,
+    protocolIdentifier,
   );
   transaction.inputs[0].sequence = BigInt(
     plan.transaction.controllerInputSequence,
@@ -876,6 +884,7 @@ export function buildRecipientTransferUnsignedTransaction(
     changeAddress,
     feeSompi,
     payload = "",
+    protocolIdentifier = "v1",
   },
 ) {
   const inputState = parseKcc20State(tokenInput.state);
@@ -926,7 +935,7 @@ export function buildRecipientTransferUnsignedTransaction(
     fundingInput,
     changeAddress,
   );
-  const transaction = transactionOf(kw, inputs, outputs, 0n, payload);
+  const transaction = transactionOf(kw, inputs, outputs, 0n, payload, protocolIdentifier);
   setP2shSignatureScript(
     kw,
     transaction,
@@ -999,6 +1008,7 @@ function genesisEnvelope(
     changeAddress,
     feeSompi,
     payload,
+    protocolIdentifier,
     script,
     cellKas,
     role,
@@ -1016,7 +1026,7 @@ function genesisEnvelope(
     fundingInput,
     changeAddress,
   );
-  const transaction = transactionOf(kw, inputs, outputs, 0n, payload);
+  const transaction = transactionOf(kw, inputs, outputs, 0n, payload, protocolIdentifier);
   transaction.populateGenesisCovenants([new kw.GenesisCovenantGroup(0, [0])]);
   transaction.finalize();
   return unsignedEnvelope(kw, transaction, { ...plan, outputRole: role }, [
@@ -1144,7 +1154,7 @@ function bytesHex(value) {
   return [...value].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function transactionOf(kw, inputs, outputs, lockTime, payload) {
+function transactionOf(kw, inputs, outputs, lockTime, payload, protocolIdentifier) {
   assertDistinctInputOutpoints(inputs);
   return new kw.Transaction({
     version: 1,
@@ -1153,7 +1163,7 @@ function transactionOf(kw, inputs, outputs, lockTime, payload) {
     outputs,
     subnetworkId: NATIVE_SUBNETWORK_ID,
     gas: 0n,
-    payload,
+    payload: withProtocolIdentifier(payload, protocolsForBuilder("kcc20-snapshot.transaction"), protocolIdentifier),
   });
 }
 

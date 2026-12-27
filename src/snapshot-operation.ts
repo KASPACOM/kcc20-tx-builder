@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-unused-vars */
 // @ts-nocheck
+import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { blake2b } from "@noble/hashes/blake2b";
 import { sha256 } from "@noble/hashes/sha256";
 import type { KaspaWasmRuntime } from "./runtime.js";
@@ -120,6 +121,8 @@ function snapshotFundingI64(
 }
 
 export interface Kcc20SnapshotBuilderOptions {
+  /** Emit decoder hints before construction; off preserves legacy payloads. */
+  protocolIdentifier?: "v1" | "off";
   wasm: KaspaWasmRuntime;
   artifacts?: Record<string, unknown>;
   artifactProvider?: (key: string) => Promise<unknown>;
@@ -240,6 +243,7 @@ export function createKcc20SnapshotPsktBuilder(
         params.fundingOutpoint,
       );
       const built = buildControllerGenesisUnsignedTransaction(kaspaWasm, {
+        protocolIdentifier: options.protocolIdentifier,
         plan,
         controllerArtifact: artifacts.controller,
         fundingInput: portableInput(fundingEntry, network),
@@ -317,6 +321,7 @@ export function createKcc20SnapshotPsktBuilder(
         params.fundingOutpoint,
       );
       const built = buildBootstrapGenesisUnsignedTransaction(kaspaWasm, {
+        protocolIdentifier: options.protocolIdentifier,
         plan: prepared.bootstrapPlan,
         bootstrapArtifact: artifacts.bootstrap,
         fundingInput: portableInput(fundingEntry, network),
@@ -471,6 +476,7 @@ export function createKcc20SnapshotPsktBuilder(
         protocolFeeBps: tokenMetadata.protocolFeeBps ?? 0,
       });
       const built = buildSnapshotStartUnsignedTransaction(kaspaWasm, {
+        protocolIdentifier: options.protocolIdentifier,
         plan: startPlan,
         bootstrapArtifact: artifacts.bootstrap,
         controllerArtifact: artifacts.controller,
@@ -1013,7 +1019,7 @@ export function createKcc20SnapshotPsktBuilder(
         outputs,
         subnetworkId: NATIVE_SUBNETWORK_ID,
         gas: 0n,
-        payload: "",
+        payload: withProtocolIdentifier("", protocolsForBuilder("kcc20-snapshot.transaction"), options.protocolIdentifier),
       });
       setVersionOneInputMassFields(transaction, PUBLIC_INPUT_COMPUTE_BUDGET);
       transaction.inputs[0].computeBudget = CONTROLLER_COMPUTE_BUDGET;
