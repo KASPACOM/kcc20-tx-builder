@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
+import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder, outputScriptProofs } from "./protocol-identifier.js";
 import {
   buildKcc20ScriptForState,
   buildKcc20TransferSigScript,
@@ -1026,7 +1026,7 @@ function genesisEnvelope(
     fundingInput,
     changeAddress,
   );
-  const transaction = transactionOf(kw, inputs, outputs, 0n, payload, protocolIdentifier);
+  const transaction = transactionOf(kw, inputs, outputs, 0n, payload, protocolIdentifier, outputScriptProofs([{ outputIndex: 0, script }]));
   transaction.populateGenesisCovenants([new kw.GenesisCovenantGroup(0, [0])]);
   transaction.finalize();
   return unsignedEnvelope(kw, transaction, { ...plan, outputRole: role }, [
@@ -1154,7 +1154,7 @@ function bytesHex(value) {
   return [...value].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function transactionOf(kw, inputs, outputs, lockTime, payload, protocolIdentifier) {
+function transactionOf(kw, inputs, outputs, lockTime, payload, protocolIdentifier, outputScripts = []) {
   assertDistinctInputOutpoints(inputs);
   return new kw.Transaction({
     version: 1,
@@ -1163,7 +1163,7 @@ function transactionOf(kw, inputs, outputs, lockTime, payload, protocolIdentifie
     outputs,
     subnetworkId: NATIVE_SUBNETWORK_ID,
     gas: 0n,
-    payload: withProtocolIdentifier(payload, protocolsForBuilder("kcc20-snapshot.transaction"), protocolIdentifier),
+    payload: withProtocolIdentifier(payload, protocolsForBuilder("kcc20-snapshot.transaction"), protocolIdentifier, outputScripts),
   });
 }
 
