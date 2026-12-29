@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
+import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { decodeKcomSchedules, validateKcomSchedule } from "./kcom-configurable-schedule.js";
 import {
   buildKcc20ScriptForState,

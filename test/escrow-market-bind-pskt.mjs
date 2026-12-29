@@ -1,3 +1,4 @@
+import { assertOutputScriptProofs } from "./assert-output-script-proofs.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -289,6 +290,7 @@ test("fee-market genesis signs one disabled wrapper and fixes its KIP-20 ID", as
   assert.equal(json.outputs[1].covenant, null);
   assert.equal(built.metadata.wrapperGenesisHint.state.enabled, false);
   const signed = kw.Transaction.deserializeFromSafeJSON(built.psktTransactionJson);
+  assertOutputScriptProofs("fee-market-wrapper", kw, signed);
   signed.inputs[0].signatureScript = kw.createInputSignature(signed, 0, key, kw.SighashType.All);
   const { transactionMass } = engine.protocol.calculateToccataV1NonContextualMass(signed, "fee-market genesis");
   const storageMass = engine.protocol.calculateToccataStorageMass(signed, "fee-market genesis");

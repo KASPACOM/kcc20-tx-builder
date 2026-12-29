@@ -6,6 +6,52 @@ export const PROTOCOL_FAMILIES = [
   "kcom-claim", "kcom-vesting", "kcc20-snapshot",
 ] as const;
 export type ProtocolFamily = typeof PROTOCOL_FAMILIES[number];
+export interface ProtocolOutputScript {
+  outputs: number[];
+  scriptBase64: string;
+}
+export const MAX_PROTOCOL_OUTPUT_SCRIPT_GROUPS = 128;
+
+/** Group exact redeem scripts without trusting template names or output IDs. */
+export function outputScriptProofs(entries: readonly { outputIndex: number; script: Uint8Array }[]): ProtocolOutputScript[] {
+  const grouped = new Map<string, number[]>();
+  const seen = new Set<number>();
+  for (const { outputIndex, script } of entries) {
+    if (!Number.isSafeInteger(outputIndex) || outputIndex < 0 || outputIndex > 0xffffffff || seen.has(outputIndex))
+      throw new Error("invalid or duplicate output-script proof index");
+    if (!(script instanceof Uint8Array) || !script.length)
+      throw new Error("output-script proof requires a nonempty redeem script");
+    seen.add(outputIndex);
+    let binary = "";
+    for (const byte of script) binary += String.fromCharCode(byte);
+    const encoded = btoa(binary);
+    const outputs = grouped.get(encoded) ?? [];
+    outputs.push(outputIndex);
+    grouped.set(encoded, outputs);
+  }
+  if (grouped.size > MAX_PROTOCOL_OUTPUT_SCRIPT_GROUPS)
+    throw new Error("too many output-script proof groups");
+  return [...grouped].map(([scriptBase64, outputs]) => ({ outputs: outputs.sort((a, b) => a - b), scriptBase64 }))
+    .sort((a, b) => a.outputs[0] - b.outputs[0]);
+}
+
+function normalizedProofs(proofs: unknown): ProtocolOutputScript[] {
+  if (!Array.isArray(proofs) || proofs.length > MAX_PROTOCOL_OUTPUT_SCRIPT_GROUPS)
+    throw new Error("invalid output-script proof groups");
+  const entries: {outputIndex: number; script: Uint8Array}[] = [];
+  for (const group of proofs) {
+    if (!group || !Array.isArray(group.outputs) || !group.outputs.length
+        || typeof group.scriptBase64 !== "string" || !group.scriptBase64.length
+        || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(group.scriptBase64))
+      throw new Error("invalid output-script proof");
+    const binary = atob(group.scriptBase64);
+    if (!binary.length || btoa(binary) !== group.scriptBase64)
+      throw new Error("noncanonical output-script base64");
+    const script = Uint8Array.from(binary, byte => byte.charCodeAt(0));
+    for (const outputIndex of group.outputs) entries.push({outputIndex, script});
+  }
+  return outputScriptProofs(entries);
+}
 type Payload = string | Uint8Array;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -103,15 +149,21 @@ export function withProtocolIdentifier(
   payload: Payload,
   protocols: readonly string[],
   mode: ProtocolIdentifierMode = "v1",
+  outputScripts: readonly ProtocolOutputScript[] = [],
 ): Payload {
   if (mode === "off") return payload;
   if (mode !== "v1") throw new Error("unsupported protocolIdentifier mode");
+  const proofs = normalizedProofs(outputScripts);
+  const unchanged = () => {
+    if (proofs.length) throw new Error("cannot attach required deployment output-script proofs");
+    return payload;
+  };
   const bytes = bytesOf(payload);
-  if (!bytes) return payload;
+  if (!bytes) return unchanged();
   const parsed = bytes.length ? objectPayload(payload) : { text: "{}", value: {}, spans: [] };
-  if (!parsed || parsed.spans.length > 1) return payload;
+  if (!parsed || parsed.spans.length > 1) return unchanged();
   const existing = (parsed.value as Record<string, unknown>).kaspacom;
-  if (parsed.spans.length && !validIdentifier(existing)) return payload;
+  if (parsed.spans.length && !validIdentifier(existing)) return unchanged();
   const requested = [...new Set(protocols)];
   if (requested.length && !validIdentifier({ v: 1, protocols: requested })) {
     throw new Error("invalid protocol identifier list");
@@ -119,8 +171,8 @@ export function withProtocolIdentifier(
   const ids = [...new Set([...requested, ...(validIdentifier(existing) ? existing.protocols : [])])].sort();
   // Hints are optional. A valid existing marker must not block construction
   // just because its union with the builder's valid hints exceeds the cap.
-  if (ids.length > 16) return payload;
-  const identifier = { v: 1 as const, protocols: ids };
+  if (ids.length > 16) return unchanged();
+  const identifier = { v: 1 as const, protocols: ids, ...(proofs.length ? {outputScripts: proofs} : {}) };
   if (!validIdentifier(identifier)) throw new Error("invalid protocol identifier list");
   const marker = JSON.stringify(identifier);
   let text: string;
@@ -129,7 +181,21 @@ export function withProtocolIdentifier(
     // Replace only the protocol array, retaining unknown marker metadata bytes.
     const markerText = parsed.text.slice(start, end);
     const list = markerSpans(markerText, "protocols")[0];
-    const combined = markerText.slice(0, list.start) + JSON.stringify(ids) + markerText.slice(list.end);
+    let combined = markerText.slice(0, list.start) + JSON.stringify(ids) + markerText.slice(list.end);
+    if (proofs.length) {
+      const proofSpans = markerSpans(combined, "outputScripts");
+      if (proofSpans.length > 1) throw new Error("duplicate output-script proof field");
+      if (proofSpans.length) {
+        const old = normalizedProofs((existing as Record<string, unknown>).outputScripts);
+        if (JSON.stringify(old) !== JSON.stringify(proofs))
+          throw new Error("conflicting output-script proofs");
+        const span = proofSpans[0];
+        combined = combined.slice(0, span.start) + JSON.stringify(proofs) + combined.slice(span.end);
+      } else {
+        const at = combined.indexOf("{") + 1;
+        combined = combined.slice(0, at) + `"outputScripts":${JSON.stringify(proofs)},` + combined.slice(at);
+      }
+    }
     text = parsed.text.slice(0, start) + combined + parsed.text.slice(end);
   } else {
     const at = parsed.text.indexOf("{") + 1;
@@ -137,8 +203,24 @@ export function withProtocolIdentifier(
     text = parsed.text.slice(0, at) + `"kaspacom":${marker}${comma}` + parsed.text.slice(at);
   }
   const result = encoder.encode(text);
-  if (result.length > MAX_PROTOCOL_HINT_PAYLOAD_BYTES) return payload;
+  if (result.length > MAX_PROTOCOL_HINT_PAYLOAD_BYTES) return unchanged();
   return typeof payload === "string"
     ? Array.from(result, byte => byte.toString(16).padStart(2, "0")).join("")
     : result;
+}
+
+/** Platform construction must not silently return an unmarked transaction. */
+export function withRequiredProtocolIdentifier(
+  payload: Payload,
+  protocols: readonly string[],
+  mode: ProtocolIdentifierMode = "v1",
+  outputScripts: readonly ProtocolOutputScript[] = [],
+): Payload {
+  const result = withProtocolIdentifier(payload, protocols, mode, outputScripts);
+  if (mode !== "off") {
+    const actual = readProtocolIdentifier(result);
+    if (!actual || !protocols.length || protocols.some(id => !actual.includes(id)))
+      throw new Error("protocol identifier is required for this transaction");
+  }
+  return result;
 }
