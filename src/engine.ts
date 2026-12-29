@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
+import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder, outputScriptProofs } from "./protocol-identifier.js";
 import { priceNetworkFee, validateNetworkFeeQuote } from "./network-fee.js";
 import type { NetworkFeeQuote } from "./network-fee.js";
 import { planFeeAccountAuthority } from "./escrow-authority.js";
@@ -759,7 +759,7 @@ export function createKcc20PsktBuilderEngine(
         ],
         subnetworkId: SUBNETWORK_ID_NATIVE,
         gas: 0n,
-        payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
+        payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier, outputScriptProofs([{ outputIndex: 0, script: initial.redeemScript }])),
       });
       setVersionOneInputMassFields(transaction, 30);
       transaction.populateGenesisCovenants([new GenesisCovenantGroup(0, [0])]);
@@ -3243,7 +3243,7 @@ export function createKcc20PsktBuilderEngine(
           new TransactionOutput(principalSompi, payToScriptHashScript(genesis.wrapper.redeemScript)),
           new TransactionOutput(change, payToAddressScript(walletAddress)),
         ],
-        subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier),
+        subnetworkId: SUBNETWORK_ID_NATIVE, gas: 0n, payload: withProtocolIdentifier("", protocolsForBuilder(request.builderKey), options.protocolIdentifier, outputScriptProofs([{ outputIndex: 0, script: genesis.wrapper.redeemScript }])),
       });
       setVersionOneInputMassFields(transaction, 30);
       transaction.populateGenesisCovenants([new GenesisCovenantGroup(0, [0])]);
@@ -6474,7 +6474,7 @@ export function createKcc20PsktBuilderEngine(
           rootAmount,
           priceScale,
           stateOwner: deployerOwner,
-        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier),
+        }), protocolsForBuilder(request.builderKey), options.protocolIdentifier, outputScriptProofs([{ outputIndex: 0, script: wrapperScript }, { outputIndex: 1, script: wrappedRootScript }])),
       });
       unsignedTx.version = 1;
       setVersionOneInputMassFields(unsignedTx, computeBudget);

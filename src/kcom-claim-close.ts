@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
+import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { ADMIN_SIGNATURE_PLACEHOLDER, checkedKcomAdminPair, finishKcomAdminIntent, kcomAdminWitness } from "./kcom-claim-admin.js";
 import { requireHex32, selectFundingEntry, setVersionOneInputMassFields, utxoAmountSompi } from "./sale-common.js";
 

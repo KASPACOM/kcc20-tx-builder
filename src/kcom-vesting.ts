@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
+import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder, outputScriptProofs } from "./protocol-identifier.js";
 import { KCOM_V2_PINS } from "./kcom-configurable-pins.js";
 import { kcomArtifactFiles } from "./kcom-artifact-profile.js";
 import { sha256 } from "@noble/hashes/sha256";
@@ -377,7 +377,7 @@ export function createKcomVestingPsktBuilder(options) {
         outputs,
         subnetworkId: "00".repeat(20),
         gas: 0n,
-        payload: withProtocolIdentifier("", protocolsForBuilder("kcom-vesting.transaction"), options.protocolIdentifier),
+        payload: withProtocolIdentifier("", protocolsForBuilder("kcom-vesting.transaction"), options.protocolIdentifier, key === "kcom-vesting.deploy" ? outputScriptProofs([{ outputIndex: 0, script: posScript }]) : []),
       });
       if (key === "kcom-vesting.deploy") {
         setVersionOneInputMassFields(tx, 300);

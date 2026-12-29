@@ -1,4 +1,4 @@
-import { withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
+import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import {
   authenticateTokenArtifact,
   requireTokenCapability,
