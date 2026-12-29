@@ -38,6 +38,13 @@ test('required proof emission never silently loses metadata on conflicts or over
   assert.strictEqual(withProtocolIdentifier(original,ids),original,'optional public helper retains its compatibility behavior');
 });
 
+test('existing equal proofs are emitted with canonical grouped indices', () => {
+  const payload = '{"kaspacom":{"v":1,"protocols":["kaspacom:kcc20wrapper"],"outputScripts":[{"outputs":[1e0],"scriptBase64":"AQID"},{"outputs":[0],"scriptBase64":"AQID"}]}}';
+  const result = dec(withRequiredProtocolIdentifier(enc(payload), ids, 'v1', proofs));
+  assert.deepEqual(JSON.parse(result).kaspacom.outputScripts, proofs);
+  assert(!result.includes('1e0'));
+});
+
 test('snapshot-size base64 proof fits the bounded envelope', () => {
   const script=new Uint8Array(35913).fill(42);
   const payload=withRequiredProtocolIdentifier('', ['kaspacom:kcc20-snapshot'], 'v1', outputScriptProofs([{outputIndex:0,script}]));
