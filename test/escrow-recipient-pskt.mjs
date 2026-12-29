@@ -1,3 +1,4 @@
+import { assertOutputScriptProofs } from "./assert-output-script-proofs.mjs";
 import { assertSignedPriorityFee, dynamicFeeOptions, dynamicFeeFunding } from "./helpers/network-fee-fixture.mjs";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -90,7 +91,9 @@ for(const count of [1,2,3,4,5])for(const party of ['protocol','creator'])for(con
 }
 test('recipient creation returns a live-verifiable genesis hint without changing account creation',async()=>{
   const f=fixture();f.request.request.builderKey='kcc20fee.create-recipient';f.request.request.params={tokenId,marketId,policyId,principalSompi:'70000000'};
-  const b=await f.engine.build(f.request),tx=sign(b),j=JSON.parse(tx.serializeToSafeJSON());
+  const b=await f.engine.build(f.request);
+  assertOutputScriptProofs('fee-recipient', kw, kw.Transaction.deserializeFromSafeJSON(b.psktTransactionJson));
+  const tx=sign(b),j=JSON.parse(tx.serializeToSafeJSON());
   assert.equal(b.metadata.contract,'KCC20FeeRecipientV1');assert.equal(b.metadata.recipientGenesisHint.state.role,'2');
   assert.equal(b.metadata.recipientGenesisHint.state.market,marketId);assert.equal(j.outputs[0].value,'70000000');
   assert.equal(b.metadata.accountGenesisHint,undefined);assert.equal(b.metadata.recipientGenesisHint.covenantIdHex,j.outputs[0].covenant.covenantId);

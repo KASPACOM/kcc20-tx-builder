@@ -1,3 +1,4 @@
+import { assertOutputScriptProofs } from './assert-output-script-proofs.mjs';
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadPinnedKaspaWasm } from "./load-kaspa-wasm.mjs";
@@ -51,6 +52,7 @@ const deploy = await builder(request("kcom-claim.deploy-initializer",
 assert.equal(deploy.submitTransactionSupported, true);
 assert.deepEqual(deploy.signInputs, [{ index: 0, sighashType: 1 }]);
 const deployTx = kw.Transaction.deserializeFromSafeJSON(deploy.psktTransactionJson);
+assertOutputScriptProofs("kcom-configurable-initializer", kw, deployTx);
 deployTx.inputs[0].signatureScript = kw.createInputSignature(deployTx, 0, sponsorKey, kw.SighashType.All);
 assert.equal(String(deployTx.outputs[0].covenant.covenantId), deploy.metadata.initializerId);
 assert.equal(deployTx.outputs[0].value, 600000000n);

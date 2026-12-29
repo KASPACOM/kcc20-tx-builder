@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertOutputScriptProofs } from "./assert-output-script-proofs.mjs";
 
 import assert from "node:assert/strict";
 import { createKcc20PsktBuilderEngine } from "../dist/index.js";
@@ -41,6 +42,7 @@ const priorityEngine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts: {},
 let priorityShapes = 0;
 function checkPriorityConstruction(original, args) {
   const built = original(...args);
+  if (original.name.includes("Genesis") && args[1]?.protocolIdentifier !== "off") assertOutputScriptProofs(original.name, args[0], built.transaction);
   const before = JSON.parse(built.transaction.serializeToSafeJSON());
   const changeIndex = before.outputs.length - 1;
   const adjusted = priorityEngine.protocol.transactionWithCalculatedFeeChange(kw, built.transaction, changeIndex, 'testnet-10', 'snapshot priority regression');
@@ -345,6 +347,15 @@ for (const { allocations, cellSompi } of [
     const deploy = buildControllerGenesisUnsignedTransaction(kw, {
       plan: prepared.plan, controllerArtifact, fundingInput: funding(), changeAddress, feeSompi: 300000n,
     });
+    for (const protocolIdentifier of ["off", "v1"]) {
+      const encoded = buildControllerGenesisUnsignedTransaction(kw, {
+        plan: prepared.plan, controllerArtifact, fundingInput: funding(), changeAddress,
+        feeSompi: 300000n, protocolIdentifier,
+      });
+      verifySnapshotDeploymentTransaction(kw, {definition, artifacts, stage: "controller-deploy",
+        walletAddress: changeAddress, maximumFeeSompi: "300000", signingInputIndexes: [0],
+        transactionJson: JSON.stringify(encoded.unsignedTransaction)});
+    }
     const tx = deploy.unsignedTransaction;
     assert.equal(String(tx.outputs[0].value), expectedCell);
     const current = definition.shards[expectedShard];
@@ -357,6 +368,15 @@ for (const { allocations, cellSompi } of [
   const deploy = buildBootstrapGenesisUnsignedTransaction(kw, {
     plan: bootstrap.plan, bootstrapArtifact, fundingInput: funding(), changeAddress, feeSompi: 300000n,
   });
+  for (const protocolIdentifier of ["off", "v1"]) {
+    const encoded = buildBootstrapGenesisUnsignedTransaction(kw, {
+      plan: bootstrap.plan, bootstrapArtifact, fundingInput: funding(), changeAddress,
+      feeSompi: 300000n, protocolIdentifier,
+    });
+    verifySnapshotDeploymentTransaction(kw, {definition, artifacts, stage: "bootstrap-deploy",
+      walletAddress: changeAddress, maximumFeeSompi: "300000", signingInputIndexes: [0],
+      transactionJson: JSON.stringify(encoded.unsignedTransaction)});
+  }
   definition.bootstrapId = deploy.unsignedTransaction.outputs[0].covenant.covenantId;
   definition.bootstrapOutpoint = {transactionId: deploy.unsignedTransaction.id, index: 0};
   const prepared = prepareSnapshotDeployment(kw, definition, artifacts);
@@ -438,6 +458,22 @@ for (const { allocations, cellSompi } of [
   const verifyArgs = { definition, artifacts, stage: 'snapshot-start', walletAddress: changeAddress,
     maximumFeeSompi: '300000', signingInputIndexes: [count + 1], transactionJson: JSON.stringify(started.unsignedTransaction) };
   verifySnapshotDeploymentTransaction(kw, verifyArgs);
+  for (const protocolIdentifier of ["off", "v1"]) {
+    const encoded = buildSnapshotStartUnsignedTransaction(kw, {...args, protocolIdentifier});
+    const options = {...verifyArgs, transactionJson: JSON.stringify(encoded.unsignedTransaction)};
+    verifySnapshotDeploymentTransaction(kw, options);
+    verifySnapshotDeploymentTransaction(kw, {...options, protocolIdentifier});
+    assert.throws(() => verifySnapshotDeploymentTransaction(kw, {...options,
+      protocolIdentifier: protocolIdentifier === "off" ? "v1" : "off"}), /differs/);
+    const mutated = structuredClone(encoded.unsignedTransaction);
+    mutated.payload += "00";
+    assert.throws(() => verifySnapshotDeploymentTransaction(kw, {...options,
+      transactionJson: JSON.stringify(mutated)}), /differs/);
+    mutated.payload = encoded.unsignedTransaction.payload;
+    mutated.outputs[0].value = "49999999";
+    assert.throws(() => verifySnapshotDeploymentTransaction(kw, {...options,
+      transactionJson: JSON.stringify(mutated)}));
+  }
   assert.throws(() => verifySnapshotDeploymentTransaction(kw, {
     ...verifyArgs, definition: { ...definition, cellSompi: expectedCell === '50000000' ? '200000000' : '50000000' },
   }), undefined, 'changing committed principal must not verify');
