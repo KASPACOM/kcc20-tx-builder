@@ -189,6 +189,8 @@ export function withProtocolIdentifier(
         const old = normalizedProofs((existing as Record<string, unknown>).outputScripts);
         if (JSON.stringify(old) !== JSON.stringify(proofs))
           throw new Error("conflicting output-script proofs");
+        const span = proofSpans[0];
+        combined = combined.slice(0, span.start) + JSON.stringify(proofs) + combined.slice(span.end);
       } else {
         const at = combined.indexOf("{") + 1;
         combined = combined.slice(0, at) + `"outputScripts":${JSON.stringify(proofs)},` + combined.slice(at);
