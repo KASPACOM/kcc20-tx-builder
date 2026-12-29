@@ -1,3 +1,4 @@
+import { assertOutputScriptProofs } from "./assert-output-script-proofs.mjs";
 import { assertSignedPriorityFee, dynamicFeeOptions, dynamicFeeFunding } from "./helpers/network-fee-fixture.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -118,6 +119,7 @@ test("fee account creation builds a signed genesis output with its own covenant 
   assert.deepEqual(built.signInputs, [{ index: 0, sighashType: 1 }]);
   assert.deepEqual(built.scripts, []);
   const signed = kw.Transaction.deserializeFromSafeJSON(built.psktTransactionJson);
+  assertOutputScriptProofs("fee-account", kw, signed);
   signed.inputs[0].signatureScript = kw.createInputSignature(signed, 0, key, kw.SighashType.All);
   const { transactionMass } = f.engine.protocol.calculateToccataV1NonContextualMass(signed, "fee account genesis");
   const storageMass = f.engine.protocol.calculateToccataStorageMass(signed, "fee account genesis");

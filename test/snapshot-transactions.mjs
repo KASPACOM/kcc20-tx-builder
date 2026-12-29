@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertOutputScriptProofs } from "./assert-output-script-proofs.mjs";
 
 import assert from "node:assert/strict";
 import { createKcc20PsktBuilderEngine } from "../dist/index.js";
@@ -41,6 +42,7 @@ const priorityEngine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts: {},
 let priorityShapes = 0;
 function checkPriorityConstruction(original, args) {
   const built = original(...args);
+  if (original.name.includes("Genesis") && args[1]?.protocolIdentifier !== "off") assertOutputScriptProofs(original.name, args[0], built.transaction);
   const before = JSON.parse(built.transaction.serializeToSafeJSON());
   const changeIndex = before.outputs.length - 1;
   const adjusted = priorityEngine.protocol.transactionWithCalculatedFeeChange(kw, built.transaction, changeIndex, 'testnet-10', 'snapshot priority regression');

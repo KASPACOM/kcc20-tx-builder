@@ -1,3 +1,4 @@
+import { assertOutputScriptProofs } from './assert-output-script-proofs.mjs';
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -162,6 +163,7 @@ const input = (key, extra = {}) => ({
   },
 });
 const deploy = await build(input("kcom-vesting.deploy"));
+assertOutputScriptProofs("kcom-vesting", kw, kw.Transaction.deserializeFromSafeJSON(deploy.psktTransactionJson));
 assert.equal(deploy.signInputs[0].index, 0);
 assert.ok(deploy.metadata.positionId);
 const engine = createKcc20PsktBuilderEngine({
