@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3-marker.20261229.1
+
+- Filter API metadata out of fee-market bid state before rebuilding its contract script.
+- Preserve policy, owner-scheme and on-chain address validation; include regression coverage for enriched API responses and altered owner/price rejection.
+- Retain the marker release artifacts and publish under the next prerelease tag.
+
 ## 0.8.3-fee.8
 
 - Keep KCOM campaign approval commitments stable when the live priority-fee quote changes between approval preparation and final transaction construction.
