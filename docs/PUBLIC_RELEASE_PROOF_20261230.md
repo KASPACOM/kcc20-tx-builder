@@ -90,6 +90,9 @@ known dependency vulnerabilities for that lockfile. The revised examples pass
 72 local tests and their TypeScript/browser build on Node 22.24.0 and 24.22.0.
 Funded tests used Node 24.22.0.
 
+Builder documentation and evidence:
+https://github.com/KASPACOM/kcc20-tx-builder/pull/102
+
 Backend documentation follow-up:
 https://github.com/KASPACOM/kcc20-backend/pull/910
 

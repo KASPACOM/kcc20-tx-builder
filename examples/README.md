@@ -108,7 +108,8 @@ lockfile is updated separately; published archives are never rewritten.
 Extract the public archive and install the example dependencies:
 
 ```sh
-npm pack @kaspacom/kcc20-tx-builder@0.8.3-marker.20261229.1 --ignore-scripts --registry=https://registry.npmjs.org/
+npm pack @kaspacom/kcc20-tx-builder@0.8.3-marker.20261229.1 --ignore-scripts \
+  --registry=https://registry.npmjs.org/ --@kaspacom:registry=https://registry.npmjs.org/
 tar -xzf kaspacom-kcc20-tx-builder-0.8.3-marker.20261229.1.tgz
 cd package/examples
 npm ci --registry=https://registry.npmjs.org/ --@kaspacom:registry=https://registry.npmjs.org/

@@ -25,7 +25,7 @@ Earlier ledger entries below retain their original versions and evidence scope.
 | Wallet query semantics | Verified | 20 checks covering identity, balances, pagination, sorting, filters and invalid query rejection |
 | Authenticated backend flows | Verified | Native transfer and fee-market ask/cancel independently rebuilt, signed, submitted, accepted and indexed |
 | Freshness and historical coverage | Blocked | Freshness `ok:false`, `stale:true`, missing cursor fields; receipt history explicitly incomplete. Indexer left unchanged |
-| Documentation corrections | In progress | Backend PR #910 adds auth schemas and marker.1 pin; builder follow-up updates routes, examples and evidence |
+| Documentation corrections | In progress | Backend PR #910 adds auth schemas and marker.1 pin; builder PR #102 updates routes, examples and evidence |
 | Browser and remaining failure matrix | Not started | No new browser UI, forced outage/reorg/restart, or schemes 1–3 proof in this run |
 
 ## Evidence ledger
