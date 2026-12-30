@@ -1,0 +1,424 @@
+{
+  "scope": "One request per documented method/path plus separate query/variant tests, not exhaustive endpoint certification",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.173
+    },
+    {
+      "method": "POST",
+      "path": "/auth/api/otp",
+      "http": 201,
+      "level": "authenticated funded native transfer journey"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/api/wallet-sign-in",
+      "http": 201,
+      "level": "authenticated funded native transfer journey"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/deploy",
+      "http": 201,
+      "level": "unsigned build only"
+    },
+    {
+      "method": "GET",
+      "path": "/metadata/{covenantId}",
+      "http": 404,
+      "level": "read response observed",
+      "seconds": 0.511
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/submit",
+      "http": 201,
+      "level": "authenticated funded native transfer journey"
+    },
+    {
+      "method": "GET",
+      "path": "/kcc20/submissions/{buildId}",
+      "http": 200,
+      "level": "authenticated indexed lifecycle observed"
+    },
+    {
+      "method": "GET",
+      "path": "/rewards/fee-ticket-root",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.233
+    },
+    {
+      "method": "GET",
+      "path": "/tokens",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 3.243
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/mints",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.226
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/mints/v2",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.158
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/owners/{ownerIdentifier}/deployed",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.86
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/page-data",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 2.271
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/identity",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.507
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/trading-summary",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 1.048
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/page-actions",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.787
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/supply-summary",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.807
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/holders-summary",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.565
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/metadata",
+      "http": 404,
+      "level": "read response observed",
+      "seconds": 0.429
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 1.459
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/holders",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.557
+    },
+    {
+      "method": "GET",
+      "path": "/tokens/{covenantId}/wrappers",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.501
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/mint",
+      "http": 201,
+      "level": "unsigned build only"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/transfer",
+      "http": 201,
+      "level": "funded accepted/indexed: ask, cancellation or native transfer respectively"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/consolidate",
+      "http": 201,
+      "level": "unsigned build only"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/wrap",
+      "http": 201,
+      "level": "unsigned build only"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/unwrap",
+      "http": 201,
+      "level": "unsigned build only"
+    },
+    {
+      "method": "GET",
+      "path": "/kcc20/build/tokens/{covenantId}/consolidate/status",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.477
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/orders",
+      "http": 201,
+      "level": "funded accepted/indexed: ask, cancellation or native transfer respectively"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/orders/fill",
+      "http": 201,
+      "level": "unsigned build only"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/orders/sweep",
+      "http": 201,
+      "level": "unsigned build only"
+    },
+    {
+      "method": "POST",
+      "path": "/kcc20/build/tokens/{covenantId}/orders/cancel",
+      "http": 201,
+      "level": "funded accepted/indexed: ask, cancellation or native transfer respectively"
+    },
+    {
+      "method": "GET",
+      "path": "/trading/markets",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.147
+    },
+    {
+      "method": "GET",
+      "path": "/trading/markets/discovery",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.9
+    },
+    {
+      "method": "GET",
+      "path": "/trading/freshness",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.04
+    },
+    {
+      "method": "GET",
+      "path": "/trading/covenants/{covenantId}/utxos",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.313
+    },
+    {
+      "method": "GET",
+      "path": "/trading/fee-markets/{marketId}/receipts",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.201
+    },
+    {
+      "method": "GET",
+      "path": "/trading/fee-markets/{marketId}/policy",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.094
+    },
+    {
+      "method": "GET",
+      "path": "/trading/fee-markets/{marketId}/accounts",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.287
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/fee-market",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.248
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/creator-fee-evidence",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.162
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/orderbook",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.184
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/stats",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.137
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/candles",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.174
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/activity",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.196
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/quote",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.649
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tokens/{tokenId}/orders/{orderId}",
+      "http": 200,
+      "level": "live ask detail observed"
+    },
+    {
+      "method": "GET",
+      "path": "/trading/owners/{owner}/orders",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.178
+    },
+    {
+      "method": "GET",
+      "path": "/trading/addresses/{owner}/orders",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.326
+    },
+    {
+      "method": "GET",
+      "path": "/trading/owners/{owner}/trades",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.179
+    },
+    {
+      "method": "GET",
+      "path": "/trading/addresses/{owner}/trades",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.17
+    },
+    {
+      "method": "GET",
+      "path": "/trading/owners/{owner}/history",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.122
+    },
+    {
+      "method": "GET",
+      "path": "/trading/addresses/{owner}/history",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.215
+    },
+    {
+      "method": "GET",
+      "path": "/trading/owners/{owner}/balances",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.368
+    },
+    {
+      "method": "GET",
+      "path": "/trading/addresses/{owner}/balances",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.513
+    },
+    {
+      "method": "GET",
+      "path": "/trading/owners/{owner}/positions",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.241
+    },
+    {
+      "method": "GET",
+      "path": "/trading/addresses/{owner}/positions",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.306
+    },
+    {
+      "method": "GET",
+      "path": "/trading/tx/{txid}/settlement-status",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.129
+    },
+    {
+      "method": "GET",
+      "path": "/trading/owners/{owner}/fee-accounts",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.883
+    },
+    {
+      "method": "GET",
+      "path": "/wallet-provider/owners/{owner}/balances",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.743
+    },
+    {
+      "method": "GET",
+      "path": "/wallet-provider/owners/{owner}/tokens/{covenantId}/activity",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.317
+    },
+    {
+      "method": "GET",
+      "path": "/wallet-provider/tokens",
+      "http": 200,
+      "level": "read response observed",
+      "seconds": 0.27
+    }
+  ]
+}

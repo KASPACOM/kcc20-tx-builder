@@ -1,0 +1,1371 @@
+{
+  "run": "public-marker1-20261230",
+  "packageVersion": "0.8.3-marker.20261229.1",
+  "network": "testnet-10",
+  "fundedRuntime": "Node 24.22.0",
+  "sourceCommit": "51810fd",
+  "scope": "Public CLI and backend API, no browser UI proof",
+  "transactions": [
+    {
+      "name": "backend-auth-transfer",
+      "builderKey": "kcc20.transfer",
+      "transactionId": "d1996dbb3b9393e97c5fecd5a12264d8b935257d093b55587a2870d74c49aafa",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "15995400",
+      "mass": {
+        "estimatedSerializedSize": "26725",
+        "computeBudgetUnits": "230",
+        "computeMass": "50825",
+        "transientMass": "106900",
+        "normalizedTransientMass": "53450",
+        "transactionMass": "53450",
+        "storageMass": "159954"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-backend-ask",
+      "builderKey": "kcc20fee.create-ask",
+      "transactionId": "d559a7c5e20263f7003b7bb0142dbeba8769ef9e9b3e531fffdf0908e989a3c5",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "24669800",
+      "mass": {
+        "estimatedSerializedSize": "123129",
+        "computeBudgetUnits": "330",
+        "computeMass": "157229",
+        "transientMass": "492516",
+        "normalizedTransientMass": "246258",
+        "transactionMass": "246258",
+        "storageMass": "159954"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-backend-cancel",
+      "builderKey": "kcc20fee.cancel-ask",
+      "transactionId": "6195186d742eac4a066a7c42d354b5f51d108cd6024807519bed86cd91613bab",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "24644600",
+      "mass": {
+        "estimatedSerializedSize": "123003",
+        "computeBudgetUnits": "330",
+        "computeMass": "156733",
+        "transientMass": "492012",
+        "normalizedTransientMass": "246006",
+        "transactionMass": "246006",
+        "storageMass": "79954"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-cancel-partial-ask",
+      "builderKey": "kcc20fee.cancel-ask",
+      "transactionId": "1f386d59008810e432f902f8fdca05c9713f52596b727b6b43bb11e63a79af7a",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "24644600",
+      "mass": {
+        "estimatedSerializedSize": "123003",
+        "computeBudgetUnits": "330",
+        "computeMass": "156733",
+        "transientMass": "492012",
+        "normalizedTransientMass": "246006",
+        "transactionMass": "246006",
+        "storageMass": "79020"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-cancel-partial-bid-1",
+      "builderKey": "kcc20fee.cancel-bid",
+      "transactionId": "362241d0710fba9c569ecbaf38a74c98c3fa3fde47f16675a5e8ed63c5243939",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "3899300",
+      "mass": {
+        "estimatedSerializedSize": "5053",
+        "computeBudgetUnits": "330",
+        "computeMass": "38773",
+        "transientMass": "20212",
+        "normalizedTransientMass": "10106",
+        "transactionMass": "38773",
+        "storageMass": "1575"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-cancel-partial-bid-2",
+      "builderKey": "kcc20fee.cancel-bid",
+      "transactionId": "06fd6255c3ba2c49c8fb1bbc97a0c43e7cba13956aba5f9758285b369c92fd49",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "3899300",
+      "mass": {
+        "estimatedSerializedSize": "5053",
+        "computeBudgetUnits": "330",
+        "computeMass": "38773",
+        "transientMass": "20212",
+        "normalizedTransientMass": "10106",
+        "transactionMass": "38773",
+        "storageMass": "1572"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-cancel-partial-bid-3",
+      "builderKey": "kcc20fee.cancel-bid",
+      "transactionId": "4a475c87350891dc901b4aef7530b19c81355848154c60eb392132d43eaae354",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "3899300",
+      "mass": {
+        "estimatedSerializedSize": "5053",
+        "computeBudgetUnits": "330",
+        "computeMass": "38773",
+        "transientMass": "20212",
+        "normalizedTransientMass": "10106",
+        "transactionMass": "38773",
+        "storageMass": "1572"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-coupon-ask-a",
+      "builderKey": "kcc20fee.create-ask",
+      "transactionId": "d4c541a5d351ebf9fd2252e7c7a20e320277b4965de640f03979717ba66fa93f",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "24669800",
+      "mass": {
+        "estimatedSerializedSize": "123129",
+        "computeBudgetUnits": "330",
+        "computeMass": "157229",
+        "transientMass": "492516",
+        "normalizedTransientMass": "246258",
+        "transactionMass": "246258",
+        "storageMass": "159954"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-coupon-ask-b",
+      "builderKey": "kcc20fee.create-ask",
+      "transactionId": "83ee1fa8acefcd73370721d4a61eaeab25a6e05a6d3af831935036b6e73c4c68",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "24669800",
+      "mass": {
+        "estimatedSerializedSize": "123129",
+        "computeBudgetUnits": "330",
+        "computeMass": "157229",
+        "transientMass": "492516",
+        "normalizedTransientMass": "246258",
+        "transactionMass": "246258",
+        "storageMass": "159954"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-coupon-bid-1",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "d95478836fd0064316c9f80d97699215efe669cb54b1fd807cbe1a551e81d9d2",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8842000",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88420"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-coupon-bid-2",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "3cc5c7383c518c3ab70a1d1c1720eeeb793bd72d67a16620729ae498c5519774",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8828000",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88280"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-coupon-bid-3",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "0292125cc641b22603c1a74a00a9cb2016534b04748e95c8c9ed04dcfd7172de",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8811500",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88115"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-coupon-buy-two",
+      "builderKey": "kcc20fee.buy-two-asks",
+      "transactionId": "d32f600210e3c6d9fcbf4fbb87e716d2ac5af1c1e208116b07e5947d01254790",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "perFillReceiptValue": true,
+        "ticketConsumed": true,
+        "ticketPrincipalRefunded": true,
+        "ticketNotRecreated": true
+      },
+      "pass": true,
+      "networkFeeSompi": "46567300",
+      "mass": {
+        "estimatedSerializedSize": "219683",
+        "computeBudgetUnits": "2430",
+        "computeMass": "465233",
+        "transientMass": "878732",
+        "normalizedTransientMass": "439366",
+        "transactionMass": "465233",
+        "storageMass": "204886"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-coupon-sell-three",
+      "builderKey": "kcc20fee.sell-into-bids",
+      "transactionId": "917e7b6a714160f5c483f9bdcebbeada6437f6681ecae35fabe8ef1af38a18f9",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "perFillReceiptValue": true,
+        "ticketConsumed": true,
+        "ticketPrincipalRefunded": true,
+        "ticketNotRecreated": true
+      },
+      "pass": true,
+      "networkFeeSompi": "29931600",
+      "mass": {
+        "estimatedSerializedSize": "102006",
+        "computeBudgetUnits": "1930",
+        "computeMass": "298656",
+        "transientMass": "408024",
+        "normalizedTransientMass": "204012",
+        "transactionMass": "298656",
+        "storageMass": "190987"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-creator-claim-three",
+      "builderKey": "kcc20fee.claim",
+      "transactionId": "f3cea3fe7d5acfca8c0a7621ff5805a9a4bc9a03669f82e2c9971773b06b94c8",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "claimFullEntitlement": true,
+        "claimDestination": true,
+        "accountPrincipalPreserved": true,
+        "accountLineagePreserved": true,
+        "opposingEntitlementPreserved": true
+      },
+      "pass": true,
+      "networkFeeSompi": "20500800",
+      "mass": {
+        "estimatedSerializedSize": "101954",
+        "computeBudgetUnits": "430",
+        "computeMass": "146414",
+        "transientMass": "407816",
+        "normalizedTransientMass": "203908",
+        "transactionMass": "203908",
+        "storageMass": "75540"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-multi-seller-ask-a",
+      "builderKey": "kcc20fee.create-ask",
+      "transactionId": "7977675c34a6359e85554cbc64b1bd3b52e35bf0a4a99e8582660c173a60e454",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "24670000",
+      "mass": {
+        "estimatedSerializedSize": "123130",
+        "computeBudgetUnits": "330",
+        "computeMass": "157230",
+        "transientMass": "492520",
+        "normalizedTransientMass": "246260",
+        "transactionMass": "246260",
+        "storageMass": "159954"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-multi-seller-ask-b",
+      "builderKey": "kcc20fee.create-ask",
+      "transactionId": "884789a46f4fb8f817b738234d76529377ab3ea275791f29fb2eaeaf6e9c6e83",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "24669800",
+      "mass": {
+        "estimatedSerializedSize": "123129",
+        "computeBudgetUnits": "330",
+        "computeMass": "157229",
+        "transientMass": "492516",
+        "normalizedTransientMass": "246258",
+        "transactionMass": "246258",
+        "storageMass": "159028"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-multi-seller-partial-buy",
+      "builderKey": "kcc20fee.buy-two-asks-v2",
+      "transactionId": "1e638d873bfa774004525bfe416a30bcaa687b4d0e3040d90e4decf0af3164af",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "perFillReceiptValue": true
+      },
+      "pass": true,
+      "networkFeeSompi": "43023900",
+      "mass": {
+        "estimatedSerializedSize": "214349",
+        "computeBudgetUnits": "2130",
+        "computeMass": "429909",
+        "transientMass": "857396",
+        "normalizedTransientMass": "428698",
+        "transactionMass": "429909",
+        "storageMass": "264625"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-partial-bid-1",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "ca9869f3adf5bb643a16b583ae0436d7baf411c98a73f63c6ceff7aafc4fb934",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8587800",
+      "mass": {
+        "estimatedSerializedSize": "8367",
+        "computeBudgetUnits": "330",
+        "computeMass": "42467",
+        "transientMass": "33468",
+        "normalizedTransientMass": "16734",
+        "transactionMass": "42467",
+        "storageMass": "85878"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-partial-bid-2",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "3991971ba5693d0325dec4530b53d46d73906b00e95a1cd3f069d3f4e753f087",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8582800",
+      "mass": {
+        "estimatedSerializedSize": "8367",
+        "computeBudgetUnits": "330",
+        "computeMass": "42467",
+        "transientMass": "33468",
+        "normalizedTransientMass": "16734",
+        "transactionMass": "42467",
+        "storageMass": "85828"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-partial-bid-3",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "bc6119fca110eb130fae38b6c0189b96657a04f6bc5ee2228309cb4d4ba4bf45",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8577100",
+      "mass": {
+        "estimatedSerializedSize": "8367",
+        "computeBudgetUnits": "330",
+        "computeMass": "42467",
+        "transientMass": "33468",
+        "normalizedTransientMass": "16734",
+        "transactionMass": "42467",
+        "storageMass": "85771"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-protocol-claim-retained",
+      "builderKey": "kcc20fee.claim",
+      "transactionId": "d00a48305eeb5f8fb58dd3accee96249452ce8becf225c4df06d800333d047d7",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "claimFullEntitlement": true,
+        "claimDestination": true,
+        "accountPrincipalPreserved": true,
+        "accountLineagePreserved": true,
+        "opposingEntitlementPreserved": true
+      },
+      "pass": true,
+      "networkFeeSompi": "10367000",
+      "mass": {
+        "estimatedSerializedSize": "51505",
+        "computeBudgetUnits": "330",
+        "computeMass": "85595",
+        "transientMass": "206020",
+        "normalizedTransientMass": "103010",
+        "transactionMass": "103010",
+        "storageMass": "81198"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-recipient-claim",
+      "builderKey": "kcc20fee.claim",
+      "transactionId": "9a7955cab2ca8eccfecc3431915d37b3a08abdcdafe8f102389ce2c69eb2875a",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "claimFullEntitlement": true,
+        "claimDestination": true,
+        "accountPrincipalPreserved": true,
+        "accountLineagePreserved": true,
+        "opposingEntitlementPreserved": true
+      },
+      "pass": true,
+      "networkFeeSompi": "15901800",
+      "mass": {
+        "estimatedSerializedSize": "78959",
+        "computeBudgetUnits": "480",
+        "computeMass": "128419",
+        "transientMass": "315836",
+        "normalizedTransientMass": "157918",
+        "transactionMass": "157918",
+        "storageMass": "121186"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-recipient-create",
+      "builderKey": "kcc20fee.create-recipient",
+      "transactionId": "903ea571a712e1ff1d97252bb2dedbb27405ba4ddb396f14fffad417b52b8e08",
+      "decoded": false,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "5714700",
+      "mass": {
+        "estimatedSerializedSize": "1946",
+        "computeBudgetUnits": "30",
+        "computeMass": "5676",
+        "transientMass": "7784",
+        "normalizedTransientMass": "3892",
+        "transactionMass": "5676",
+        "storageMass": "57147"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-recipient-restore",
+      "builderKey": "kcc20fee.rotate-account",
+      "transactionId": "dc67e8c0a01995c14afd11aeb26ef018bcccaea6be1ee4adec0f0d362f4da30b",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "13073400",
+      "mass": {
+        "estimatedSerializedSize": "28543",
+        "computeBudgetUnits": "230",
+        "computeMass": "52643",
+        "transientMass": "114172",
+        "normalizedTransientMass": "57086",
+        "transactionMass": "57086",
+        "storageMass": "130734"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-recipient-rotate",
+      "builderKey": "kcc20fee.rotate-account",
+      "transactionId": "647b04a494e1b284b90a564fea810eb6bb3709a28b6c02f77d1a3da1c0478daa",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "7783900",
+      "mass": {
+        "estimatedSerializedSize": "26274",
+        "computeBudgetUnits": "130",
+        "computeMass": "40004",
+        "transientMass": "105096",
+        "normalizedTransientMass": "52548",
+        "transactionMass": "52548",
+        "storageMass": "77839"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-sell-ten-multiple-buyers",
+      "builderKey": "kcc20fee.sell-into-bids",
+      "transactionId": "932126d9a6b7b53b235cb7ecb6292541bca7ab4bfd24c8eecc777b5eb0e00f5a",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "perFillReceiptValue": true
+      },
+      "pass": true,
+      "networkFeeSompi": "38108400",
+      "mass": {
+        "estimatedSerializedSize": "129951",
+        "computeBudgetUnits": "2030",
+        "computeMass": "341351",
+        "transientMass": "519804",
+        "normalizedTransientMass": "259902",
+        "transactionMass": "341351",
+        "storageMass": "381084"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-sell-three-partial",
+      "builderKey": "kcc20fee.sell-into-bids",
+      "transactionId": "230294bdf0645b1c989588e35a9883941b38e167f044860b81abd9f4f23b2f6a",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true,
+        "perFillReceiptValue": true
+      },
+      "pass": true,
+      "networkFeeSompi": "39288800",
+      "mass": {
+        "estimatedSerializedSize": "96849",
+        "computeBudgetUnits": "1330",
+        "computeMass": "234249",
+        "transientMass": "387396",
+        "normalizedTransientMass": "193698",
+        "transactionMass": "234249",
+        "storageMass": "392888"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-1",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "8676414bf4a37b2a175fbf2789b0c30bb8b98238f5de4bca756e824835c139a2",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8902300",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "89023"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-10",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "f929a0879e2e191ccbad7e7bc6ade3169fbd9aaec22118412ec88871ab32e16b",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8274000",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "82740"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-2",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "283aae3d5bbcc0462aa48b899f37e7047beb30b55364cabcf84662c804f75f71",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8897100",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88971"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-3",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "28c0ea8a7f84edc5b9db6a283c077f5a47ad89cc23dfb2d4dcfc66d7a411e237",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8891300",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88913"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-4",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "3ca53d46188a9b02a837e504c18558f7a26edb9210ab2a03caafcb288395f16a",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8885000",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88850"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-5",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "12084b8d735eb1855bdcf81820697b4053ec87ebe2796b97803da64959475c7f",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8877700",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88777"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-6",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "1ffe845645b6291be93b0c90703e9db0a5fd663f168335436b396a9c54de9890",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8869600",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "88696"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-7",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "7be57f5258dc5311deab306cbe323a569f6374f2bd29296ea77210474cab25cd",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8649400",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "86494"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-8",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "23bff87ddaf14a52ddf116b3117cde095f94bb1bde34ecbe7720eb432fc0ada7",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8574200",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "85742"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ten-buyers-bid-9",
+      "builderKey": "kcc20fee.create-bid",
+      "transactionId": "3f7f0ee1afb4bf36ef53549e7bfa3faed7651ab511f66433dbceae3ba2a8b246",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "8459900",
+      "mass": {
+        "estimatedSerializedSize": "8366",
+        "computeBudgetUnits": "330",
+        "computeMass": "42466",
+        "transientMass": "33464",
+        "normalizedTransientMass": "16732",
+        "transactionMass": "42466",
+        "storageMass": "84599"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-ticket-transfer",
+      "builderKey": "fee-ticket.transfer",
+      "transactionId": "4aabf9a9e3bd573083a8b7c92881b8cddc212f4d3ebbc4f7381cafca48206fab",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "3025200",
+      "mass": {
+        "estimatedSerializedSize": "6368",
+        "computeBudgetUnits": "230",
+        "computeMass": "30098",
+        "transientMass": "25472",
+        "normalizedTransientMass": "12736",
+        "transactionMass": "30098",
+        "storageMass": "19954"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    },
+    {
+      "name": "r1-tickets-create",
+      "builderKey": "fee-ticket.create-from-utility-burn",
+      "transactionId": "3e62e2bbf0335a04648c3265d94b3460415e723107a1db77cd0e39c715c4eb8c",
+      "decoded": true,
+      "checks": {
+        "chainAccepted": true,
+        "indexed": true,
+        "inputAmountsMatch": true,
+        "inputOutpointsMatch": true,
+        "outputAmountsMatch": true,
+        "outputScriptsMatch": true,
+        "nonnegativeNetworkFee": true
+      },
+      "pass": true,
+      "networkFeeSompi": "15986500",
+      "mass": {
+        "estimatedSerializedSize": "57030",
+        "computeBudgetUnits": "600",
+        "computeMass": "118870",
+        "transientMass": "228120",
+        "normalizedTransientMass": "114060",
+        "transactionMass": "118870",
+        "storageMass": "159865"
+      },
+      "packageVersion": "0.8.3-marker.20261229.1",
+      "candidateBuild": null
+    }
+  ],
+  "walletQueries": [
+    {
+      "name": "wallet-all",
+      "http": 200,
+      "pass": true,
+      "seconds": 1.339,
+      "query": {
+        "limit": 100,
+        "sortBy": "canonicalCovenantId",
+        "sortDirection": "asc"
+      }
+    },
+    {
+      "name": "wallet-page-zero",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.044,
+      "query": {
+        "limit": 1,
+        "offset": 0,
+        "sortBy": "canonicalCovenantId",
+        "sortDirection": "asc"
+      }
+    },
+    {
+      "name": "wallet-page-one",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.044,
+      "query": {
+        "limit": 1,
+        "offset": 1,
+        "sortBy": "canonicalCovenantId",
+        "sortDirection": "asc"
+      }
+    },
+    {
+      "name": "wallet-id-filter",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.238,
+      "query": {
+        "covenantId": "103cdab62a7a3e6a6d75b0dfdcfa0fcc783f4eb316c0e8b3a0692783ee2d9813"
+      }
+    },
+    {
+      "name": "wallet-query",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.04,
+      "query": {
+        "q": "PUB1FC"
+      }
+    },
+    {
+      "name": "wallet-empty-query",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.041,
+      "query": {
+        "q": "NO_SUCH_PUBLIC_PROOF_TOKEN_20261230"
+      }
+    },
+    {
+      "name": "wallet-sort-nativeAmount-asc",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.159,
+      "query": {
+        "sortBy": "nativeAmount",
+        "sortDirection": "asc"
+      }
+    },
+    {
+      "name": "wallet-sort-nativeAmount-desc",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.042,
+      "query": {
+        "sortBy": "nativeAmount",
+        "sortDirection": "desc"
+      }
+    },
+    {
+      "name": "wallet-sort-wrappedAmount-asc",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.041,
+      "query": {
+        "sortBy": "wrappedAmount",
+        "sortDirection": "asc"
+      }
+    },
+    {
+      "name": "wallet-sort-wrappedAmount-desc",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.04,
+      "query": {
+        "sortBy": "wrappedAmount",
+        "sortDirection": "desc"
+      }
+    },
+    {
+      "name": "wallet-filter-asset",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.143,
+      "query": {
+        "asset": "wrapped",
+        "hasBalance": "true"
+      }
+    },
+    {
+      "name": "wallet-filter-transferable",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.131,
+      "query": {
+        "transferable": "true"
+      }
+    },
+    {
+      "name": "wallet-filter-wrappable",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.041,
+      "query": {
+        "wrappable": "true"
+      }
+    },
+    {
+      "name": "wallet-filter-tradeable",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.158,
+      "query": {
+        "tradeable": "true"
+      }
+    },
+    {
+      "name": "wallet-filter-minTotalAmount",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.041,
+      "query": {
+        "minTotalAmount": "99999999999999999"
+      }
+    },
+    {
+      "name": "wallet-filter-refresh",
+      "http": 200,
+      "pass": true,
+      "seconds": 0.982,
+      "query": {
+        "refresh": "true",
+        "covenantId": "103cdab62a7a3e6a6d75b0dfdcfa0fcc783f4eb316c0e8b3a0692783ee2d9813"
+      }
+    },
+    {
+      "name": "negative-limit",
+      "http": 400,
+      "pass": true,
+      "seconds": 0.15,
+      "query": {
+        "limit": 0
+      }
+    },
+    {
+      "name": "negative-sort",
+      "http": 400,
+      "pass": true,
+      "seconds": 0.154,
+      "query": {
+        "sortBy": "not-a-sort"
+      }
+    },
+    {
+      "name": "negative-offset",
+      "http": 400,
+      "pass": true,
+      "seconds": 0.04,
+      "query": {
+        "offset": -1
+      }
+    },
+    {
+      "name": "positions-wallet-identity-and-balances",
+      "pass": true
+    }
+  ],
+  "tokenReconciliation": {
+    "scope": "Current UTXO/API token reconciliation; independent script decoding remains a review gate",
+    "balancesBaseUnits": {
+      "seller": 95800,
+      "buyer": 3550,
+      "third": 650
+    },
+    "nativeReserveBaseUnits": 100000,
+    "checks": {
+      "expectedWalletTokenChanges": true,
+      "wrappedConservation": true,
+      "reserveBacking": true,
+      "nativeSupply": true,
+      "noOpenOrders": true
+    },
+    "remainingProtocolSompi": "0",
+    "remainingCreatorSompi": "0"
+  },
+  "limitations": [
+    "Recipient genesis accepted/indexed but decoded false. Saved public genesis hint used for delegated claim.",
+    "Freshness returns ok false/stale true with missing cursor fields. No indexer mutation.",
+    "Fee history remains incomplete; current UTXO parity does not verify historical coverage.",
+    "Schemes 1-3, forced outage/reorg/restart and browser-wallet UI need separate proof."
+  ]
+}

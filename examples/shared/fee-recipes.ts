@@ -17,6 +17,7 @@ export const feeRecipes = {
   'cancel-bid': ['bidUtxo'],
   'buy-ask': ['askUtxo', 'fillAmount', 'sellerPayoutAddress'],
   'buy-two-asks': ['asks'],
+  'buy-two-asks-v2': ['asks', 'fillAmounts'],
   'sell-into-bids': ['holderUtxo', 'bids'],
   claim: ['party', 'account', 'receipts', 'protocolAccountId', 'creatorAccountId'],
   'rotate-account': ['account', 'accountId', 'newOwner', 'newOwnerScheme'],
