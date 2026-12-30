@@ -1367,5 +1367,36 @@
     "Freshness returns ok false/stale true with missing cursor fields. No indexer mutation.",
     "Fee history remains incomplete; current UTXO parity does not verify historical coverage.",
     "Schemes 1-3, forced outage/reorg/restart and browser-wallet UI need separate proof."
-  ]
+  ],
+  "specializedAccounting": {
+    "checks": {
+      "partialBidContinuationsKeepRemainingGrossAndPrincipal": true,
+      "partialBidSellerProceeds": true,
+      "bidCancelRefund1": true,
+      "bidCancelRefund2": true,
+      "bidCancelRefund3": true,
+      "fullAskSalePlusPrincipal": true,
+      "partialAskSaleAndRetainedPrincipal": true,
+      "r1-recipient-claimPrincipalAndLineage": true,
+      "r1-recipient-restorePrincipalAndLineage": true,
+      "creatorWalletAuthorityRestored": true,
+      "creatorAccountPrincipalPreserved": true,
+      "allAccruedFeesClaimed": true
+    },
+    "accruedSompi": {
+      "protocol": 750000000,
+      "creator": 1000000000
+    },
+    "claimedSompi": {
+      "protocol": 750000000,
+      "creator": 1000000000
+    },
+    "scope": "Explicit output values/destinations and current authority; independent bytecode decoding remains separate"
+  },
+  "localValidation": {
+    "node22": "22.24.0",
+    "node24": "24.22.0",
+    "exampleTestsPassed": 72,
+    "buildPassed": true
+  }
 }
