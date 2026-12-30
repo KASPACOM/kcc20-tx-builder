@@ -278,10 +278,32 @@ for (const count of [3, 10]) {
     f.bids[0].bidUtxo.state.ownerScheme = 1;
     await assert.rejects(f.engine.build(f.request), /indexed owner scheme differs/);
     f.bids[0].bidUtxo.state.ownerScheme = 0;
-    f.bids[0].bidUtxo.state.unrecognizedField = true;
-    await assert.rejects(f.engine.build(f.request), /runtime state fields mismatch/);
+    delete f.bids[0].bidUtxo.state.wrapper_spk_hash;
+    await assert.rejects(f.engine.build(f.request), /differs from fixed market policy/);
   });
 }
+
+test("seller sweep ignores API metadata but still authenticates the bid", async () => {
+  const clean = fixture(3), f = fixture(3);
+  for (const { bidUtxo } of f.bids) {
+    // Shape returned by the backend covenant UTXO snapshot.
+    Object.assign(bidUtxo.state, {
+      ownerIdentifier: bidUtxo.state.owner, ownerScheme: 0, identifierType: 0,
+      unitPriceSompi: bidUtxo.state.unitPrice, isMinter: false, isMintAuthority: false,
+      creatorFeeBps: 0, feePolicyVersion: 1,
+    });
+  }
+  const built = await f.engine.build(f.request);
+  assert.equal(built.metadata.fillCount, 3);
+  assert.equal(built.psktTransactionJson,
+    (await clean.engine.build(clean.request)).psktTransactionJson);
+  const { state } = f.bids[0].bidUtxo, price = state.unitPrice;
+  state.unitPrice = "200000000";
+  await assert.rejects(f.engine.build(f.request), /fee-market bid 0 address/);
+  state.unitPrice = price;
+  state.owner = "09".repeat(32);
+  await assert.rejects(f.engine.build(f.request), /fee-market bid 0 address/);
+});
 
 test("indexed aliases do not bypass an oversized partial sweep mass rejection", async () => {
   const f = fixture(10, { partialFirst: true, holderExtra: 1 });
