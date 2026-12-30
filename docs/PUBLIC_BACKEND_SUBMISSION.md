@@ -47,7 +47,11 @@ Send it to `POST /kcc20/submit` with the same bearer token. The returned `txidHe
 must equal the locally finalized transaction ID. The API's `submitted` status
 means broadcast, not canonical acceptance or indexed balances.
 
-Poll `GET /kcc20/submissions/{buildId}` with the bearer token. Independently check
+Poll `GET /kcc20/submissions/{buildId}` with the bearer token. Its outer
+`status` can remain `submitted` while `submission.submission.status` becomes
+`indexed`, `submission.lifecycle.indexerHasTx` is true and
+`submission.nextAction` is `done`. Read those lifecycle fields together.
+Independently check
 node/REST acceptance and `GET /trading/tx/{txid}/settlement-status`. After an
 unknown outcome, inspect the saved ID and receipt status before constructing a
 replacement transaction. A consumed receipt returns HTTP 409 on repeated submit;

@@ -261,3 +261,16 @@ for (const shape of ['large-argument', 'large-script'] as const) {
     assert((tx.inputs[0].signatureScript?.length ?? 0) > 24716);
   });
 }
+
+
+test('partial grouped-buy recipe preserves per-ask base-unit amounts', async () => {
+  const { feeRequest } = await import('../shared/fee-recipes.ts');
+  const f = fixture(wasm);
+  const config = { owner: f.wallet, params: { asks: [{ id: 'a' }, { id: 'b' }], fillAmounts: ['200', '50'] } };
+  const request = feeRequest('buy-two-asks-v2', config);
+  assert.equal(request.request.builderKey, 'kcc20fee.buy-two-asks-v2');
+  assert.deepEqual(request.request.params.fillAmounts, ['200', '50']);
+  assert.throws(() => feeRequest('buy-two-asks-v2', {
+    owner: f.wallet, params: { asks: config.params.asks },
+  }), /Missing buy-two-asks-v2 parameter: fillAmounts/);
+});

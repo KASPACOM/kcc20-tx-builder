@@ -9,6 +9,25 @@ FeeTickets and escrow claims. Import, snapshots, holder rewards, lightweight
 index server and frontend merges are excluded. Public backend gaps are documented,
 not filled by adding endpoints. Keep npm `latest` unchanged.
 
+## Latest run: 2026-12-30
+
+Published engine: `0.8.3-marker.20261229.1`, anonymous npm integrity checked.
+[Run report](PUBLIC_RELEASE_PROOF_20261230.md) and
+[transaction evidence](evidence/public-release-20261230.json).
+Earlier ledger entries below retain their original versions and evidence scope.
+
+| Item | Status | Current evidence |
+| --- | --- | --- |
+| Published-release grouped trades | Verified | Three partial bids, ten full bids across two buyers, two asks from separate sellers with a partial fill, coupon buys and sales accepted and decoded |
+| Fee claims and account restoration | Verified | Three-receipt creator claim, retained protocol claim, two-receipt delegated creator claim and rotation back; zero unclaimed fees at final checkpoint |
+| Recipient indexing | Blocked | Recipient genesis accepted/indexed but `decoded:false`; saved accepted genesis hint supports the on-chain adapter, public discovery is not established |
+| Public endpoint requests | In progress | All 62 documented method/path pairs exercised; HTTP responses do not certify every route variant or historical completeness |
+| Wallet query semantics | Verified | 20 checks covering identity, balances, pagination, sorting, filters and invalid query rejection |
+| Authenticated backend flows | Verified | Native transfer and fee-market ask/cancel independently rebuilt, signed, submitted, accepted and indexed |
+| Freshness and historical coverage | Blocked | Freshness `ok:false`, `stale:true`, missing cursor fields; receipt history explicitly incomplete. Indexer left unchanged |
+| Documentation corrections | In progress | Backend PR #910 adds auth schemas and marker.1 pin; builder PR #102 updates routes, examples and evidence |
+| Browser and remaining failure matrix | Not started | No new browser UI, forced outage/reorg/restart, or schemes 1–3 proof in this run |
+
 ## Evidence ledger
 
 | ID | Deliverable | Status | PR / package | Local evidence | Funded TN10 evidence |
