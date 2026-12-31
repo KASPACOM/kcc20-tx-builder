@@ -2,9 +2,10 @@
 
 Contracts: https://github.com/KASPACOM/kaspa-covenants/pull/904.
 
-New native token deployments and protocol escrow claim payouts use
+New native token deployments and current-program protocol escrow claim payouts use
 `ce2100e68197c8e695bd781d07e2bd5de7ed77f5a97668884190531bdc632c01`.
 Creator destinations, fee amounts and account authorization are unchanged.
+Previous DEV receipts retain their original payout entitlement.
 
 Backend, frontend and TX builder creation paths use current artifacts only.
 Existing DEV TN10 inputs support the current and immediately previous release.
@@ -22,6 +23,8 @@ Production creation remains current-only; previous-input selection is DEV-only.
 - `node --test test/escrow-recipient-pskt.mjs`: 1–5 receipt claims for both revisions,
   preserved opposing entitlements and funding change returned to its owner.
 - KCOM fixture tests retain exact original contract pins.
+- Review regressions cover stale registries, explicit missing archives, altered ticket ABIs, normalized pins, independent provider bytes, and nondefault historical snapshot metadata.
+- Previous coupon sweep budgets retain the exact released c0e95cb8 program and its 200-unit allowance.
 - Hosted contracts CI covers consensus execution and mass proof.
 
 Run `scripts/sync-reviewed-artifacts.mjs <contracts>` for current programs and

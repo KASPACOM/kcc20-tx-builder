@@ -1,3 +1,4 @@
+import { PREVIOUS_PROTOCOL } from '../dist/artifact-revisions.js';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -191,4 +192,13 @@ test("claim plan rejects wrong account, malformed authorities and mixed receipts
   assert.throws(() => planKcc20FeeClaimTransition({
     ...base, receipts: [receipt, { ...receipt, marketId: "09".repeat(32), outpoint: { transactionId: "0e".repeat(32), index: 0 } }],
   }));
+});
+
+test('previous claim template casing preserves existing payout entitlement', () => {
+  const pin = PREVIOUS_PROTOCOL.artifacts['KCC20FeeEscrowV1.placeholder.json'];
+  const oldTemplate = { hash: pin.templateHash.toUpperCase(), prefixLength: 1, suffixLength: 24719 };
+  const account = { ...protocolAccount, state: { ...protocolAccount.state, self_template: oldTemplate.hash, self_prefix: '1', self_suffix: String(oldTemplate.suffixLength) } };
+  const plan = planKcc20FeeClaimTransition({ receipts: [receipt], party: 'protocol', account, escrowTemplate: oldTemplate, payoutScriptPublicKey: Uint8Array.of(0, 0, 0x51) });
+  assert.equal(plan.claimSompi, 50000000n);
+  assert.equal(plan.remainderSompi, 50000000n);
 });

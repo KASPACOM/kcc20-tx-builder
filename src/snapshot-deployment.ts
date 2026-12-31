@@ -35,6 +35,8 @@ export interface SnapshotDeploymentDefinition {
   shards: SnapshotDeploymentShard[];
   /** Exact committed controller, reserve and bootstrap principal; defaults to 2 KAS. */
   cellSompi?: string;
+  /** Approved historical commitments, used only to reconstruct previous DEV deployments. */
+  historicalMetadata?: { name?: string; treasury?: string; protocolFeeRecipient?: string; protocolFeeBps?: string };
   bootstrapId?: string;
   bootstrapOutpoint?: { transactionId: string; index: number };
 }
@@ -61,10 +63,10 @@ export function reconstructSnapshotDeployment(kw: any, definition: SnapshotDeplo
     || !isPreviousArtifact("KCC20SnapshotController.placeholder.json", artifacts.controllerArtifact)) {
     throw new Error("Previous snapshot reconstruction requires exact matching artifacts");
   }
-  return planSnapshotDeployment(kw, definition, artifacts, definition.creator);
+  return planSnapshotDeployment(kw, definition, artifacts, definition.historicalMetadata?.protocolFeeRecipient ?? definition.creator, definition.historicalMetadata);
 }
 
-function planSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts, protocolRecipient: string) {
+function planSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts, protocolRecipient: string, historical?: SnapshotDeploymentDefinition["historicalMetadata"]) {
   const rawCell = definition.cellSompi === undefined
     ? SNAPSHOT_DEPLOYMENT_CELL_SOMPI.toString() : definition.cellSompi;
   if (typeof rawCell !== "string" || !/^[1-9][0-9]*$/.test(rawCell)) {
@@ -84,9 +86,9 @@ function planSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinitio
   const extension = {
     kind: BigInt(definition.totalSupply) > 9_223_372_036_854_775_807n ? 2 : 1,
     creator: definition.creator, ticker: bytesToHex(asciiToBytes32(definition.ticker)),
-    name: bytesToHex(asciiToBytes32(definition.ticker)), displayScale: definition.displayScale,
+    name: bytesToHex(asciiToBytes32(historical?.name ?? definition.ticker)), displayScale: definition.displayScale,
     maxSupply: definition.totalSupply, mintLaneCount: 1, mintPolicy: 0, mintPriceSompi: "0",
-    treasury: definition.creator, protocolFeeRecipient: protocolRecipient, protocolFeeBps: "0",
+    treasury: historical?.treasury ?? definition.creator, protocolFeeRecipient: protocolRecipient, protocolFeeBps: historical?.protocolFeeBps ?? "0",
   };
   const metadata = buildSnapshotTokenMetadata({
     ...extension, migrationId: definition.migrationId, totalAllocation: definition.totalSupply,

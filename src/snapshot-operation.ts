@@ -2,6 +2,7 @@
 // @ts-nocheck
 import { previousArtifactPin, requirePreviousProtocolNetwork } from "./artifact-revisions.js";
 import { KCC20_SNAPSHOT_ARTIFACT_PINS } from "./artifacts.js";
+import { canonicalRegistryJson } from "./token-profiles.js";
 import { BUNDLED_TOKEN_PROFILES } from "./token-profiles.generated.js";
 import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
@@ -1367,7 +1368,8 @@ export function createKcc20SnapshotPsktBuilder(
     network,
     allowPrevious = false,
   ) {
-    const previous = pins?.kcc20ArtifactSha256 === previousArtifactPin(KCC20_ARTIFACT_PATH).sha256;
+    pins = Object.fromEntries(["kcc20ArtifactSha256", "controllerArtifactSha256", "bootstrapArtifactSha256"].map(field => [field, requireHex32(pins?.[field], field)]));
+    const previous = pins.kcc20ArtifactSha256 === previousArtifactPin(KCC20_ARTIFACT_PATH).sha256;
     if (previous) {
       if (!allowPrevious) throw new Error("New snapshot deployments require current artifacts");
       requirePreviousProtocolNetwork(network);
@@ -1379,7 +1381,7 @@ export function createKcc20SnapshotPsktBuilder(
       ["bootstrapArtifactSha256", BOOTSTRAP_ARTIFACT_PATH, KCC20_SNAPSHOT_ARTIFACT_PINS.bootstrap.artifactSha256],
     ]) {
       if (pins?.[field] !== (previous ? previousArtifactPin(key).sha256 : current)) {
-        throw new Error("snapshot artifact does not match the supported migration pin");
+        throw new Error(`${field} does not match the supported ${previous ? "previous DEV" : "current"} migration pin`);
       }
     }
     const keyFor = key => previous ? previousArtifactPin(key).key : key;
@@ -1427,7 +1429,7 @@ export function createKcc20SnapshotPsktBuilder(
         const rawValue = envelope?.rawBytes ?? envelope?.rawText;
         const raw =
           rawValue instanceof Uint8Array
-            ? rawValue
+            ? Uint8Array.from(rawValue)
             : typeof rawValue === "string"
               ? new TextEncoder().encode(rawValue)
               : typeof supplied === "string"
@@ -1441,7 +1443,8 @@ export function createKcc20SnapshotPsktBuilder(
         // The executable artifact must come from the same bytes whose hash is
         // checked below, never a separate parsed object supplied by the caller.
         const parsed = JSON.parse(new TextDecoder().decode(raw));
-        if (envelope?.artifact && JSON.stringify(envelope.artifact) !== JSON.stringify(parsed)) {
+        const declared = typeof envelope?.artifact === "string" ? JSON.parse(envelope.artifact) : envelope?.artifact;
+        if (declared && canonicalRegistryJson(declared) !== canonicalRegistryJson(parsed)) {
           throw new Error(`${contractName} parsed artifact differs from its raw bytes`);
         }
         return {

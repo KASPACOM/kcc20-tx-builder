@@ -8,16 +8,16 @@ export function snapshotStartPayload(definition: SnapshotDeploymentDefinition, p
   return tx.buildSnapshotKcc20DeploymentPayload({
     creator: definition.creator,
     ticker: definition.ticker,
-    name: definition.ticker,
+    name: new TextDecoder().decode(Uint8Array.from(prepared.extension.name.match(/../g)!.map(byte => parseInt(byte, 16)))).replace(/\0+$/, ""),
     displayScale: definition.displayScale,
     totalSupply: definition.totalSupply,
     holderExtensionCommitment: prepared.holderExtensionCommitment,
     migrationId: definition.migrationId,
     manifestCommitment: definition.manifestCommitment,
     reserves: plan.reserves,
-    treasury: definition.creator,
+    treasury: prepared.extension.treasury,
     protocolFeeRecipient: prepared.extension.protocolFeeRecipient,
-    protocolFeeBps: 0,
+    protocolFeeBps: Number(prepared.extension.protocolFeeBps),
   });
 }
 

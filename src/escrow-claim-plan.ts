@@ -59,7 +59,7 @@ export function planKcc20FeeClaimTransition(input: {
   /** Serialized ScriptPublicKey including its two-byte little-endian version. */
   payoutScriptPublicKey: Uint8Array;
 }) {
-  if (input.party === "protocol" && input.escrowTemplate.hash !==
+  if (input.party === "protocol" && hex32(input.escrowTemplate.hash, "escrow template hash") !==
       previousArtifactPin("KCC20FeeEscrowV1.placeholder.json").templateHash) {
     const expected = `000020${KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT}ac`;
     const actual = Array.from(input.payoutScriptPublicKey, byte => byte.toString(16).padStart(2, "0")).join("");

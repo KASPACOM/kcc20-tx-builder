@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as kw from '../examples/vendor/kaspa/kaspa.js';
-import { createKcc20PsktBuilderEngine, buildKcc20ScriptForState, canonicalRegistryJson, BUNDLED_TOKEN_PROFILES } from '../dist/index.js';
+import { createKcc20PsktBuilderEngine, buildKcc20ScriptForState, canonicalRegistryJson, BUNDLED_TOKEN_PROFILES, saleCommon } from '../dist/index.js';
 import { PREVIOUS_PROTOCOL } from '../dist/artifact-revisions.js';
 kw.initSync({ module: readFileSync(new URL('../examples/vendor/kaspa/kaspa_bg.wasm', import.meta.url)) });
 const base = new URL('../artifacts/', import.meta.url);
@@ -88,4 +88,87 @@ test('previous snapshot reconstruction preserves commitments without enabling pr
   assert.throws(() => reconstructSnapshotDeployment(kw, definition, selected, 'mainnet'), /DEV TN10 only/);
   assert.throws(() => reconstructSnapshotDeployment(kw, definition, { ...selected,
     controllerArtifact: artifacts['KCC20SnapshotController.placeholder.json'] }, 'testnet-10'), /exact matching/);
+});
+
+for (const builderKey of ['kcc20wrapper.deploy-market', 'kcc20fee.deploy-market-genesis']) {
+  test(`${builderKey} rejects a previous program relabeled by an authenticated stale registry`, async () => {
+    const profile = structuredClone(PREVIOUS_PROTOCOL.nativeProfile);
+    profile.id = 'kaspacom-kcc20-last-call-v1';
+    const manifest = { ...BUNDLED_TOKEN_PROFILES, profiles: [profile] };
+    const state = { amount: 1n, owner: Buffer.from(owner, 'hex'), ownerScheme: 0, borrowScheme: 0, borrowGuard: new Uint8Array(32), extensionCommitment: new Uint8Array(32) };
+    const script = buildKcc20ScriptForState(artifacts['Previous.KCC20.placeholder.json'], state);
+    const engine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts, rpcClientFactory: noRpc,
+      tokenProfileRegistry: { manifest, sha256: createHash('sha256').update(canonicalRegistryJson(manifest)).digest('hex') } });
+    await assert.rejects(engine.build(input(builderKey, { wrapperPrincipalSompi: '100000000', tokenId: '01'.repeat(32), canonicalCovenantId: '01'.repeat(32), priceScale: '1', tokenUtxo: {
+      txidHex: '02'.repeat(32), vout: 0, address: kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'testnet-10').toString(),
+      state: { stateAmount: '1', owner, ownerScheme: 0, borrowScheme: 0, borrowGuard: '00'.repeat(32), extensionCommitment: '00'.repeat(32) },
+    } })), /New wrapper markets require current artifacts|artifact hash mismatch/);
+  });
+}
+
+test('current FeeTicket capability tolerates an explicitly absent archive, while provider failures and modified ABIs fail closed', async () => {
+  const rootOwner = '03'.repeat(32), utilityTokenId = '04'.repeat(32);
+  const script = saleCommon.buildKcc20FeeTicketScriptForState(artifacts['KCC20FeeTicket.placeholder.json'].script, {
+    ownerIdentifier: Buffer.from(rootOwner, 'hex'), mode: 1, utilityTokenId: Buffer.from(utilityTokenId, 'hex'), denomination: 100n,
+  });
+  const args = { rootOwner, utilityTokenId, utilityTokenAmount: '100', rootAddress: kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'testnet-10').toString(), network: 'testnet-10' };
+  const engine = code => createKcc20PsktBuilderEngine({ wasm: kw, artifacts: { 'KCC20FeeTicket.placeholder.json': artifacts['KCC20FeeTicket.placeholder.json'] }, artifactProvider: async () => { const error = new Error('archive unavailable'); error.code = code; throw error; } });
+  assert.equal((await engine('ARTIFACT_NOT_AVAILABLE').resolveFeeTicketBatchCreateCapability(args)).recognizedArtifact, true);
+  assert.equal((await engine('ETIMEDOUT').resolveFeeTicketBatchCreateCapability(args)).recognizedArtifact, false);
+  const altered = structuredClone(artifacts['Previous.KCC20FeeTicket.placeholder.json']);
+  altered.abi[0].dispatch_tag = [255];
+  const bad = createKcc20PsktBuilderEngine({ wasm: kw, artifacts: { ...artifacts, 'Previous.KCC20FeeTicket.placeholder.json': altered } });
+  assert.equal((await bad.resolveFeeTicketBatchCreateCapability(args)).recognizedArtifact, false);
+});
+
+test('previous coupon keeps its released 200-unit sweep budget', () => {
+  const engine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts });
+  const ticket = artifacts['Previous.KCC20FeeTicket.placeholder.json'];
+  const orderbook = artifacts['KCC20Orderbook.placeholder.json'];
+  assert.equal(engine.protocol.assertSweepAskComputeBudgetArtifactCompatibility([orderbook], ticket).feeTicketComputeBudget, 200);
+  assert.equal(engine.protocol.assertSweepBidComputeBudgetArtifactCompatibility(orderbook, ticket).feeTicketArtifactHash, 'c0e95cb8e5226462674647f86d5760626b5c38b7bd97a6e2ec9ba61fdef8941f');
+});
+
+for (const form of ['reordered', 'string', 'mutating']) {
+  test(`snapshot authenticates raw bytes with a ${form} provider envelope`, async () => {
+    const engine = createKcc20PsktBuilderEngine({ wasm: kw, rpcClientFactory: noRpc,
+      artifactProvider: async key => {
+        const rawBytes = new Uint8Array(readFileSync(new URL(key, base)));
+        const parsed = JSON.parse(new TextDecoder().decode(rawBytes));
+        if (form === 'mutating') return { rawBytes, get artifact() { rawBytes[0] = 0; return parsed; } };
+        return { rawBytes, artifact: form === 'string' ? JSON.stringify(parsed) : Object.fromEntries(Object.entries(parsed).reverse()) };
+      },
+    });
+    const formattedPins = Object.fromEntries(Object.entries(pins('')).map(([key, value]) => [key, `  0x${value.toUpperCase()}  `]));
+    await assert.rejects(engine.build(input('kcc20-snapshot.deploy-controller', { artifactPins: formattedPins })), error => {
+      assert.doesNotMatch(error.message, /artifact|migration pin|raw bytes/i);
+      return true;
+    });
+  });
+}
+
+test('a stale registry cannot make previous native inputs eligible on mainnet', async () => {
+  const profile = structuredClone(PREVIOUS_PROTOCOL.nativeProfile); profile.id = 'kaspacom-kcc20-last-call-v1';
+  const manifest = { ...BUNDLED_TOKEN_PROFILES, profiles: [profile] };
+  const script = buildKcc20ScriptForState(artifacts['Previous.KCC20.placeholder.json'], { amount: 1n, owner: Buffer.from(owner, 'hex'), ownerScheme: 0, borrowScheme: 0, borrowGuard: new Uint8Array(32), extensionCommitment: new Uint8Array(32) });
+  const engine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts, rpcClientFactory: noRpc, tokenProfileRegistry: { manifest, sha256: createHash('sha256').update(canonicalRegistryJson(manifest)).digest('hex') } });
+  const request = input('kcc20wrapper.deploy-market', { canonicalCovenantId: '01'.repeat(32), priceScale: '1', tokenUtxo: { txidHex: '02'.repeat(32), vout: 0, address: kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'mainnet').toString(), state: { stateAmount: '1', owner, ownerScheme: 0, borrowScheme: 0, borrowGuard: '00'.repeat(32), extensionCommitment: '00'.repeat(32) } } });
+  request.request.network = 'mainnet'; request.request.owner.walletAddress = key.toAddress('mainnet').toString();
+  await assert.rejects(engine.build(request), /DEV TN10 only/);
+});
+
+test('uppercase previous receipt policy cannot authorize a new market', async () => {
+  const script = buildKcc20ScriptForState(artifacts['KCC20.placeholder.json'], { amount: 1n, owner: Buffer.from(owner, 'hex'), ownerScheme: 0, borrowScheme: 0, borrowGuard: new Uint8Array(32), extensionCommitment: new Uint8Array(32) });
+  const engine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts, rpcClientFactory: noRpc });
+  await assert.rejects(engine.build(input('kcc20fee.deploy-market-genesis', { canonicalCovenantId: '01'.repeat(32), wrapperPrincipalSompi: '100000000', priceScale: '1',
+    feePolicy: { receiptTemplate: { hash: PREVIOUS_PROTOCOL.artifacts['KCC20FeeEscrowV1.placeholder.json'].templateHash.toUpperCase() } },
+    tokenUtxo: { txidHex: '02'.repeat(32), vout: 0, address: kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'testnet-10').toString(), state: { stateAmount: '1', owner, ownerScheme: 0, borrowScheme: 0, borrowGuard: '00'.repeat(32), extensionCommitment: '00'.repeat(32) } },
+  })), /New fee markets require current artifacts/);
+});
+
+test('supported Argent wrapper deployment passes artifact qualification', async () => {
+  const profile = BUNDLED_TOKEN_PROFILES.profiles.find(p => p.id === 'argent-reference-kcc20-v1');
+  const script = buildKcc20ScriptForState(artifacts[profile.artifactKey], { amount: 1n, owner: Buffer.from(owner, 'hex'), ownerScheme: 0, borrowScheme: 0, borrowGuard: new Uint8Array(32), extensionCommitment: new Uint8Array(32) });
+  const engine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts, rpcClientFactory: noRpc });
+  await assert.rejects(engine.build(input('kcc20wrapper.deploy-market', { canonicalCovenantId: '01'.repeat(32), tokenUtxo: { txidHex: '02'.repeat(32), vout: 0, address: kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'testnet-10').toString(), state: { stateAmount: '1', owner, ownerScheme: 0, borrowScheme: 0, borrowGuard: '00'.repeat(32), extensionCommitment: '00'.repeat(32) } } })), /deployment must reject before RPC/);
 });
