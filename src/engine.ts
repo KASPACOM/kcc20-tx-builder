@@ -1346,6 +1346,11 @@ export function createKcc20PsktBuilderEngine(
       network,
       "active FeeTicket root UTXO address",
     );
+    const previousRoot = artifactScriptSha256(rootArtifactInfo.artifact, "FeeTicket root") === previousArtifactPin(FEE_TICKET_ARTIFACT_PATH).scriptSha256;
+    const utilityArtifactKey = previousRoot ? previousArtifactPin(KCC20_ARTIFACT_PATH).key : KCC20_ARTIFACT_PATH;
+    if (artifactScriptSha256(kcc20Artifact, "utility token") !== KCC20_ARTIFACT_SCRIPT_SHA256[utilityArtifactKey]) {
+      throw new Error("FeeTicket root and utility token must use compatible artifacts");
+    }
     if (quantity > 1 && !rootArtifactInfo.supportsBatchCreate) {
       throw new Error("FeeTicket batch creation requires a batch-capable root");
     }

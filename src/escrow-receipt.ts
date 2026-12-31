@@ -1,4 +1,4 @@
-import { isPreviousArtifact, previousArtifactPin } from "./artifact-revisions.js";
+import { copyArtifactData, isPreviousArtifact, previousArtifactPin } from "./artifact-revisions.js";
 import { blake2b } from "@noble/hashes/blake2b";
 import { sha256 } from "@noble/hashes/sha256";
 import { assertKcc20ArtifactScriptHash } from "./artifacts.js";
@@ -90,11 +90,13 @@ export function encodeKcc20FeeState(state: Record<string, unknown>): Uint8Array 
 
 /** Render an escrow state using only the packaged, pinned v1 program. */
 export function buildKcc20FeeEscrowScript(artifactInput: unknown, state: Record<string, unknown>) {
+  artifactInput = copyArtifactData(artifactInput);
   const artifactHash = Array.from(sha256(new TextEncoder().encode(JSON.stringify(artifactInput))),
     byte => byte.toString(16).padStart(2, "0")).join("");
-  if (artifactHash !== ARTIFACT_CANONICAL_SHA256 && !isPreviousArtifact(ARTIFACT_KEY, artifactInput)) throw new Error("fee escrow artifact metadata mismatch");
+  const previous = artifactHash !== ARTIFACT_CANONICAL_SHA256 && isPreviousArtifact(ARTIFACT_KEY, artifactInput);
+  if (artifactHash !== ARTIFACT_CANONICAL_SHA256 && !previous) throw new Error("fee escrow artifact metadata mismatch");
   const artifact = normalizeSilverScriptArtifact(artifactInput);
-  assertKcc20ArtifactScriptHash(isPreviousArtifact(ARTIFACT_KEY, artifactInput) ? previousArtifactPin(ARTIFACT_KEY).key : ARTIFACT_KEY, artifact);
+  assertKcc20ArtifactScriptHash(previous ? previousArtifactPin(ARTIFACT_KEY).key : ARTIFACT_KEY, artifact);
   if (artifact.contract_name !== "KCC20FeeEscrowV1" ||
       artifact.state_layout?.start !== STATE_START || artifact.state_layout?.len !== STATE_LENGTH) {
     throw new Error("unsupported fee escrow artifact layout");
@@ -133,11 +135,13 @@ export function verifyKcc20FeeReceiptForClaim(input: {
   expected: Kcc20FeeReceiptIdentity;
 }): { receipt: Kcc20FeeReceiptAmounts; redeemScript: Uint8Array;
       escrowTemplate: { hash: string; prefixLength: number; suffixLength: number } } {
+  input = { ...input, artifact: copyArtifactData(input.artifact) };
   const artifactHash = Array.from(sha256(new TextEncoder().encode(JSON.stringify(input.artifact))),
     byte => byte.toString(16).padStart(2, "0")).join("");
-  if (artifactHash !== ARTIFACT_CANONICAL_SHA256 && !isPreviousArtifact(ARTIFACT_KEY, input.artifact)) throw new Error("fee receipt artifact metadata mismatch");
+  const previous = artifactHash !== ARTIFACT_CANONICAL_SHA256 && isPreviousArtifact(ARTIFACT_KEY, input.artifact);
+  if (artifactHash !== ARTIFACT_CANONICAL_SHA256 && !previous) throw new Error("fee receipt artifact metadata mismatch");
   const artifact = normalizeSilverScriptArtifact(input.artifact);
-  assertKcc20ArtifactScriptHash(isPreviousArtifact(ARTIFACT_KEY, input.artifact) ? previousArtifactPin(ARTIFACT_KEY).key : ARTIFACT_KEY, artifact);
+  assertKcc20ArtifactScriptHash(previous ? previousArtifactPin(ARTIFACT_KEY).key : ARTIFACT_KEY, artifact);
   if (artifact.contract_name !== "KCC20FeeEscrowV1" ||
       artifact.state_layout?.start !== STATE_START || artifact.state_layout?.len !== STATE_LENGTH) {
     throw new Error("unsupported fee receipt artifact layout");
@@ -247,11 +251,13 @@ function verifyFeeAccount(input: {
   expected: { tokenId: string; marketId: string; policyId: string; accountId: string };
 }, requireUnbound: boolean): { account: Kcc20FeeClaimAccount; redeemScript: Uint8Array;
       escrowTemplate: { hash: string; prefixLength: number; suffixLength: number } } {
+  input = { ...input, artifact: copyArtifactData(input.artifact) };
   const artifactHash = Array.from(sha256(new TextEncoder().encode(JSON.stringify(input.artifact))),
     byte => byte.toString(16).padStart(2, "0")).join("");
-  if (artifactHash !== ARTIFACT_CANONICAL_SHA256 && !isPreviousArtifact(ARTIFACT_KEY, input.artifact)) throw new Error("fee account artifact metadata mismatch");
+  const previous = artifactHash !== ARTIFACT_CANONICAL_SHA256 && isPreviousArtifact(ARTIFACT_KEY, input.artifact);
+  if (artifactHash !== ARTIFACT_CANONICAL_SHA256 && !previous) throw new Error("fee account artifact metadata mismatch");
   const artifact = normalizeSilverScriptArtifact(input.artifact);
-  assertKcc20ArtifactScriptHash(isPreviousArtifact(ARTIFACT_KEY, input.artifact) ? previousArtifactPin(ARTIFACT_KEY).key : ARTIFACT_KEY, artifact);
+  assertKcc20ArtifactScriptHash(previous ? previousArtifactPin(ARTIFACT_KEY).key : ARTIFACT_KEY, artifact);
   if (artifact.contract_name !== "KCC20FeeEscrowV1" ||
       artifact.state_layout?.start !== STATE_START || artifact.state_layout?.len !== STATE_LENGTH) {
     throw new Error("unsupported fee account artifact layout");

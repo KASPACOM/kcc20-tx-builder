@@ -1,4 +1,4 @@
-import { canonicalArtifactJson, copyArtifactData, PREVIOUS_ARTIFACT_CANONICAL_SHA256, isPreviousArtifact, previousArtifactPin } from "./artifact-revisions.js";
+import { copyArtifactData, isPreviousArtifact, previousArtifactPin } from "./artifact-revisions.js";
 import { sha256 } from "@noble/hashes/sha256";
 import { blake2b } from "@noble/hashes/blake2b";
 import { normalizeSilverScriptArtifact, templateParts } from "./abi.js";
@@ -21,9 +21,10 @@ const WRAPPER_V2_PIN = ["KCC20WrapperFeeV2.placeholder.json", "KCC20WrapperFeeV2
 function artifactPin(role: Kcc20FeeArtifactRole, artifact: unknown) {
   const pin = role === "wrapper" && (artifact as { contract_name?: string })?.contract_name === "KCC20WrapperFeeV2"
     ? WRAPPER_V2_PIN : PINS[role];
+  if (hex(sha256(new TextEncoder().encode(JSON.stringify(artifact)))) === pin[2]) return pin;
   const previous = previousArtifactPin(pin[0]);
-  return isPreviousArtifact(pin[0], artifact)
-    ? [previous.key, previous.contract, PREVIOUS_ARTIFACT_CANONICAL_SHA256[pin[0]]] as const : pin;
+  if (isPreviousArtifact(pin[0], artifact)) return [previous.key, previous.contract] as const;
+  throw new Error(`${role} fee-market artifact metadata mismatch`);
 }
 
 export type Kcc20FeeArtifactRole = keyof typeof PINS;
@@ -48,14 +49,10 @@ export function buildKcc20FeeMarketRoleScript(input: {
   state: Record<string, unknown>;
 }) {
   input = { ...input, artifact: copyArtifactData(input.artifact) };
-  const [key, name, metadataHash] = artifactPin(input.role, input.artifact);
+  const [key, name] = artifactPin(input.role, input.artifact);
   const raw = input.artifact as {
     contracts?: Record<string, { runtime_state?: { fields?: Array<{ name: string; type: { kind: string; len?: number } }> } }>;
   };
-  if (!raw || typeof raw !== "object" ||
-      hex(sha256(new TextEncoder().encode(key.startsWith("Previous.") ? canonicalArtifactJson(raw) : JSON.stringify(raw)))) !== metadataHash) {
-    throw new Error(`${input.role} fee-market artifact metadata mismatch`);
-  }
   const artifact = normalizeSilverScriptArtifact(raw);
   if (artifact.contract_name !== name) throw new Error(`${input.role} contract mismatch`);
   assertKcc20ArtifactScriptHash(key, artifact);
@@ -111,10 +108,8 @@ export function verifyKcc20FeeMarketArtifacts(input: {
   const verified = {} as Record<Kcc20FeeArtifactRole, ReturnType<typeof templateParts>>;
   for (const role of [...POLICY_ROLES, input.wrapperProfile === "native" ? "wrapper" : "argentWrapper"] as Kcc20FeeArtifactRole[]) {
     const artifact = copyArtifactData(input.artifacts[role]);
-    const [key, name, metadataHash] = artifactPin(role, artifact);
+    const [key, name] = artifactPin(role, artifact);
     if (!artifact || typeof artifact !== "object") throw new Error(`missing ${role} fee-market artifact`);
-    const actualMetadataHash = hex(sha256(new TextEncoder().encode(key.startsWith("Previous.") ? canonicalArtifactJson(artifact) : JSON.stringify(artifact))));
-    if (actualMetadataHash !== metadataHash) throw new Error(`${role} fee-market artifact metadata mismatch`);
     const normalized = normalizeSilverScriptArtifact(artifact);
     if (normalized.contract_name !== name) throw new Error(`${role} fee-market artifact contract mismatch`);
     assertKcc20ArtifactScriptHash(key, normalized);

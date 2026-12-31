@@ -312,3 +312,19 @@ test('current snapshot planner and payload use the same canonical metadata', asy
   const common = { totalSupply: '100', holderExtensionCommitment: prepared.holderExtensionCommitment, migrationId: definition.migrationId, manifestCommitment: definition.manifestCommitment, reserves: [{ amount: '100', owner: '55'.repeat(32), ownerScheme: 4 }] };
   assert.deepEqual(buildSnapshotKcc20DeploymentPayload({ ...metadata, ...common }), buildSnapshotKcc20DeploymentPayload({ ...metadata, creator: owner, treasury: owner, protocolFeeRecipient: prepared.extension.protocolFeeRecipient, ...common }));
 });
+
+for (const quantity of [1, 3]) for (const previousRoot of [false, true]) for (const previousToken of [false, true]) {
+  test(`FeeTicket issuance quantity=${quantity} rootPrevious=${previousRoot} tokenPrevious=${previousToken}`, async () => {
+    const rootOwner = owner, utilityTokenId = '04'.repeat(32);
+    const root = artifacts[`${previousRoot ? 'Previous.' : ''}KCC20FeeTicket.placeholder.json`];
+    const native = artifacts[`${previousToken ? 'Previous.' : ''}KCC20.placeholder.json`];
+    const rootScript = saleCommon.buildKcc20FeeTicketScriptForState(root.script, { ownerIdentifier: Buffer.from(rootOwner, 'hex'), ownerScheme: 0, mode: 1, utilityTokenId: Buffer.from(utilityTokenId, 'hex'), denomination: 10n });
+    const state = { amount: 100n, owner: Buffer.from(owner, 'hex'), ownerScheme: 0, borrowScheme: 0, borrowGuard: new Uint8Array(32), extensionCommitment: new Uint8Array(32) };
+    const address = script => kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'testnet-10').toString();
+    const engine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts, rpcClientFactory: () => { throw new Error('matched FeeTicket pair reached RPC'); } });
+    const params = { rootId: '05'.repeat(32), rootOwner, ticketOwner: owner, utilityTokenId, utilityTokenAmount: '10', quantity,
+      activeRootUtxo: { txidHex: '06'.repeat(32), vout: 0, address: address(rootScript) },
+      utilityTokenUtxo: { txidHex: '07'.repeat(32), vout: 0, address: address(buildKcc20ScriptForState(native, state)), state: { stateAmount: '100', owner, ownerScheme: 0, borrowScheme: 0, borrowGuard: '00'.repeat(32), extensionCommitment: '00'.repeat(32) } } };
+    await assert.rejects(engine.build(input('fee-ticket.create-from-utility-burn', params)), previousRoot === previousToken ? /matched FeeTicket pair reached RPC/ : /root and utility token must use compatible artifacts/);
+  });
+}
