@@ -185,6 +185,11 @@ for (const stage of ['controller', 'bootstrap']) {
     const params = { artifactPins: pins(''), migrationId: '01'.repeat(32), totalSupply: '100', holderExtensionCommitment: '00'.repeat(32), tokenMetadata };
     await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, { ...params, tokenMetadata: { ...tokenMetadata, protocolFeeRecipient: owner } })), /fixed KaspaCom protocol recipient/);
     await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, params)), /holder commitment differs/);
+    for (const text of [undefined, ' TEST ', 'TÉST', '', 'A'.repeat(33)]) {
+      await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, { ...params, tokenMetadata: { ...tokenMetadata, name: text } })), /canonical printable ASCII/);
+    }
+    await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, { ...params, tokenMetadata: { ...tokenMetadata, ticker: ' TEST ', name: ' TEST ' } })), /canonical printable ASCII/);
+
   });
   test(`historical verifier cannot approve new previous ${stage} genesis`, async () => {
     const { verifyExistingSnapshotDeploymentTransaction } = await import('../dist/snapshot-verification.js');
@@ -229,6 +234,12 @@ for (const stage of ['controller', 'bootstrap']) {
       claimNotBeforeDaaScore: '1', controllerCellKas: '200000000', reserveCellKas: '200000000', bootstrapCellKas: '200000000', recipientMinCellKas: '50000000',
     };
     await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, params)), /deployment must reject before RPC/);
+    await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, { ...params, tokenMetadata: { ...params.tokenMetadata, protocolFeeRecipient: '0x' + params.tokenMetadata.protocolFeeRecipient.toUpperCase() } })), /deployment must reject before RPC/);
+    const startParams = { ...params, bootstrapId: '77'.repeat(32), bootstrapSource: { txidHex: '88'.repeat(32), vout: 0 }, tokenMetadata: { ...params.tokenMetadata, protocolFeeRecipient: '0x' + params.tokenMetadata.protocolFeeRecipient.toUpperCase() } };
+    await assert.rejects(engine.build(input('kcc20-snapshot.start', startParams)), /deployment must reject before RPC/);
+    await assert.rejects(engine.build(input('kcc20-snapshot.start', { ...startParams, tokenMetadata: { ...startParams.tokenMetadata, protocolFeeRecipient: owner } })), /fixed KaspaCom protocol recipient/);
+
+
   });
 }
 
@@ -286,4 +297,18 @@ test('previous market roles and policies accept reordered authenticated artifact
     const state = Object.fromEntries(fields.map(({name, type}) => [name, type.kind === 'fixed_bytes' ? '00'.repeat(type.len) : type.kind === 'bool' ? false : type.kind === 'byte' ? 0 : '0']));
     assert.deepEqual(buildKcc20FeeMarketRoleScript({ role, state, artifact: reorder(selected[role]) }), buildKcc20FeeMarketRoleScript({ role, state, artifact: selected[role] }));
   }
+});
+
+test('current snapshot planner and payload use the same canonical metadata', async () => {
+  const { normalizeCurrentSnapshotMetadata, prepareSnapshotDeployment } = await import('../dist/snapshot-deployment.js');
+  const { buildSnapshotKcc20DeploymentPayload } = await import('../dist/snapshot-signerless-transactions.js');
+  const selected = { kcc20Artifact: artifacts['KCC20.placeholder.json'], controllerArtifact: artifacts['KCC20SnapshotController.placeholder.json'], bootstrapArtifact: artifacts['KCC20SnapshotBootstrap.placeholder.json'] };
+  const definition = { migrationId: '11'.repeat(32), manifestCommitment: '22'.repeat(32), context: '33'.repeat(32), creator: owner, ticker: 'TEST', displayScale: '1', totalSupply: '100', claimNotBeforeDaaScore: '1', shards: [{ shardIndex: 0, globalIndexStart: 0, holderCount: 1, depth: 1, allocationTotal: '100', initialRoot: '44'.repeat(32) }] };
+  for (const ticker of [' TEST ', 'TÉST', '', 'A'.repeat(33)]) assert.throws(() => prepareSnapshotDeployment(kw, { ...definition, ticker }, selected), /canonical printable ASCII/);
+  const prepared = prepareSnapshotDeployment(kw, definition, selected);
+  const raw = { creator: ' 0X' + owner.toUpperCase() + ' ', treasury: '0X' + owner.toUpperCase(), ticker: 'TEST', name: 'TEST', displayScale: '1', protocolFeeRecipient: '0X' + prepared.extension.protocolFeeRecipient.toUpperCase() };
+  const metadata = normalizeCurrentSnapshotMetadata(raw);
+  assert.equal(metadata.creator, owner); assert.equal(metadata.treasury, owner);
+  const common = { totalSupply: '100', holderExtensionCommitment: prepared.holderExtensionCommitment, migrationId: definition.migrationId, manifestCommitment: definition.manifestCommitment, reserves: [{ amount: '100', owner: '55'.repeat(32), ownerScheme: 4 }] };
+  assert.deepEqual(buildSnapshotKcc20DeploymentPayload({ ...metadata, ...common }), buildSnapshotKcc20DeploymentPayload({ ...metadata, creator: owner, treasury: owner, protocolFeeRecipient: prepared.extension.protocolFeeRecipient, ...common }));
 });

@@ -7,7 +7,7 @@ export function snapshotStartPayload(definition: SnapshotDeploymentDefinition, p
   const plan = prepared.plan;
   if (prepared.stage !== 'snapshot-start') throw new Error('snapshot start plan required');
   return tx.buildSnapshotKcc20DeploymentPayload({
-    creator: definition.creator,
+    creator: prepared.extension.creator,
     ticker: definition.ticker,
     name: new TextDecoder().decode(Uint8Array.from(prepared.extension.name.match(/../g)!.map(byte => parseInt(byte, 16)))).replace(/\0+$/, ""),
     displayScale: definition.displayScale,

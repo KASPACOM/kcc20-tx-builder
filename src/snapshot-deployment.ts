@@ -1,3 +1,4 @@
+import { requireHex32 } from './sale-common.js';
 import { copyArtifactData, isPreviousArtifact, requirePreviousProtocolNetwork } from './artifact-revisions.js';
 import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { bytesToHex, asciiToBytes32 } from "./encoding.js";
@@ -46,13 +47,32 @@ export interface SnapshotArtifacts {
   kcc20Artifact: any;
 }
 
+/** Shared current-deployment metadata rules, before any genesis funding. */
+export function normalizeCurrentSnapshotMetadata(metadata: Record<string, any>) {
+  for (const field of ["ticker", "name"]) {
+    const text = metadata[field];
+    if (typeof text !== "string" || text !== text.trim() || !/^[\x20-\x7e]{1,32}$/.test(text)) {
+      throw new Error(`snapshot ${field} must be 1..32 canonical printable ASCII bytes`);
+    }
+  }
+  const creator = requireHex32(metadata.creator, "snapshot creator");
+  const recipient = requireHex32(metadata.protocolFeeRecipient ?? KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT, "snapshot protocol recipient");
+  if (recipient !== KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT) throw new Error("snapshot requires the fixed KaspaCom protocol recipient");
+  if (requireHex32(metadata.treasury ?? creator, "snapshot treasury") !== creator ||
+    metadata.name !== metadata.ticker || BigInt(metadata.protocolFeeBps ?? 0) !== 0n) {
+    throw new Error("new snapshot metadata differs from the supported deployment policy");
+  }
+  return { ...metadata, ticker: metadata.ticker as string, name: metadata.name as string, creator, treasury: creator, protocolFeeRecipient: recipient, protocolFeeBps: 0 };
+}
+
 /** Pure deterministic planning. IDs must come from independently confirmed genesis outputs. */
 export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts) {
   artifacts = copyArtifactData(artifacts);
   assertKcc20ArtifactScriptHash("KCC20.placeholder.json", artifacts.kcc20Artifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotBootstrap.placeholder.json", artifacts.bootstrapArtifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotController.placeholder.json", artifacts.controllerArtifact);
-  return planSnapshotDeployment(kw, definition, artifacts, KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT);
+  const metadata = normalizeCurrentSnapshotMetadata({ creator: definition.creator, ticker: definition.ticker, name: definition.ticker });
+  return planSnapshotDeployment(kw, { ...definition, creator: metadata.creator, ticker: metadata.ticker }, artifacts, KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT);
 }
 
 /** Read-side reconstruction of already accepted DEV programs; never used by genesis builders. */
