@@ -496,7 +496,7 @@ console.log('1, 2, 8, and wide 5 shard deployment order, atomic start, mutation 
 
 for (const cellSompi of ['', '0', '-1', '49999999', '050000000', '50000000.0', '1e8', '9223372036854775808', 50000000, null]) {
   assert.throws(() => prepareSnapshotDeployment(kw, {
-    cellSompi, migrationId: hex(migration), shards: [],
+    cellSompi, migrationId: hex(migration), creator: hex(bytes(0x50)), ticker: "CELL", shards: [],
   }, artifacts), /cellSompi/, String(cellSompi));
 }
 console.log('explicit 0.5 KAS and default 2 KAS deployment principals verified without changing mass gates');
