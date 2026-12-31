@@ -328,3 +328,12 @@ for (const quantity of [1, 3]) for (const previousRoot of [false, true]) for (co
     await assert.rejects(engine.build(input('fee-ticket.create-from-utility-burn', params)), previousRoot === previousToken ? /matched FeeTicket pair reached RPC/ : /root and utility token must use compatible artifacts/);
   });
 }
+
+test('previous FeeTicket provider accepts parsed and JSON-string archives identically', async () => {
+  const rootOwner = owner, utilityTokenId = '04'.repeat(32), ticket = artifacts['Previous.KCC20FeeTicket.placeholder.json'];
+  const script = saleCommon.buildKcc20FeeTicketScriptForState(ticket.script, { ownerIdentifier: Buffer.from(rootOwner, 'hex'), ownerScheme: 0, mode: 1, utilityTokenId: Buffer.from(utilityTokenId, 'hex'), denomination: 10n });
+  const args = { rootOwner, utilityTokenId, utilityTokenAmount: '10', rootAddress: kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'testnet-10').toString(), network: 'testnet-10' };
+  const result = async archived => createKcc20PsktBuilderEngine({ wasm: kw, artifacts: { ...artifacts, 'Previous.KCC20FeeTicket.placeholder.json': archived } }).resolveFeeTicketBatchCreateCapability(args);
+  assert.equal((await result(ticket)).recognizedArtifact, true);
+  assert.deepEqual(await result(JSON.stringify(ticket)), await result(ticket));
+});

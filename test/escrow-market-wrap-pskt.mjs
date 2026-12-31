@@ -1716,3 +1716,29 @@ test('partial group v2 consensus rejects diverted continuation deposits',async()
   const tx=signBuyerTicketBuild({...built,psktTransactionJson:JSON.stringify(j)});
   if(process.env.GROUPED_PARTIAL_EVIDENCE){groupedPartialEvidence.push({name:'reject-diverted-continuation-deposit',profileId:'grouped-partial',count:2,covenantIds:[marketId,marketId,null],expectFailure:true,expectedFailureInputs:[0],signedTransaction:JSON.parse(tx.serializeToSafeJSON()),built:{metadata:{covenantId:marketId}}});writeFileSync(process.env.GROUPED_PARTIAL_EVIDENCE+'/grouped-partial-transactions.json',JSON.stringify(groupedPartialEvidence,null,2));}
 });
+
+test('fee-market wrap retains authenticated artifacts when the provider mutates during RPC', async () => {
+  const f = fixture();
+  const expected = await f.engine.build(f.request);
+  const supplied = structuredClone({ ...artifactMap, 'ArgentKCC20.reference.json': argent,
+    ...Object.fromEntries(['', 'Previous.'].map(prefix => [prefix + 'KCC20.placeholder.json', JSON.parse(readFileSync(new URL(`../artifacts/${prefix}KCC20.placeholder.json`, import.meta.url)))])) });
+  let mutated = false;
+  const engine = createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(), wasm: kw, artifacts: supplied,
+    rpcClientFactory: () => ({ connect: async () => {}, disconnect: async () => {}, getUtxosByAddresses: async ({ addresses }) => {
+      if (!mutated) {
+        mutated = true;
+        for (const role of ['KCC20OrderbookFeeHolderV1', 'KCC20WrapperFeeV1']) {
+          for (const prefix of ['', 'Previous.']) {
+            const artifact = supplied[`${prefix}${role}.placeholder.json`];
+            artifact.script[0] ^= 1;
+            for (const entry of artifact.abi) entry.dispatch_tag = [255];
+          }
+        }
+      }
+      return { entries: addresses.includes(f.source.address) ? [f.tokenEntry, f.wrapperEntry] : [f.fundingEntry] };
+    } }) });
+  const actual = await engine.build(f.request);
+  assert.equal(mutated, true);
+  assert.equal(actual.psktTransactionJson, expected.psktTransactionJson);
+  assert.deepEqual(actual.scripts, expected.scripts);
+});

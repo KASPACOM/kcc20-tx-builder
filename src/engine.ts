@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { PREVIOUS_PROTOCOL, isPreviousArtifact, previousArtifactPin, requirePreviousProtocolNetwork } from "./artifact-revisions.js";
+import { PREVIOUS_PROTOCOL, copyArtifactData, isPreviousArtifact, previousArtifactPin, requirePreviousProtocolNetwork } from "./artifact-revisions.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder, outputScriptProofs } from "./protocol-identifier.js";
 import { priceNetworkFee, validateNetworkFeeQuote } from "./network-fee.js";
 import type { NetworkFeeQuote } from "./network-fee.js";
@@ -281,10 +281,11 @@ export function createKcc20PsktBuilderEngine(
             error.code = "ARTIFACT_NOT_AVAILABLE";
             throw error;
           }
-          const artifactValue =
+          const suppliedValue =
             artifact && typeof artifact === "object" && !Array.isArray(artifact)
               ? (artifact.artifact ?? artifact)
               : artifact;
+          const artifactValue = copyArtifactData(typeof suppliedValue === "string" ? JSON.parse(suppliedValue) : suppliedValue);
           const normalized = normalizeSilverScriptArtifact(artifactValue);
           const profile = [...tokenProfiles.profiles, PREVIOUS_PROTOCOL.nativeProfile].find(
             (p) => p.artifactKey === path,
@@ -376,8 +377,9 @@ export function createKcc20PsktBuilderEngine(
         }
       }
       if (supplied) {
-        const raw = supplied.artifact ?? supplied;
-        if (!isPreviousArtifact(FEE_TICKET_ARTIFACT_PATH, typeof raw === "string" ? JSON.parse(raw) : raw)) {
+        const suppliedValue = supplied.artifact ?? supplied;
+        const raw = copyArtifactData(typeof suppliedValue === "string" ? JSON.parse(suppliedValue) : suppliedValue);
+        if (!isPreviousArtifact(FEE_TICKET_ARTIFACT_PATH, raw)) {
           throw new Error("Previous FeeTicket artifact ABI or script differs from its authenticated pin");
         }
         const artifact = normalizeSilverScriptArtifact(raw);
@@ -3081,8 +3083,9 @@ export function createKcc20PsktBuilderEngine(
     const entries = await Promise.all(Object.entries(names).map(async ([role, name]) => {
       const key = `${(role === "ticket" ? previousTicket || previous : previous) ? "Previous." : ""}${name}.placeholder.json`;
       const supplied = options.artifacts?.[key] ?? await options.artifactProvider?.(key);
-      const artifact = supplied?.artifact ?? supplied;
-      if (!artifact) throw new Error(`missing pinned ${name} artifact`);
+      const suppliedValue = supplied?.artifact ?? supplied;
+      if (!suppliedValue) throw new Error(`missing pinned ${name} artifact`);
+      const artifact = copyArtifactData(typeof suppliedValue === "string" ? JSON.parse(suppliedValue) : suppliedValue);
       assertKcc20ArtifactScriptHash(key, normalizeSilverScriptArtifact(artifact));
       return [role, artifact];
     }));
