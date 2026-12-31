@@ -8,57 +8,57 @@ export const KCC20_CURRENT_NATIVE_ARTIFACT_KEY =
 
 export const KCC20_ARTIFACT_SCRIPT_SHA256 = Object.freeze({
   "KCC20SnapshotBootstrap.placeholder.json":
-    "e55f100ded01598a5d2c15823f7df749e9c5614133d47c14a244b93592cb9969",
+    "83dcc9c882a9cce2974c4702f4223bf3d40e081e38944af357d9388da09764b4",
   "KCC20SnapshotController.placeholder.json":
-    "d209a7f9a9ca9857e46ee474ee8ad355f8b8087c1eb09133e1cf2d6b4cb9474f",
+    "1be68cac2e042e3b80930f43703f0f6f86bbf1dbf4297cdf00d556097f662045",
   [KCC20_CURRENT_NATIVE_ARTIFACT_KEY]:
-    "dd9cb334cd9e9220b15644782f271ef3ecdba34fd0762010e3d6bc18176837ae",
+    "c85bd84d8f1305179a36c3347b10f01022d90aee3ce34488a1598a4f491aba55",
   "KCC20FeeTicket.placeholder.json":
-    "c0e95cb8e5226462674647f86d5760626b5c38b7bd97a6e2ec9ba61fdef8941f",
+    "5bad4b2606b18890a37b105aea304ecfe32915902f79cfbeee2b721e4d2de447",
   "KCC20Orderbook.placeholder.json":
     "ef9fe81ff7aa2dc2df118d8d7cc126aca6f2f9c181b9c2d15727a538b23c6f71",
   "KCC20Wrapper.placeholder.json":
-    "23cbd5473860cab4e63890d24ae1bd6732fce5beaa34f594dad01e845e3e9b9f",
+    "11dd547a149dd84d85ff6c4e24a67c90a533eb7c9c29b2f5d6c105bf0007bca4",
   "KCC20Vesting.placeholder.json":
-    "e32d9f5bde124526475a61075ba46eef41955d4662b1422713860cfbd7a59661",
+    "9c7e8b5af6e9bdf233afa6d0a6a03f8741b51d04491c27f41af64cbb0cf0c75e",
   "KCC20FeeEscrowV1.placeholder.json":
-    "90ff237d0c9d18a896ebea6ae048611805e434b85d2909050bf8dd07c4056133",
+    "821a24ac34265f64dc5162d085a5f97ca92a7972a715bc17fa197d0999ebfd26",
   "KCC20FeeRecipientV1.placeholder.json":
     "13cad3943dc79e80bbd73b3b2fb139be55f8d0eabd16439b7b3aee4ed763b336",
   "KCC20OrderbookFeeRootV1.placeholder.json":
-    "c05643e79c1c1a56c46f7c175c1f4e7adaedb8727364d50efe76c6bde70eb610",
+    "36b048449d6153688bf7790bc6553615b49c745b5abcdbe1e31562595b59b2a9",
   "KCC20OrderbookFeeHolderV1.placeholder.json":
-    "0d3de762cd5528526bd99443b73bfd66eaba2ce252a8b7789022965b691bb8d8",
+    "8a590e1b32f3716bd4f2b31b4ca3446706f1726091724bc0354d99b4fc989067",
   "KCC20OrderbookFeeAskV1.placeholder.json":
-    "a87e25c0c66d206bc31f33d79094f5b31177f1dd261804b071ad7bc3b3b6b8b5",
+    "ddceeb6f003f7b1ba74c6e7ec211dbd10ced2abe51f2cbf40e21ddcc0ce05d43",
   "KCC20OrderbookFeeBidV1.placeholder.json":
-    "9289b3b5fcd46f30af4f236c65f76f369bd856311319474d20e06c5ba919ea8f",
+    "02b3d04e105820fbbeef247438fb0da95154468dca0f0b65da07412e099fcb91",
   "KCC20WrapperFeeV2.placeholder.json":
-    "b30dfa711438da7c02ca187d6dd40829e78d920867401966eea4215921c60d0c",
+    "9e81a65e318d0ca1385c0cfe2890494c180a3599d094936e887a758b09e8c0cf",
   "KCC20WrapperFeeV1.placeholder.json":
-    "53338a33d4e57964ff76ffe2c95e25786995f7c1f96f9375b57bcac3c124d3ba",
+    "1634a704ea6368d1b0936861ee6fcd710f93766690d6351454c230429b652119",
   "KCC20WrapperFeeArgentV1.placeholder.json":
-    "b7ebdf13e66a10407c36e56a24f9f91a0db27602508eb2a297da613d1c43cdbd",
+    "e2c3e0e29c859b12a6b955ccc1b31849afededb0b7a188c7baeb9280f7884f21",
   "KCC20WrapperFeeArgentV2.placeholder.json":
-    "aa4e622b7dfae9b111816baad53139064725062adaf5b304ed77de7fce03da1c",
+    "9f8cfa1871bb1b50c203caa109ee42e4b79fb2d5ce611736d57add4a33dbfa56",
 });
 
 /** Raw file pins cover the ABI and dispatch tags as well as the script bytes. */
 export const KCC20_FEE_V1_ARTIFACT_SHA256 = Object.freeze({
-  "KCC20FeeEscrowV1.placeholder.json": "40aeb72a858bd3e20143e8686226dd66df191745d990a4afd8e22ea1cc643bdf",
+  "KCC20FeeEscrowV1.placeholder.json": "4d5498d875315b41728cf473e3ebb2ac0105abad3c8e9ef413109614401b8b25",
   "KCC20FeeRecipientV1.placeholder.json": "06944587b4055ee61050707c35e3774bee82f1c6e37914b0f14c6d7fdaf5ab71",
-  "KCC20OrderbookFeeRootV1.placeholder.json": "25f28f56285bda070d4a6fa6a4733e7c3cf5eebee44531990b6f4c5a9ab254a8",
-  "KCC20OrderbookFeeHolderV1.placeholder.json": "1124365e746ebe108fe8e5a9a7d13ea351bba0768011fd3228567d35de0847d1",
-  "KCC20OrderbookFeeAskV1.placeholder.json": "e2f04e79a64acf330ae45ad55bab61f92039c76d1c59e4d9b39d41b1c3296553",
-  "KCC20OrderbookFeeBidV1.placeholder.json": "4a6150291bb9e459a4ca61609854af7063c5f7314e0f5c2438a7f462627d33d4",
-  "KCC20WrapperFeeV2.placeholder.json": "1bebe5434045e44a423a622b10f0d6fb70f3ba5792c46d2788dc2c0dde1b282e",
-  "KCC20WrapperFeeV1.placeholder.json": "345cbefc8f870b2daa408e2608c4fcf50d27d9f5ebb505439ee22092715f0007",
-  "KCC20WrapperFeeArgentV1.placeholder.json": "d14cdd05f9522b393e9b5e674a4645cf6b51f8831a5bb370882eb0e9a2f8d4b0",
-  "KCC20WrapperFeeArgentV2.placeholder.json": "eec339c8b255fc59790fbff699acbbf6c1f06baecb855fbbd590c9428d5611be",
+  "KCC20OrderbookFeeRootV1.placeholder.json": "75da8a5af3424c125691625baa7ee06d8f2d9fd036d0e975abaf3c679633bcb9",
+  "KCC20OrderbookFeeHolderV1.placeholder.json": "8102aae56ba699436556e012ab9a437d1690115c21dd68bfee8a062430c2a2c4",
+  "KCC20OrderbookFeeAskV1.placeholder.json": "79219d3f6931b59e58dc07a1f762e89f4852b3b436f9aee15a64e960e9687469",
+  "KCC20OrderbookFeeBidV1.placeholder.json": "3614b3154e9e5cc1710f141fae6c6d2a10ee79788a7dab3efe8ed407b7e1ae3d",
+  "KCC20WrapperFeeV2.placeholder.json": "bb016d272c869a7e45c40bbf55b754520e46896d9631ce548207b5f52cc22808",
+  "KCC20WrapperFeeV1.placeholder.json": "e03af58948e7ca32852fdb7840cde1e5b0853bba8383c6b15e326fc45e153c77",
+  "KCC20WrapperFeeArgentV1.placeholder.json": "53e9439c0266e2a60ff75e796866e824f3cb851462cb67519676d7ca431c2199",
+  "KCC20WrapperFeeArgentV2.placeholder.json": "bafbf453f205e69b63254cb87d436e2542702990e6c540e88ae8e3d6d55b57e0",
 });
 
 export const KCC20_FEE_V1_POLICY_MANIFEST_SHA256 =
-  "b2c41a428d0ef68cbcb37606ef569e8ec57d2aa3add9e0f78daccc3eba9ed80a";
+  "8aaa5157017f8bbd304ec05d9f5b88ceb44553a03e551be8a5c7257026013595";
 
 /**
  * Canonical raw artifact pins and structural metadata for signerless snapshot
@@ -70,7 +70,7 @@ export const KCC20_SNAPSHOT_ARTIFACT_PINS = Object.freeze({
     key: "KCC20SnapshotBootstrap.placeholder.json",
     contractName: "KCC20SnapshotBootstrap",
     artifactSha256:
-      "d6a730e3b03b8af389410ea2ddbe75fba461f767126d3cf5391bca60b2b81359",
+      "d00bfc93c2a9e5dfcfa153ed1690b4fe3edabf2304ccb62227447a3319da0a80",
     scriptLength: 35913,
     stateStart: 1,
     stateLength: 414,
@@ -79,7 +79,7 @@ export const KCC20_SNAPSHOT_ARTIFACT_PINS = Object.freeze({
     key: "KCC20SnapshotController.placeholder.json",
     contractName: "KCC20SnapshotController",
     artifactSha256:
-      "f8da807b6015eee31f5ec8e8bfd909f10a7e47d91ff5ef2c1237a1121af5dc25",
+      "641500520a0aaf654505d47c35c5ef1953950ba4f56fb9664fb284affe37bcaa",
     scriptLength: 15028,
     stateStart: 1,
     stateLength: 432,
@@ -88,9 +88,9 @@ export const KCC20_SNAPSHOT_ARTIFACT_PINS = Object.freeze({
 
 /** Canonical KCC20 template committed by both snapshot contracts. */
 export const KCC20_SNAPSHOT_TOKEN_TEMPLATE_PIN = Object.freeze({
-  hash: "5d6cacdf57c734536fcb8a9c833f0318671226727ec77c503a98fc5be59f9e29",
+  hash: "777755831d6cc9d318e0c4ddfb739c49f9130cbe7543cb10171a229cd8876958",
   prefixLength: 1,
-  suffixLength: 25264,
+  suffixLength: 25375,
 });
 
 export type Kcc20ArtifactKey = keyof typeof KCC20_ARTIFACT_SCRIPT_SHA256;

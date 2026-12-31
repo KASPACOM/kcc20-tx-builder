@@ -5864,7 +5864,9 @@ export function createKcc20PsktBuilderEngine(
     const kw = kaspaWasm;
     const { CovenantBinding, Encoding, Hash, RpcClient, Transaction,
       TransactionOutput, payToAddressScript, payToScriptHashScript } = kw;
-    const payoutSpk = payToAddressScript(walletAddress);
+    const payoutSpk = party === "protocol"
+      ? new kw.ScriptPublicKey(0, `20${KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT}ac`)
+      : payToAddressScript(walletAddress);
     const payoutScript = hexToBytes(String(payoutSpk.script));
     const payoutBytes = new Uint8Array(2 + payoutScript.length);
     new DataView(payoutBytes.buffer).setUint16(0, Number(payoutSpk.version), true);
@@ -14134,6 +14136,9 @@ export function createKcc20PsktBuilderEngine(
       params.protocolFeeRecipient || KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT,
       "protocol fee recipient",
     );
+    if (feeRecipient !== KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT) {
+      throw new Error("protocolFeeRecipient must be the fixed KaspaCom protocol recipient");
+    }
     const premintOwnerScheme = parseOwnerScheme(
       params.premintOwnerScheme ?? 0,
       "premintOwnerScheme",

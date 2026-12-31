@@ -60,9 +60,9 @@ test("policy rejects forged encoding, invalid accounts and unsupported rates", (
 
 test("claim commitment binds party, receipt order, account outpoint and full payout script", () => {
   const input = { receipts: [receipt], party: "protocol", accountOutpoint: { transactionId: "0b".repeat(32), index: 0 },
-    payoutScriptPublicKey: Uint8Array.of(0, 0, 0x51) };
+    payoutScriptPublicKey: Uint8Array.from(Buffer.from('000020ce2100e68197c8e695bd781d07e2bd5de7ed77f5a97668884190531bdc632c01ac', 'hex')) };
   const hash = kcc20FeeClaimCommitment(input);
-  assert.equal(hash, "3fa2f4ab53b3d314e7cfdc0cb25beb4f594a7d690cf0d74d872585872119c88c");
+  assert.equal(hash, "519cb2eff2b35b1719ea5ad4656787ba6966ddc301b52873a118bd314cfb3e55");
   for (const change of [{ party: "creator" }, { accountOutpoint: { ...input.accountOutpoint, index: 1 } },
     { payoutScriptPublicKey: Uint8Array.of(1, 0, 0x51) }, { payoutScriptPublicKey: Uint8Array.of(0, 0, 0x52) }]) {
     assert.notEqual(kcc20FeeClaimCommitment({ ...input, ...change }), hash);

@@ -14,11 +14,11 @@ const artifact = (name) =>
   readFile(new URL(`../artifacts/${name}`, import.meta.url), "utf8");
 const pins = {
   "KCC20.placeholder.json":
-    "a45d06e8351421dac1ef73f3595c6f34068e4fa1e13d3f8fa1c88be518c6e56f",
+    "e41f0507eff76150448b5950f645f6c2a976d3f66a0431d039dbe8b8de3e3927",
   "KCC20SnapshotBootstrap.placeholder.json":
-    "d6a730e3b03b8af389410ea2ddbe75fba461f767126d3cf5391bca60b2b81359",
+    "d00bfc93c2a9e5dfcfa153ed1690b4fe3edabf2304ccb62227447a3319da0a80",
   "KCC20SnapshotController.placeholder.json":
-    "f8da807b6015eee31f5ec8e8bfd909f10a7e47d91ff5ef2c1237a1121af5dc25",
+    "641500520a0aaf654505d47c35c5ef1953950ba4f56fb9664fb284affe37bcaa",
 };
 for (const [name, hash] of Object.entries(pins))
   assert.equal(

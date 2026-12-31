@@ -22,8 +22,8 @@ const state = {
   owner: "07".repeat(32), owner_scheme: 0,
   guard_template: zero, guard_prefix: "0", guard_suffix: "0",
   action_hash: zero,
-  self_template: "4f76258921097a2c778865573434179b4c37b0f6e1a87865bd09bd22f4dbb12e",
-  self_prefix: "1", self_suffix: "24713",
+  self_template: "2aefad05eb704d3412cc3558c4a2d6a1abba2e72f6ca724818cad70740599a3d",
+  self_prefix: "1", self_suffix: "24765",
 };
 const protocolAccount = {
   outpoint: { transactionId: "0b".repeat(32), index: 0 },
@@ -34,9 +34,23 @@ const creatorAccount = {
   outpoint: { transactionId: "0c".repeat(32), index: 0 },
   covenantId: creatorAccountId,
 };
-const payoutScriptPublicKey = Uint8Array.of(0, 0, 0x51);
-const escrowTemplate = { hash: state.self_template, prefixLength: 1, suffixLength: 24713 };
+const payoutScriptPublicKey = Uint8Array.from(Buffer.from('000020ce2100e68197c8e695bd781d07e2bd5de7ed77f5a97668884190531bdc632c01ac', 'hex'));
+const escrowTemplate = { hash: state.self_template, prefixLength: 1, suffixLength: 24765 };
 const artifact = JSON.parse(readFileSync(new URL("../artifacts/KCC20FeeEscrowV1.placeholder.json", import.meta.url)));
+
+test("protocol claims reject redirected payouts while creator claims keep their destination", () => {
+  const destination = Uint8Array.of(0, 0, 0x51);
+  assert.throws(() => planKcc20FeeClaimTransition({
+    receipts: [receipt], party: "protocol", account: protocolAccount,
+    escrowTemplate, payoutScriptPublicKey: destination,
+  }), /fixed KaspaCom protocol recipient/);
+  const plan = planKcc20FeeClaimTransition({
+    receipts: [receipt], party: "creator", account: creatorAccount,
+    escrowTemplate, payoutScriptPublicKey: destination,
+  });
+  assert.equal(plan.claimSompi, 50000000n);
+  assert.equal(plan.remainderSompi, 50000000n);
+});
 
 function accountProof(changes = {}) {
   const candidate = { ...state, ...changes, roleName: "account" };
@@ -113,7 +127,7 @@ test("account proof accepts all five authority shapes and rejects invalid guards
     { owner_scheme: 3, guard_template: zero },
     { owner_scheme: 4, guard_template: "08".repeat(32), guard_prefix: "1" },
     { self_template: "09".repeat(32) },
-    { self_suffix: "24714" },
+    { self_suffix: "24766" },
   ]) {
     const proof = accountProof(changes);
     assert.throws(() => verifyKcc20FeeAccountForClaim({ artifact, ...proof, expected }));
@@ -124,7 +138,7 @@ test("protocol claim matches the signed consensus commitment vector and preserve
   const plan = planKcc20FeeClaimTransition({
     receipts: [receipt], party: "protocol", account: protocolAccount, escrowTemplate, payoutScriptPublicKey,
   });
-  assert.equal(plan.commitment, "3fa2f4ab53b3d314e7cfdc0cb25beb4f594a7d690cf0d74d872585872119c88c");
+  assert.equal(plan.commitment, "519cb2eff2b35b1719ea5ad4656787ba6966ddc301b52873a118bd314cfb3e55");
   assert.equal(plan.claimSompi, 50000000n);
   assert.equal(plan.accountPrincipalSompi, 500000000n);
   assert.equal(plan.remainderSompi, 50000000n);

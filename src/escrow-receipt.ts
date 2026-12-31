@@ -8,7 +8,7 @@ import type { Kcc20FeeAccountState, Kcc20FeeClaimAccount } from "./escrow-claim-
 const ARTIFACT_KEY = "KCC20FeeEscrowV1.placeholder.json";
 // SHA-256 of JSON.stringify(JSON.parse(the packaged artifact)). This pins the
 // ABI and runtime-state layout as well as both copies of the compiled script.
-const ARTIFACT_CANONICAL_SHA256 = "2ff79d6e8ca7176d6346ab7523c72b789f7238865cd9d3b056c83a8af1b5b2cd";
+const ARTIFACT_CANONICAL_SHA256 = "456938df39867097bd81e72d2315a4f5cd54ad6be2a362eba0aed69bda023e5f";
 const STATE_START = 1;
 const STATE_LENGTH = 362;
 const ZERO = "00".repeat(32);

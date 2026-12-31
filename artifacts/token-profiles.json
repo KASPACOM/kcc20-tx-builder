@@ -5,11 +5,11 @@
     {
       "id": "kaspacom-kcc20-last-call-v1",
       "artifactKey": "KCC20.placeholder.json",
-      "artifactSha256": "a45d06e8351421dac1ef73f3595c6f34068e4fa1e13d3f8fa1c88be518c6e56f",
-      "artifactCanonicalSha256": "2c299e2d354fd3d0e61b0987778d18bd0e5f17ccfdee614eb98a48fcf5779a8b",
-      "scriptSha256": "dd9cb334cd9e9220b15644782f271ef3ecdba34fd0762010e3d6bc18176837ae",
-      "scriptLength": 25377,
-      "templateHash": "5d6cacdf57c734536fcb8a9c833f0318671226727ec77c503a98fc5be59f9e29",
+      "artifactSha256": "e41f0507eff76150448b5950f645f6c2a976d3f66a0431d039dbe8b8de3e3927",
+      "artifactCanonicalSha256": "f863c1e88cd147d3cd8e07b5705150fa6d282132738d61592633d4c7a7cf3c0f",
+      "scriptSha256": "c85bd84d8f1305179a36c3347b10f01022d90aee3ce34488a1598a4f491aba55",
+      "scriptLength": 25488,
+      "templateHash": "777755831d6cc9d318e0c4ddfb739c49f9130cbe7543cb10171a229cd8876958",
       "stateLayout": {
         "start": 1,
         "len": 112
@@ -40,18 +40,18 @@
       "fungibility": "single-holder-class",
       "nativeExtensions": true,
       "wrapper": {
-        "fingerprint": "0634803d0cb750fb555f5eccbd57d18d9638736b675caab290e46a8acdbb25dd",
+        "fingerprint": "5b48aafc672934e693657c87e3338048c8927034510df3c52659bce2fc493182",
         "artifactKey": "KCC20Wrapper.placeholder.json",
-        "artifactSha256": "2461e39a285d1f135f4891659cb78b3b6e5d2b28b32e153b61e2e336eab02115",
-        "artifactCanonicalSha256": "0eba9f91c89c180f3683e61e11bae9ab9b8cfe8674e98e58e9f2b2b1e920be83",
-        "scriptSha256": "23cbd5473860cab4e63890d24ae1bd6732fce5beaa34f594dad01e845e3e9b9f",
+        "artifactSha256": "3c12b8af887fc8d1000093f9eee4eb4a9f7866156ab64b66a167c7062b431b0b",
+        "artifactCanonicalSha256": "33e296b2e49624f224fa2e5bda903d0cc8f17b0903e5dd8ed39be23262e6805f",
+        "scriptSha256": "11dd547a149dd84d85ff6c4e24a67c90a533eb7c9c29b2f5d6c105bf0007bca4",
         "scriptLength": 3895,
         "stateLayout": {
           "start": 1,
           "len": 44
         },
-        "templateHash": "c4e08636c63cbd33e3a0703167a480cc4af3a42444f24c4d526df84104280515",
-        "tokenTemplateHash": "5d6cacdf57c734536fcb8a9c833f0318671226727ec77c503a98fc5be59f9e29"
+        "templateHash": "f2b7dd6e934361f9784f77adba16e807c40256d6519ffb592a9e6bc3c23d4db6",
+        "tokenTemplateHash": "777755831d6cc9d318e0c4ddfb739c49f9130cbe7543cb10171a229cd8876958"
       }
     },
     {
@@ -93,8 +93,8 @@
       "wrapper": {
         "fingerprint": "455772a93ec788b755a832655eee96d14050c3dfb2263a4fd8d7dd19705632d4",
         "artifactKey": "ArgentKCC20Wrapper.placeholder.json",
-        "artifactSha256": "fc3b21bdd90cef56d18f4eb2e05b2b0938cb631cfda2a247c99caeec4e505235",
-        "artifactCanonicalSha256": "0e1c99e12b53299305317ac663d69e7190e38a8fd33b53355fff86f847c74480",
+        "artifactSha256": "64a6c5049e7378c445ca5926eb1e9123e424a94546a175190b5aea43b72b25a1",
+        "artifactCanonicalSha256": "8c1cd114c3d90c138fc60e4e1676953e1998ee1e7da26db913fff602d08c04da",
         "scriptSha256": "4ae0e302539180a2586b22dfe2aeb579bd867e680d3fddf712b724b7d3d41fa8",
         "scriptLength": 3965,
         "stateLayout": {

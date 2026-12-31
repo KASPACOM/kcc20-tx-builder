@@ -66,6 +66,9 @@ for(const count of [1,2,3,4,5])for(const party of ['protocol','creator'])for(con
   test(`signed recipient claim ${party}, ${count} receipts, retained=${other}`,async()=>{
     const f=fixture(count,party,other),built=await f.engine.build(f.request),tx=sign(built),json=JSON.parse(tx.serializeToSafeJSON());
     assert.equal(built.metadata.claimSompi,String(count*50000000));
+    assert.equal(String(tx.outputs[0].scriptPublicKey.script), party === 'protocol'
+      ? '20ce2100e68197c8e695bd781d07e2bd5de7ed77f5a97668884190531bdc632c01ac'
+      : String(kw.payToAddressScript(wallet).script));
     assert.equal(json.outputs[1].value,'60000000');
     assert.equal(json.outputs[built.metadata.recipientOutputIndex].value,'70000000');
     assert.equal(json.outputs[built.metadata.recipientOutputIndex].covenant.authorizingInput,count+1);

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildKcc20VerifyTokenOperation } from "../dist/verify-operation.js";
 import { validateKcc20DeployToken } from "../dist/deploy-operation.js";
+import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "../dist/protocol.js";
 const wallet = { walletAddress: "kaspatest:test", kcc20Owner: "a".repeat(64) };
 const draft = {
   ticker: "ESCP",
@@ -14,6 +15,15 @@ const draft = {
   mintPricePerTokenSompi: "1000000",
   mintLaneCount: 10,
 };
+test("new deployments reject a substituted protocol fee recipient", () => {
+  const valid = { ...draft, mintPricePerTokenSompi: "0" };
+  assert.doesNotThrow(() => validateKcc20DeployToken(wallet, valid, {
+    protocolFeeRecipient: KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT,
+  }));
+  assert.throws(() => validateKcc20DeployToken(wallet, valid, {
+    protocolFeeRecipient: "22".repeat(32),
+  }), /fixed KaspaCom protocol recipient/);
+});
 test("RT2-96: aggregate supply cannot satisfy a single-lane verification", () => {
   assert.throws(
     () => validateKcc20DeployToken(wallet, draft),
