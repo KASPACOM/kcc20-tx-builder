@@ -55,6 +55,7 @@ for (const [stem, name] of artifactSources) {
     `wallet-lab/vendor/${stem}/${name}.placeholder.json`,
   ]) {
     try {
+      execFileSync("git", ["-c", `safe.directory=${resolve(contracts)}`, "-C", resolve(contracts), "cat-file", "-e", `${contractsCommit}:${relativePath}`], { stdio: "ignore" });
       execFileSync(
         "git",
         [
@@ -88,6 +89,7 @@ for (const relativePath of [
   "wallet-lab/standards.lock.json",
 ]) {
   try {
+    execFileSync("git", ["-c", `safe.directory=${resolve(contracts)}`, "-C", resolve(contracts), "cat-file", "-e", `${contractsCommit}:${relativePath}`], { stdio: "ignore" });
     execFileSync("git", ["-c", `safe.directory=${resolve(contracts)}`, "-C", resolve(contracts), "diff", "--quiet",
       contractsCommit, "--", relativePath], { stdio: "ignore" });
   } catch {

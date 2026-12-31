@@ -1,6 +1,9 @@
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as kw from '../examples/vendor/kaspa/kaspa.js';
 import { createKcc20PsktBuilderEngine, buildKcc20ScriptForState, canonicalRegistryJson, BUNDLED_TOKEN_PROFILES, saleCommon } from '../dist/index.js';
@@ -172,3 +175,59 @@ test('supported Argent wrapper deployment passes artifact qualification', async 
   const engine = createKcc20PsktBuilderEngine({ wasm: kw, artifacts, rpcClientFactory: noRpc });
   await assert.rejects(engine.build(input('kcc20wrapper.deploy-market', { canonicalCovenantId: '01'.repeat(32), tokenUtxo: { txidHex: '02'.repeat(32), vout: 0, address: kw.addressFromScriptPublicKey(kw.payToScriptHashScript(script), 'testnet-10').toString(), state: { stateAmount: '1', owner, ownerScheme: 0, borrowScheme: 0, borrowGuard: '00'.repeat(32), extensionCommitment: '00'.repeat(32) } } })), /deployment must reject before RPC/);
 });
+
+for (const stage of ['controller', 'bootstrap']) {
+  test(`snapshot ${stage} genesis rejects unusable metadata before funding`, async () => {
+    const engine = createKcc20PsktBuilderEngine({ wasm: kw, rpcClientFactory: noRpc,
+      artifactProvider: async key => ({ rawBytes: readFileSync(new URL(key, base)) }),
+    });
+    const tokenMetadata = { creator: owner, ticker: 'TEST', name: 'TEST', displayScale: '1', protocolFeeRecipient: 'ce2100e68197c8e695bd781d07e2bd5de7ed77f5a97668884190531bdc632c01' };
+    const params = { artifactPins: pins(''), migrationId: '01'.repeat(32), totalSupply: '100', holderExtensionCommitment: '00'.repeat(32), tokenMetadata };
+    await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, { ...params, tokenMetadata: { ...tokenMetadata, protocolFeeRecipient: owner } })), /fixed KaspaCom protocol recipient/);
+    await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, params)), /holder commitment differs/);
+  });
+  test(`historical verifier cannot approve new previous ${stage} genesis`, async () => {
+    const { verifyExistingSnapshotDeploymentTransaction } = await import('../dist/snapshot-verification.js');
+    const selected = { kcc20Artifact: artifacts['Previous.KCC20.placeholder.json'], controllerArtifact: artifacts['Previous.KCC20SnapshotController.placeholder.json'], bootstrapArtifact: artifacts['Previous.KCC20SnapshotBootstrap.placeholder.json'] };
+    assert.throws(() => verifyExistingSnapshotDeploymentTransaction(kw, { stage: `${stage}-deploy`, definition: {}, artifacts: selected }, 'testnet-10'), /artifact.*(hash|mismatch)/i);
+  });
+}
+
+test('artifact sync rejects an archive whose manifest authorizes its own replacement', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kcc20-archive-pin-'));
+  try {
+    const path = join(dir, 'wallet-lab/vendor/previous'); mkdirSync(path, { recursive: true });
+    const changed = structuredClone(PREVIOUS_PROTOCOL); changed.artifacts['KCC20.placeholder.json'].sha256 = '00'.repeat(32);
+    writeFileSync(join(path, 'manifest.json'), JSON.stringify(changed, null, 2) + '\n');
+    const result = spawnSync(process.execPath, ['scripts/sync-previous-artifacts.mjs', dir], { encoding: 'utf8' });
+    assert.notEqual(result.status, 0); assert.match(result.stderr, /independently approved archive/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+test('artifact sync rejects local files absent from the source commit', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kcc20-untracked-artifact-'));
+  try {
+    for (const args of [['init', '-q'], ['-c', 'user.name=Artifact test', '-c', 'user.email=artifact-test@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'fixture']]) {
+      assert.equal(spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' }).status, 0);
+    }
+    mkdirSync(join(dir, 'contracts')); writeFileSync(join(dir, 'contracts/kcc20.sil'), '// untracked fixture');
+    const result = spawnSync(process.execPath, ['scripts/sync-reviewed-artifacts.mjs', dir], { encoding: 'utf8' });
+    assert.notEqual(result.status, 0); assert.match(result.stderr, /contracts input contracts\/kcc20.sil differs from pinned commit/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+for (const stage of ['controller', 'bootstrap']) {
+  test(`current snapshot ${stage} metadata passes before requesting funding`, async () => {
+    const { prepareSnapshotDeployment } = await import('../dist/snapshot-deployment.js');
+    const selected = { kcc20Artifact: artifacts['KCC20.placeholder.json'], controllerArtifact: artifacts['KCC20SnapshotController.placeholder.json'], bootstrapArtifact: artifacts['KCC20SnapshotBootstrap.placeholder.json'] };
+    const shard = { shardIndex: 0, globalIndexStart: 0, holderCount: 1, depth: 1, allocationTotal: '100', initialRoot: '44'.repeat(32) };
+    const definition = { migrationId: '11'.repeat(32), manifestCommitment: '22'.repeat(32), context: '33'.repeat(32), creator: owner, ticker: 'TEST', displayScale: '1', totalSupply: '100', claimNotBeforeDaaScore: '1', shards: [shard] };
+    const prepared = prepareSnapshotDeployment(kw, definition, selected);
+    const engine = createKcc20PsktBuilderEngine({ wasm: kw, rpcClientFactory: noRpc, artifactProvider: async key => ({ rawBytes: readFileSync(new URL(key, base)) }) });
+    const params = { artifactPins: pins(''), migrationId: definition.migrationId, manifestCommitment: definition.manifestCommitment, snapshotContext: definition.context, totalSupply: '100', holderExtensionCommitment: prepared.holderExtensionCommitment,
+      tokenMetadata: { creator: owner, ticker: 'TEST', name: 'TEST', displayScale: '1', protocolFeeRecipient: prepared.extension.protocolFeeRecipient, protocolFeeBps: 0 },
+      shard, allShards: [{ ...shard, controllerId: '55'.repeat(32), controllerSource: { txidHex: '66'.repeat(32), vout: 0 } }],
+      claimNotBeforeDaaScore: '1', controllerCellKas: '200000000', reserveCellKas: '200000000', bootstrapCellKas: '200000000', recipientMinCellKas: '50000000',
+    };
+    await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, params)), /deployment must reject before RPC/);
+  });
+}

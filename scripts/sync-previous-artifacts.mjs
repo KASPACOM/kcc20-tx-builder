@@ -6,7 +6,10 @@ import assert from 'node:assert/strict';
 const contracts = process.argv[2];
 if (!contracts) throw new Error('Usage: sync-previous-artifacts.mjs /path/to/kaspa-covenants');
 const base = resolve(contracts, 'wallet-lab/vendor/previous');
-const manifest = JSON.parse(await readFile(resolve(base, 'manifest.json')));
+const rawManifest = await readFile(resolve(base, 'manifest.json'));
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+assert.equal(sha(rawManifest), 'afa51083bce53c162d7018ae109297fdfdafad8fe00221863a04053caf76ada5', 'Previous manifest must match the independently approved archive');
+const manifest = JSON.parse(rawManifest);
 assert.equal(manifest.commit, 'abe30449edb61435e2cebeb11cee404934fe245c');
 assert.equal(manifest.network, 'testnet-10');
 assert.equal(manifest.newDeployments, false);
@@ -14,7 +17,10 @@ const root = new URL('../', import.meta.url);
 for (const item of Object.values(manifest.artifacts)) {
  assert.match(item.key, /^Previous\.[A-Za-z0-9.-]+\.json$/);
  const source = resolve(base, item.key), raw = await readFile(source);
- assert.equal(createHash('sha256').update(raw).digest('hex'), item.sha256);
+ const artifact = JSON.parse(raw);
+ assert.equal(sha(raw), item.sha256);
+ assert.equal(sha(JSON.stringify(artifact)), item.canonicalSha256);
+ assert.equal(sha(Uint8Array.from(artifact.script)), item.scriptSha256);
  await copyFile(source, new URL(`artifacts/${item.key}`, root));
 }
 await writeFile(new URL('artifacts/Previous.manifest.json', root), JSON.stringify(manifest, null, 2) + '\n');

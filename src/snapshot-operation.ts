@@ -2,6 +2,7 @@
 // @ts-nocheck
 import { previousArtifactPin, requirePreviousProtocolNetwork } from "./artifact-revisions.js";
 import { KCC20_SNAPSHOT_ARTIFACT_PINS } from "./artifacts.js";
+import { asciiToBytes32 } from "./encoding.js";
 import { canonicalRegistryJson } from "./token-profiles.js";
 import { BUNDLED_TOKEN_PROFILES } from "./token-profiles.generated.js";
 import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
@@ -31,6 +32,7 @@ import {
   buildControllerGenesisPlan as createSignerlessControllerPlan,
   buildClaimPlan as buildSignerlessClaimPlan,
   buildSnapshotStartPlan,
+  buildSnapshotTokenMetadata,
   snapshotControllerStateCommitment as signerlessControllerStateCommitment,
   snapshotPeerPlanCommitment,
 } from "./snapshot-signerless.js";
@@ -219,6 +221,25 @@ export function createKcc20SnapshotPsktBuilder(
     }
   }
 
+  function assertCurrentSnapshotMetadata(params) {
+    const metadata = requiredRecord(params.tokenMetadata, "snapshot token metadata");
+    const creator = requireHex32(metadata.creator, "snapshot creator");
+    const recipient = requireHex32(metadata.protocolFeeRecipient ?? KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT, "snapshot protocol recipient");
+    if (recipient !== KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT) throw new Error("snapshot requires the fixed KaspaCom protocol recipient");
+    if (requireHex32(metadata.treasury ?? creator, "snapshot treasury") !== creator ||
+      String(metadata.name ?? metadata.ticker) !== String(metadata.ticker) || BigInt(metadata.protocolFeeBps ?? 0) !== 0n) {
+      throw new Error("new snapshot metadata differs from the supported deployment policy");
+    }
+    const committed = buildSnapshotTokenMetadata({ migrationId: params.migrationCommitment ?? params.migrationId,
+      creator, ticker: asciiToBytes32(metadata.ticker), name: asciiToBytes32(metadata.name ?? metadata.ticker),
+      displayScale: metadata.displayScale, totalAllocation: params.totalSupply,
+      treasury: creator, protocolFeeRecipient: recipient, protocolFeeBps: 0n,
+    });
+    if (committed.holderExtensionCommitment !== requireHex32(params.holderExtensionCommitment, "holder extension commitment")) {
+      throw new Error("snapshot holder commitment differs from the fixed-recipient metadata");
+    }
+  }
+
   async function buildSignerlessControllerGenesis(input) {
     const request = input.request || {};
     const params = request.params || {};
@@ -231,6 +252,7 @@ export function createKcc20SnapshotPsktBuilder(
       network,
       false,
     );
+    assertCurrentSnapshotMetadata(params);
     const shard = snapshotShard(params.shard);
     const allShards = normalizedSignerlessShards(
       params.allShards ?? [params.shard],
@@ -315,6 +337,7 @@ export function createKcc20SnapshotPsktBuilder(
       network,
       false,
     );
+    assertCurrentSnapshotMetadata(params);
     const prepared = signerlessDeploymentPlans(params, artifacts);
     const rpc = rpcFor(network);
     await rpc.connect();

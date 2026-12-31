@@ -34,6 +34,7 @@ export function verifySnapshotDeploymentTransaction(kw: any, args: SnapshotVerif
 
 /** Historical DEV verification only; the new deployment API stays current-only. */
 export function verifyExistingSnapshotDeploymentTransaction(kw: any, args: SnapshotVerificationArgs, network: string) {
+  if (args.stage !== 'snapshot-start') return verifySnapshotDeploymentTransaction(kw, args);
   return verifyPreparedSnapshotTransaction(kw, args, reconstructSnapshotDeployment(kw, args.definition, args.artifacts, network));
 }
 
