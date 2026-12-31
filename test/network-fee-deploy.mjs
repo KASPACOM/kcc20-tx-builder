@@ -73,6 +73,14 @@ const built = await engine.build({
   },
 });
 const builtTransaction = JSON.parse(built.psktTransactionJson);
+await assert.rejects(() => engine.build({
+  schema: "kcc20-in-process-pskt-builder-input/v1",
+  request: {
+    builderKey: "kcc20.deploy-token", network: "testnet-10",
+    owner: { walletAddress, kcc20Owner: "8".repeat(64) },
+    params: { protocolFeeRecipient: "22".repeat(32) },
+  },
+}), /fixed KaspaCom protocol recipient/);
 assert.equal(
   builtTransaction.inputs[0].transactionId.toLowerCase(),
   "b".repeat(64),

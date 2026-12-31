@@ -15,6 +15,9 @@ import {
 } from "../dist/index.js";
 
 kw.initSync({ module: readFileSync(new URL("../examples/vendor/kaspa/kaspa_bg.wasm", import.meta.url)) });
+const previousRevision = process.env.KCC20_TEST_PREVIOUS_ARTIFACTS === "1";
+const previousTicket = previousRevision || process.env.KCC20_TEST_PREVIOUS_TICKET === "1";
+const artifactPrefix = role => previousRevision || (role === "ticket" && previousTicket) ? "Previous." : "";
 const names = {
   receipt: "KCC20FeeEscrowV1", root: "KCC20OrderbookFeeRootV1",
   holder: "KCC20OrderbookFeeHolderV1", ask: "KCC20OrderbookFeeAskV1",
@@ -22,14 +25,19 @@ const names = {
   wrapper: "KCC20WrapperFeeV1", argentWrapper: "KCC20WrapperFeeArgentV2",
 };
 const globalArtifacts = Object.fromEntries(Object.entries(names).map(([role, name]) => [
-  role, JSON.parse(readFileSync(new URL(`../artifacts/${name}.placeholder.json`, import.meta.url))),
+  role, JSON.parse(readFileSync(new URL(`../artifacts/${artifactPrefix(role)}${name}.placeholder.json`, import.meta.url))),
 ]));
 const artifacts = globalArtifacts;
-const wrapperV2 = JSON.parse(readFileSync(new URL("../artifacts/KCC20WrapperFeeV2.placeholder.json", import.meta.url)));
-const artifactMap = Object.fromEntries(Object.entries(names).map(([role, name]) => [
-  `${name}.placeholder.json`, artifacts[role],
+const wrapperV2 = JSON.parse(readFileSync(new URL(`../artifacts/${artifactPrefix("wrapper")}KCC20WrapperFeeV2.placeholder.json`, import.meta.url)));
+const artifactMap = Object.fromEntries(Object.entries(names).flatMap(([role, name]) => [
+  [`${name}.placeholder.json`, JSON.parse(readFileSync(new URL(`../artifacts/${name}.placeholder.json`, import.meta.url)))],
+  [`Previous.${name}.placeholder.json`, JSON.parse(readFileSync(new URL(`../artifacts/Previous.${name}.placeholder.json`, import.meta.url)))],
 ]));
-const native = JSON.parse(readFileSync(new URL("../artifacts/KCC20.placeholder.json", import.meta.url)));
+for (const prefix of ["", "Previous."]) {
+  const key = `${prefix}KCC20WrapperFeeV2.placeholder.json`;
+  artifactMap[key] = JSON.parse(readFileSync(new URL(`../artifacts/${key}`, import.meta.url)));
+}
+const native = JSON.parse(readFileSync(new URL(`../artifacts/${artifactPrefix("native")}KCC20.placeholder.json`, import.meta.url)));
 const argent = JSON.parse(readFileSync(new URL("../artifacts/ArgentKCC20.reference.json", import.meta.url)));
 const hex = bytes => Buffer.from(bytes).toString("hex");
 const tuple = role => {
@@ -108,7 +116,9 @@ function fixture(amount = 10n, wrap = 5n, marketPolicy = policy,
         feeTicketId: "00".repeat(32), priceScale: "1", tokenAmount: wrap.toString(),
         feePolicy: marketPolicy, policyId: genesis.policyId, tokenUtxo: source, wrapperUtxo } } };
   const engine = createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(), wasm: kw,
-    artifacts: { ...artifactMap, "KCC20WrapperFeeV2.placeholder.json": wrapperV2, "KCC20.placeholder.json": native,
+    artifacts: { ...artifactMap,
+      ...Object.fromEntries(["KCC20WrapperFeeV2.placeholder.json", "KCC20.placeholder.json"].flatMap(name =>
+        ["", "Previous."].map(prefix => [prefix+name, JSON.parse(readFileSync(new URL(`../artifacts/${prefix}${name}`, import.meta.url)))]))),
       "ArgentKCC20.reference.json": argent },
     rpcClientFactory: () => ({ connect: async () => {}, disconnect: async () => {},
       getUtxosByAddresses: async ({ addresses }) => ({ entries:
@@ -267,7 +277,9 @@ function unwrapFixture(unwrapAmount = 10n, creatorFeeBps = 0, wrapperProfile = "
         feePolicy: marketPolicy, policyId: genesis.policyId,
         wrappedUtxo, reserveUtxo, wrapperUtxo } } };
   const engine = createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(), wasm: kw,
-    artifacts: { ...artifactMap, "KCC20WrapperFeeV2.placeholder.json": wrapperV2, "KCC20.placeholder.json": native,
+    artifacts: { ...artifactMap,
+      ...Object.fromEntries(["KCC20WrapperFeeV2.placeholder.json", "KCC20.placeholder.json"].flatMap(name =>
+        ["", "Previous."].map(prefix => [prefix+name, JSON.parse(readFileSync(new URL(`../artifacts/${prefix}${name}`, import.meta.url)))]))),
       "ArgentKCC20.reference.json": argent },
     rpcClientFactory: () => ({ connect: async () => {}, disconnect: async () => {},
       getUtxosByAddresses: async ({ addresses }) => ({ entries:
@@ -322,7 +334,7 @@ function mergeFixture(count = 3, wrapperVersion = 1) {
       feePolicy: marketPolicy, policyId: genesis.policyId, holderUtxos,
     },
   } };
-  const engine = createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(), wasm: kw, artifacts: { ...artifactMap, "KCC20WrapperFeeV2.placeholder.json": wrapperV2 },
+  const engine = createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(), wasm: kw, artifacts: artifactMap,
     rpcClientFactory: () => ({ connect: async () => {}, disconnect: async () => {},
       getUtxosByAddresses: async ({ addresses }) => ({ entries:
         addresses.includes(wallet) ? [fundingEntry] : entries }),
@@ -1703,4 +1715,30 @@ test('partial group v2 consensus rejects diverted continuation deposits',async()
   j.outputs[layout.sellerOutput].value=String(BigInt(j.outputs[layout.sellerOutput].value)+1n);
   const tx=signBuyerTicketBuild({...built,psktTransactionJson:JSON.stringify(j)});
   if(process.env.GROUPED_PARTIAL_EVIDENCE){groupedPartialEvidence.push({name:'reject-diverted-continuation-deposit',profileId:'grouped-partial',count:2,covenantIds:[marketId,marketId,null],expectFailure:true,expectedFailureInputs:[0],signedTransaction:JSON.parse(tx.serializeToSafeJSON()),built:{metadata:{covenantId:marketId}}});writeFileSync(process.env.GROUPED_PARTIAL_EVIDENCE+'/grouped-partial-transactions.json',JSON.stringify(groupedPartialEvidence,null,2));}
+});
+
+test('fee-market wrap retains authenticated artifacts when the provider mutates during RPC', async () => {
+  const f = fixture();
+  const expected = await f.engine.build(f.request);
+  const supplied = structuredClone({ ...artifactMap, 'ArgentKCC20.reference.json': argent,
+    ...Object.fromEntries(['', 'Previous.'].map(prefix => [prefix + 'KCC20.placeholder.json', JSON.parse(readFileSync(new URL(`../artifacts/${prefix}KCC20.placeholder.json`, import.meta.url)))])) });
+  let mutated = false;
+  const engine = createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(), wasm: kw, artifacts: supplied,
+    rpcClientFactory: () => ({ connect: async () => {}, disconnect: async () => {}, getUtxosByAddresses: async ({ addresses }) => {
+      if (!mutated) {
+        mutated = true;
+        for (const role of ['KCC20OrderbookFeeHolderV1', 'KCC20WrapperFeeV1']) {
+          for (const prefix of ['', 'Previous.']) {
+            const artifact = supplied[`${prefix}${role}.placeholder.json`];
+            artifact.script[0] ^= 1;
+            for (const entry of artifact.abi) entry.dispatch_tag = [255];
+          }
+        }
+      }
+      return { entries: addresses.includes(f.source.address) ? [f.tokenEntry, f.wrapperEntry] : [f.fundingEntry] };
+    } }) });
+  const actual = await engine.build(f.request);
+  assert.equal(mutated, true);
+  assert.equal(actual.psktTransactionJson, expected.psktTransactionJson);
+  assert.deepEqual(actual.scripts, expected.scripts);
 });

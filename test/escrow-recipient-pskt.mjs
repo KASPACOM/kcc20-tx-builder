@@ -15,7 +15,11 @@ const id=n=>n.toString(16).padStart(2,'0').repeat(32),zero=id(0),tokenId=id(1),m
 const protocolAccountId=id(4),creatorAccountId=id(5),recipientId=id(6);
 const key=new kw.PrivateKey('03'.padStart(64,'0')),owner=key.toKeypair().xOnlyPublicKey.toString(),wallet=key.toAddress('testnet-10').toString();
 const evidence=[];
-function fixture(count=1,party='creator',other=true){
+function fixture(count=1,party='creator',other=true,previous=false){
+  const selectedArtifacts = previous ? Object.fromEntries(names.map(n => [
+    'Previous.'+n+'.placeholder.json', JSON.parse(readFileSync(new URL('../artifacts/Previous.'+n+'.placeholder.json',import.meta.url)))
+  ])) : artifacts;
+  const escrow = selectedArtifacts[(previous ? 'Previous.' : '')+'KCC20FeeEscrowV1.placeholder.json'];
   const r=buildKcc20InitialFeeRecipient({artifact:recipient,tokenId,marketId,policyId,ownerSchnorrPublicKey:owner,principalSompi:70000000n});
   const a=buildKcc20InitialFeeAccount({artifact:escrow,tokenId,ownerSchnorrPublicKey:owner,principalSompi:60000000n});
   const state={...a.state,market:marketId,policy:policyId,owner:recipientId,owner_scheme:4,
@@ -38,7 +42,7 @@ function fixture(count=1,party='creator',other=true){
   const funding={outpoint:{transactionId:id(22),index:0},amount:1000000000n,scriptPublicKey:kw.payToAddressScript(wallet),blockDaaScore:0n,isCoinbase:false};
   const request={schema:'kcc20-in-process-pskt-builder-input/v1',request:{builderKey:'kcc20fee.claim',network:'testnet-10',owner:{walletAddress:wallet,kcc20Owner:owner},
     params:{contractCanonicalTokenId:tokenId,marketId,policyId,protocolAccountId,creatorAccountId,party,receipts,account:indexedAccount,recipient:indexedRecipient}}};
-  const engine=createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(),wasm:kw,artifacts,rpcClientFactory:()=>({connect:async()=>{},disconnect:async()=>{},
+  const engine=createKcc20PsktBuilderEngine({ ...dynamicFeeOptions(),wasm:kw,artifacts:{...artifacts,...selectedArtifacts},rpcClientFactory:()=>({connect:async()=>{},disconnect:async()=>{},
     getUtxosByAddresses:async({addresses})=>({entries:addresses.includes(wallet)?[funding]:covenantEntries})})});
   return {request,engine,covenantEntries,funding};
 }
@@ -66,6 +70,10 @@ for(const count of [1,2,3,4,5])for(const party of ['protocol','creator'])for(con
   test(`signed recipient claim ${party}, ${count} receipts, retained=${other}`,async()=>{
     const f=fixture(count,party,other),built=await f.engine.build(f.request),tx=sign(built),json=JSON.parse(tx.serializeToSafeJSON());
     assert.equal(built.metadata.claimSompi,String(count*50000000));
+    assert.equal(String(tx.outputs[0].scriptPublicKey.script), party === 'protocol'
+      ? '20ce2100e68197c8e695bd781d07e2bd5de7ed77f5a97668884190531bdc632c01ac'
+      : String(kw.payToAddressScript(wallet).script));
+    assert.equal(String(tx.outputs.at(-1).scriptPublicKey.script), String(kw.payToAddressScript(wallet).script), 'unused funding returns to claimant, independently of protocol payout');
     assert.equal(json.outputs[1].value,'60000000');
     assert.equal(json.outputs[built.metadata.recipientOutputIndex].value,'70000000');
     assert.equal(json.outputs[built.metadata.recipientOutputIndex].covenant.authorizingInput,count+1);
@@ -120,4 +128,19 @@ test('recipient can rotate account back to a wallet while preserving both princi
   evidence.push({name:'recipient-rotation-back',profileId:'fee-recipient',count:2,
     covenantIds:[creatorAccountId,recipientId,null],signedTransaction:j,built:{metadata:{covenantId:creatorAccountId}}});
   if(process.env.RECIPIENT_EVIDENCE)writeFileSync(process.env.RECIPIENT_EVIDENCE+'/recipient-transactions.json',JSON.stringify(evidence,null,2));
+});
+
+for(const count of [1,2,3,4,5]) for(const party of ['protocol','creator']) {
+  test(`previous DEV artifact: ${party} claim from ${count} receipts`, async () => {
+    const f=fixture(count,party,true,true), built=await f.engine.build(f.request), tx=sign(built);
+    assert.equal(built.metadata.claimSompi,String(count*50000000));
+    assert.equal(String(tx.outputs[0].scriptPublicKey.script),String(kw.payToAddressScript(wallet).script));
+    assert.equal(String(tx.outputs.at(-1).scriptPublicKey.script),String(kw.payToAddressScript(wallet).script));
+    assert.equal(String(tx.outputs[2].value),String(count*50000000));
+  });
+}
+test('previous fee account cannot be spent on a production network', async () => {
+  const f=fixture(1,'creator',true,true);
+  f.request.request.network='mainnet';
+  await assert.rejects(f.engine.build(f.request), /Previous protocol artifacts are DEV TN10 only|Dynamic fee mass policy is only qualified for testnet-10/);
 });

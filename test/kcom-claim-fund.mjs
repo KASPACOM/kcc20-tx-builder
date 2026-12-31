@@ -10,7 +10,7 @@ import {
 
 const kw = await loadPinnedKaspaWasm(process.env.SNAPSHOT_TEST_WASM);
 const read = (name) => JSON.parse(readFileSync(new URL(`../artifacts/${name}`, import.meta.url)));
-const graph = read("KCOMClaimGraph.artifact.json"), opening = read("KCOMClaimOpen.artifact.json"), canonical = read("KCC20.placeholder.json");
+const graph = read("KCOMClaimGraph.artifact.json"), opening = read("KCOMClaimOpen.artifact.json"), canonical = read("Previous.KCC20.placeholder.json");
 const codec = kcomClaimCodec({ graph, opening });
 const vectors = JSON.parse(readFileSync(new URL("./fixtures/kcom-claim-script-vectors.json", import.meta.url)));
 const graphId = vectors.graphId, tokenId = vectors.tokenId, extension = vectors.extension;
@@ -52,7 +52,7 @@ const rpc = {
 const artifacts = {
   "KCOMClaimGraph.artifact.json": graph,
   "KCOMClaimOpen.artifact.json": opening,
-  "KCC20.placeholder.json": canonical,
+  "Previous.KCC20.placeholder.json": canonical,
 };
 const build = createKcomClaimPsktBuilder({ wasm: kw, artifacts, rpcClientFactory: () => rpc });
 const request = (extra = {}) => ({

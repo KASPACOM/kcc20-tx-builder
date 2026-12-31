@@ -1,4 +1,5 @@
-import { prepareSnapshotDeployment, type SnapshotArtifacts, type SnapshotDeploymentDefinition } from './snapshot-deployment.js';
+import { copyArtifactData } from './artifact-revisions.js';
+import { prepareSnapshotDeployment, reconstructSnapshotDeployment, type SnapshotArtifacts, type SnapshotDeploymentDefinition } from './snapshot-deployment.js';
 import * as tx from './snapshot-signerless-transactions.js';
 import type { ProtocolIdentifierMode } from './protocol-identifier.js';
 
@@ -6,29 +7,41 @@ export function snapshotStartPayload(definition: SnapshotDeploymentDefinition, p
   const plan = prepared.plan;
   if (prepared.stage !== 'snapshot-start') throw new Error('snapshot start plan required');
   return tx.buildSnapshotKcc20DeploymentPayload({
-    creator: definition.creator,
+    creator: prepared.extension.creator,
     ticker: definition.ticker,
-    name: definition.ticker,
+    name: new TextDecoder().decode(Uint8Array.from(prepared.extension.name.match(/../g)!.map(byte => parseInt(byte, 16)))).replace(/\0+$/, ""),
     displayScale: definition.displayScale,
     totalSupply: definition.totalSupply,
     holderExtensionCommitment: prepared.holderExtensionCommitment,
     migrationId: definition.migrationId,
     manifestCommitment: definition.manifestCommitment,
     reserves: plan.reserves,
-    treasury: definition.creator,
-    protocolFeeRecipient: definition.creator,
-    protocolFeeBps: 0,
+    treasury: prepared.extension.treasury,
+    protocolFeeRecipient: prepared.extension.protocolFeeRecipient,
+    protocolFeeBps: Number(prepared.extension.protocolFeeBps),
   });
 }
 
 /** Reconstruct the whole transaction from approved definition and pinned artifacts. */
-export function verifySnapshotDeploymentTransaction(kw: any, args: {
+interface SnapshotVerificationArgs {
   definition: SnapshotDeploymentDefinition; artifacts: SnapshotArtifacts; transactionJson: string;
   walletAddress: string; maximumFeeSompi: string; stage: string; signingInputIndexes: number[];
   /** Omit to accept either exact supported encoding, including legacy payloads. */
   protocolIdentifier?: ProtocolIdentifierMode;
-}) {
-  const prepared = prepareSnapshotDeployment(kw, args.definition, args.artifacts);
+}
+export function verifySnapshotDeploymentTransaction(kw: any, args: SnapshotVerificationArgs) {
+  args = { ...args, artifacts: copyArtifactData(args.artifacts) };
+  return verifyPreparedSnapshotTransaction(kw, args, prepareSnapshotDeployment(kw, args.definition, args.artifacts));
+}
+
+/** Historical DEV verification only; the new deployment API stays current-only. */
+export function verifyExistingSnapshotDeploymentTransaction(kw: any, args: SnapshotVerificationArgs, network: string) {
+  args = { ...args, artifacts: copyArtifactData(args.artifacts) };
+  if (args.stage !== 'snapshot-start') return verifySnapshotDeploymentTransaction(kw, args);
+  return verifyPreparedSnapshotTransaction(kw, args, reconstructSnapshotDeployment(kw, args.definition, args.artifacts, network));
+}
+
+function verifyPreparedSnapshotTransaction(kw: any, args: SnapshotVerificationArgs, prepared: ReturnType<typeof prepareSnapshotDeployment>) {
   if (prepared.stage !== args.stage) throw new Error('snapshot stage differs from approved custody');
   const transaction = JSON.parse(args.transactionJson);
   const fundingIndex = prepared.stage === 'snapshot-start' ? args.definition.shards.length + 1 : 0;

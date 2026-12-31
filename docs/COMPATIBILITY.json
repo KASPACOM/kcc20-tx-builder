@@ -1,8 +1,8 @@
 {
   "schema": "kcc20-example-compatibility/v1",
-  "packageVersion": "0.8.3-marker.20261229.1",
+  "packageVersion": "0.8.4-protocol.20261231.1",
   "contractsRepository": "https://github.com/KASPACOM/kaspa-covenants",
-  "contractsCommit": "f9239cfe09bce02be33811f0ba8f586e28ec06e7",
+  "contractsCommit": "42cd857dfc43b73236b09a7d6500f5b0de21e41e",
   "compiler": {
     "repository": "https://github.com/kaspanet/silverscript",
     "tag": "v1.0.0",
@@ -28,74 +28,74 @@
   },
   "artifacts": {
     "KCC20Orderbook.placeholder.json": {
-      "fileSha256": "97be94850bcbf253a5de88d34c101e9310a5b6c077fa357b77153c9311dd6629",
+      "fileSha256": "8a87117f7731660f2fd9194222c84b63d18664a90f87e319b5f516ce50ab1993",
       "scriptSha256": "ef9fe81ff7aa2dc2df118d8d7cc126aca6f2f9c181b9c2d15727a538b23c6f71",
       "sourceSha256": "b4216aa3db10f486b2032fa52eb93ec1768c65ea841415bd2fffb85bdc652bbb",
       "constructorArgsSha256": "a3f32dc91fee760df98d0238d60f65a6d1324bce5ab0740e31f035144a90cc61",
       "abiSha256": "bc5c24dc0e7ccfdd734981bfa81c806672ae90059fd075e93c9254671b25f155",
-      "compilerBuild": "verified-source"
+      "compilerBuild": "verified-release"
     },
     "KCC20Wrapper.placeholder.json": {
-      "fileSha256": "2461e39a285d1f135f4891659cb78b3b6e5d2b28b32e153b61e2e336eab02115",
-      "scriptSha256": "23cbd5473860cab4e63890d24ae1bd6732fce5beaa34f594dad01e845e3e9b9f",
+      "fileSha256": "3c12b8af887fc8d1000093f9eee4eb4a9f7866156ab64b66a167c7062b431b0b",
+      "scriptSha256": "11dd547a149dd84d85ff6c4e24a67c90a533eb7c9c29b2f5d6c105bf0007bca4",
       "sourceSha256": "030708f5b9c9e5cf7d1c4c9b9d699a681d11fa197635c3225f321dadb92ae37a",
-      "constructorArgsSha256": "085f7457aa6456ef49ea3b3181739943d17b498d82fc2c8b6ab61a6f51f95573",
+      "constructorArgsSha256": "361bb10a9d5b1aeaf27c483f3323defc7db428c620f7f27dee564b48fdf48f10",
       "abiSha256": "d4f2fdfd16cd0cd6b42e863de90a8bae90e5b44d9495b85a32f287f88750df2c",
-      "compilerBuild": "verified-source"
+      "compilerBuild": "verified-release"
     },
     "KCC20.placeholder.json": {
-      "fileSha256": "a45d06e8351421dac1ef73f3595c6f34068e4fa1e13d3f8fa1c88be518c6e56f",
-      "scriptSha256": "dd9cb334cd9e9220b15644782f271ef3ecdba34fd0762010e3d6bc18176837ae",
-      "sourceSha256": "9ae9b13ebc56cd85f072ea6cc78d3a5e5f050b66dda62677e223bc9c29ec231e",
+      "fileSha256": "e41f0507eff76150448b5950f645f6c2a976d3f66a0431d039dbe8b8de3e3927",
+      "scriptSha256": "c85bd84d8f1305179a36c3347b10f01022d90aee3ce34488a1598a4f491aba55",
+      "sourceSha256": "ed17d38f1736aa942818cd870224c5317d65bc3effea694d0f264342f9b2a0bb",
       "constructorArgsSha256": "c86edb17c8e7a338bf35b519caa3c4f955bcf5ab73476f9c5a3baa34bb73926a",
       "abiSha256": "c2a169d67682b49ce3501f288e73f18ca96c815fd47db8e614d75b20f3678802",
-      "compilerBuild": "verified-source"
+      "compilerBuild": "verified-release"
     },
     "KCC20FeeTicket.placeholder.json": {
-      "fileSha256": "b104ff07adcfe58a1db134bb44782fa59453dadb7716e0a831447f910efb9526",
-      "scriptSha256": "c0e95cb8e5226462674647f86d5760626b5c38b7bd97a6e2ec9ba61fdef8941f",
+      "fileSha256": "20f63aed9bd8c47221fad163205932ce1895838d7ea02cfb6f782df1cbe0aacf",
+      "scriptSha256": "5bad4b2606b18890a37b105aea304ecfe32915902f79cfbeee2b721e4d2de447",
       "sourceSha256": "980294c10d9af5d79218a5d81100df30da7ca80e3bf5c284adac3c8803b51d49",
-      "constructorArgsSha256": "66b2ca443a59de6854f29bf2e8aa9c11a3074707070d653310432ac1c31ec81f",
+      "constructorArgsSha256": "76808d9cda07c119f4adde419d5160d9c1deb5182d78eee8fba2b432feb3594f",
       "abiSha256": "8bb5f66f91bc296380eaa6b5bcc7d5045b59c2b4783e8b1bcf394a7e1395a420",
-      "compilerBuild": "verified-source"
+      "compilerBuild": "verified-release"
     },
     "KCC20Vesting.placeholder.json": {
-      "fileSha256": "b917c9dcd05237fdedf76ac6b0df5791d5953aca1d057909c5fac075fb17ca43",
-      "scriptSha256": "e32d9f5bde124526475a61075ba46eef41955d4662b1422713860cfbd7a59661",
+      "fileSha256": "24666ca97ed4016b1b38c2946d83246ef07d04a31bcd81275e2f4ad66603a90b",
+      "scriptSha256": "9c7e8b5af6e9bdf233afa6d0a6a03f8741b51d04491c27f41af64cbb0cf0c75e",
       "sourceSha256": "6f32a53c6212bd985c2fad48b3dc66ee0daffd5ac411e5676268d22eccbfa5b3",
-      "constructorArgsSha256": "b1adf7afaf5daa150e7bb54e8ddfdc63fae5a23a9b30ad528435ce6346205b40",
+      "constructorArgsSha256": "9e0729d4cdc8a2ea96e7506dbeb0a0c8b202f1986865546ad8454f109c6a9afd",
       "abiSha256": "b58ee502376aaf59e0b2d663012b2964a3ae7b30025b2d830e46ea18993e7dc7",
-      "compilerBuild": "verified-source"
+      "compilerBuild": "verified-release"
     },
     "KCC20SnapshotBootstrap.placeholder.json": {
-      "fileSha256": "d6a730e3b03b8af389410ea2ddbe75fba461f767126d3cf5391bca60b2b81359",
-      "scriptSha256": "e55f100ded01598a5d2c15823f7df749e9c5614133d47c14a244b93592cb9969",
+      "fileSha256": "d00bfc93c2a9e5dfcfa153ed1690b4fe3edabf2304ccb62227447a3319da0a80",
+      "scriptSha256": "83dcc9c882a9cce2974c4702f4223bf3d40e081e38944af357d9388da09764b4",
       "sourceSha256": "6e6e6a8a5d12b68d0bf5a67c4e9a727dbed4605c62896f869c73f1f3e66c0fa8",
-      "constructorArgsSha256": "b52af9e76f9ca1b5a4f6bac7134a05d596874ac0dee934e1814e20628b05280b",
+      "constructorArgsSha256": "9584b16fd145f55cd9f4ec15b76056ac99a4964a4f046a6e5b8094785261e8c0",
       "abiSha256": "7cf08a871d29a3fddc988000c6dd0bb01140bcacdf931254c341248e0baa8a3b",
-      "compilerBuild": "verified-source"
+      "compilerBuild": "verified-release"
     },
     "KCC20SnapshotController.placeholder.json": {
-      "fileSha256": "f8da807b6015eee31f5ec8e8bfd909f10a7e47d91ff5ef2c1237a1121af5dc25",
-      "scriptSha256": "d209a7f9a9ca9857e46ee474ee8ad355f8b8087c1eb09133e1cf2d6b4cb9474f",
+      "fileSha256": "641500520a0aaf654505d47c35c5ef1953950ba4f56fb9664fb284affe37bcaa",
+      "scriptSha256": "1be68cac2e042e3b80930f43703f0f6f86bbf1dbf4297cdf00d556097f662045",
       "sourceSha256": "2c5c8923e4e2710812194fb16c421cb0cd493221885350ed2cd1e4b6ead39d5c",
-      "constructorArgsSha256": "1d6b2ac27fa5fea7e6c419543d4968f5b623b3139e880984d2fa5a116a453635",
+      "constructorArgsSha256": "68c9f44c98e7ae755369df1be16c6cf1f599a0f1e50bd404ca5934665aca6d30",
       "abiSha256": "8875301ab720a63ad1041c49b203b1be026807ef3fbde7142399cfcfbec68af6",
-      "compilerBuild": "verified-source"
+      "compilerBuild": "verified-release"
     },
     "KCC20WrapperFeeArgentV2.placeholder.json": {
-      "fileSha256": "eec339c8b255fc59790fbff699acbbf6c1f06baecb855fbbd590c9428d5611be",
-      "scriptSha256": "aa4e622b7dfae9b111816baad53139064725062adaf5b304ed77de7fce03da1c",
+      "fileSha256": "bafbf453f205e69b63254cb87d436e2542702990e6c540e88ae8e3d6d55b57e0",
+      "scriptSha256": "9f8cfa1871bb1b50c203caa109ee42e4b79fb2d5ce611736d57add4a33dbfa56",
       "sourceSha256": "58dea339989b15246a3b2023bd26a6d7961a3de9ae03a157794a0321218c99ec",
-      "constructorArgsSha256": "59ff68e3dfb05dcf7c6324687de8e0cb68669fea9d517f9dc90e4d03f410361d",
+      "constructorArgsSha256": "11800212ebb00c5132ae8c38ad776e44a7a936fa89418cfc83bba22cdb4d448f",
       "abiSha256": "f7074233d7055be3ada2445a3266bf56fcafb72b9915a743e6a99c9e6b691f72",
       "compilerBuild": "verified-release"
     },
     "KCC20WrapperFeeV2.placeholder.json": {
-      "fileSha256": "1bebe5434045e44a423a622b10f0d6fb70f3ba5792c46d2788dc2c0dde1b282e",
-      "scriptSha256": "b30dfa711438da7c02ca187d6dd40829e78d920867401966eea4215921c60d0c",
+      "fileSha256": "bb016d272c869a7e45c40bbf55b754520e46896d9631ce548207b5f52cc22808",
+      "scriptSha256": "9e81a65e318d0ca1385c0cfe2890494c180a3599d094936e887a758b09e8c0cf",
       "sourceSha256": "e1d9c39469b81c9a82f8e211358588be625ab8452cc3c0af36fb01245aa0f8dd",
-      "constructorArgsSha256": "1f48d05f4497cb3ec627d0505236364435b78315295c8ed4f5a68708e2d8ce81",
+      "constructorArgsSha256": "63e29ecdaace1617701662cecb3b184355a2a286b3bf7ba7075b7eaf10fa0422",
       "abiSha256": "044778ae84dfe0a752fef9c092ba126d0bf5d1fb3695a435a8dc0928a79be2dc",
       "compilerBuild": "verified-release"
     }

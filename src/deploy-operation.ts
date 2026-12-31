@@ -237,6 +237,9 @@ export function validateKcc20DeployToken(
       options.protocolFeeRecipient,
       "protocolFeeRecipient",
     ) ?? KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT;
+  if (protocolFeeRecipient !== KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT) {
+    throw new Error("protocolFeeRecipient must be the fixed KaspaCom protocol recipient");
+  }
   const protocolFeeBps = Number(
     options.protocolFeeBps ?? DEFAULT_KCC20_FEE_BPS,
   );

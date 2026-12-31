@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { PREVIOUS_PROTOCOL, copyArtifactData, isPreviousArtifact, previousArtifactPin, requirePreviousProtocolNetwork } from "./artifact-revisions.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder, outputScriptProofs } from "./protocol-identifier.js";
 import { priceNetworkFee, validateNetworkFeeQuote } from "./network-fee.js";
 import type { NetworkFeeQuote } from "./network-fee.js";
@@ -246,11 +247,14 @@ export function createKcc20PsktBuilderEngine(
   ]);
   const SWEEP_BID_CALIBRATED_FEE_TICKET_ARTIFACT_HASHES = new Set([
     KCC20_ARTIFACT_SCRIPT_SHA256["KCC20FeeTicket.placeholder.json"],
+    // Exact program and unchanged budget from the previous released profile.
+    previousArtifactPin("KCC20FeeTicket.placeholder.json").scriptSha256,
   ]);
   const SWEEP_ASK_CALIBRATED_WRAPPED_ARTIFACT_HASHES = new Set([
     KCC20_ARTIFACT_SCRIPT_SHA256["KCC20Orderbook.placeholder.json"],
   ]);
   const SWEEP_ASK_FEE_TICKET_ARTIFACT_BUDGETS = new Map([
+    [previousArtifactPin("KCC20FeeTicket.placeholder.json").scriptSha256, 200],
     [
       KCC20_ARTIFACT_SCRIPT_SHA256["KCC20FeeTicket.placeholder.json"],
       KCC20_ORDERBOOK_SWEEP_ASK_COMPUTE_BUDGET_PROFILE.feeTicket,
@@ -272,19 +276,23 @@ export function createKcc20PsktBuilderEngine(
       const supplied = options.artifacts?.[path];
       cached = Promise.resolve(supplied ?? options.artifactProvider?.(path))
         .then((artifact) => {
-          if (!artifact)
-            throw new Error(`Missing supplied KCC20 artifact: ${path}`);
-          const artifactValue =
+          if (!artifact) {
+            const error = new Error(`Missing supplied KCC20 artifact: ${path}`);
+            error.code = "ARTIFACT_NOT_AVAILABLE";
+            throw error;
+          }
+          const suppliedValue =
             artifact && typeof artifact === "object" && !Array.isArray(artifact)
               ? (artifact.artifact ?? artifact)
               : artifact;
+          const artifactValue = copyArtifactData(typeof suppliedValue === "string" ? JSON.parse(suppliedValue) : suppliedValue);
           const normalized = normalizeSilverScriptArtifact(artifactValue);
-          const profile = tokenProfiles.profiles.find(
+          const profile = [...tokenProfiles.profiles, PREVIOUS_PROTOCOL.nativeProfile].find(
             (p) => p.artifactKey === path,
           );
           if (profile) authenticateTokenArtifact(profile, artifactValue);
           else {
-            const ownerProfile = tokenProfiles.profiles.find(
+            const ownerProfile = [...tokenProfiles.profiles, PREVIOUS_PROTOCOL.nativeProfile].find(
               (p) => p.wrapper?.artifactKey === path,
             );
             if (ownerProfile)
@@ -310,8 +318,13 @@ export function createKcc20PsktBuilderEngine(
   }
 
   async function resolveKcc20ArtifactForState(state, address, network) {
-    for (const profile of tokenProfiles.profiles) {
-      const artifact = await readStaticArtifact(profile.artifactKey);
+    for (const profile of [...tokenProfiles.profiles, ...(network === "testnet-10" ? [PREVIOUS_PROTOCOL.nativeProfile] : [])]) {
+      let artifact;
+      try { artifact = await readStaticArtifact(profile.artifactKey); }
+      catch (error) {
+        if (error.code === "ARTIFACT_NOT_AVAILABLE") continue;
+        throw error;
+      }
       const script = buildKcc20ScriptForState(artifact, state);
       const candidateAddress = kaspaWasm
         .addressFromScriptPublicKey(
@@ -320,6 +333,9 @@ export function createKcc20PsktBuilderEngine(
         )
         .toString();
       if (candidateAddress !== address) continue;
+      if (artifactScriptSha256(artifact, "native artifact") === previousArtifactPin(KCC20_ARTIFACT_PATH).scriptSha256) {
+        requirePreviousProtocolNetwork(network);
+      }
       requireTokenCapability(profile, "transfer");
       if (
         !profile.ownerSchemes.includes(
@@ -349,27 +365,35 @@ export function createKcc20PsktBuilderEngine(
     }
   }
 
-  async function readFeeTicketArtifacts() {
-    const artifact = await readStaticArtifact(FEE_TICKET_ARTIFACT_PATH);
-    return [
-      {
-        supportsBatchCreate: true,
-        updateDenominationDispatchTag: artifactEntrypointDispatchTag(
-          artifact,
-          "updateDenominationByOwnerSig",
-        ),
-        transferDispatchTag: artifactEntrypointDispatchTag(
-          artifact,
-          "transferByOwnerSig",
-        ),
-        burnDispatchTag: artifactEntrypointDispatchTag(
-          artifact,
-          "burnByOwnerSig",
-        ),
-        burnTakesRefundOutput: true,
-        artifact,
-      },
-    ];
+  async function readFeeTicketArtifacts(network) {
+    const artifacts = [await readStaticArtifact(FEE_TICKET_ARTIFACT_PATH)];
+    const key = previousArtifactPin(FEE_TICKET_ARTIFACT_PATH).key;
+    if (network === "testnet-10") {
+      let supplied = options.artifacts?.[key];
+      if (!supplied) {
+        try { supplied = await options.artifactProvider?.(key); }
+        catch (error) {
+          if (!["ARTIFACT_NOT_AVAILABLE", "ARTIFACT_NOT_FOUND", "ENOENT"].includes(error.code)) throw error;
+        }
+      }
+      if (supplied) {
+        const suppliedValue = supplied.artifact ?? supplied;
+        const raw = copyArtifactData(typeof suppliedValue === "string" ? JSON.parse(suppliedValue) : suppliedValue);
+        if (!isPreviousArtifact(FEE_TICKET_ARTIFACT_PATH, raw)) {
+          throw new Error("Previous FeeTicket artifact ABI or script differs from its authenticated pin");
+        }
+        const artifact = normalizeSilverScriptArtifact(raw);
+        assertKcc20ArtifactScriptHash(key, artifact);
+        artifacts.push(artifact);
+      }
+    }
+    return artifacts.map(artifact => ({
+      supportsBatchCreate: true,
+      updateDenominationDispatchTag: artifactEntrypointDispatchTag(artifact, "updateDenominationByOwnerSig"),
+      transferDispatchTag: artifactEntrypointDispatchTag(artifact, "transferByOwnerSig"),
+      burnDispatchTag: artifactEntrypointDispatchTag(artifact, "burnByOwnerSig"),
+      burnTakesRefundOutput: true, artifact,
+    }));
   }
 
   async function readWrappedArtifacts() {
@@ -519,7 +543,7 @@ export function createKcc20PsktBuilderEngine(
 
     try {
       const artifact = selectFeeTicketArtifactForState(
-        await readFeeTicketArtifacts(),
+        await readFeeTicketArtifacts(input.network || env.KASPA_NETWORK || "testnet-10"),
         rootState,
         requireKaspaAddress(input.rootAddress),
         input.network || env.KASPA_NETWORK || "testnet-10",
@@ -721,6 +745,8 @@ export function createKcc20PsktBuilderEngine(
     const supplied = options.artifacts?.[artifactKey] ?? await options.artifactProvider?.(artifactKey);
     const artifact = supplied?.artifact ?? supplied;
     if (!artifact) throw new Error("missing pinned fee escrow artifact");
+    // Account genesis always uses the current release, even if a provider is misconfigured.
+    assertKcc20ArtifactScriptHash(artifactKey, normalizeSilverScriptArtifact(artifact));
     const initial = recipient ? buildKcc20InitialFeeRecipient({
       artifact, tokenId, ownerSchnorrPublicKey: owner, principalSompi,
       marketId: requireHex32(params.marketId, "recipient market"),
@@ -858,7 +884,9 @@ export function createKcc20PsktBuilderEngine(
       env.KCC20_FEE_ACCOUNT_COMPUTE_BUDGET || 500,
       "computeBudget",
     );
-    const artifactKey = "KCC20FeeEscrowV1.placeholder.json";
+    const previous = normalizedRevisionHash(indexed.state?.self_template) === previousArtifactPin("KCC20FeeEscrowV1.placeholder.json").templateHash;
+    if (previous) requirePreviousProtocolNetwork(network);
+    const artifactKey = `${previous ? "Previous." : ""}KCC20FeeEscrowV1.placeholder.json`;
     const supplied = options.artifacts?.[artifactKey] ?? await options.artifactProvider?.(artifactKey);
     const artifact = supplied?.artifact ?? supplied;
     if (!artifact) throw new Error("missing pinned fee escrow artifact");
@@ -1046,7 +1074,7 @@ export function createKcc20PsktBuilderEngine(
       throw new Error("FeeTicket root uses a different utility token");
     }
 
-    const artifacts = await readFeeTicketArtifacts();
+    const artifacts = await readFeeTicketArtifacts(network);
     const artifactInfo = selectFeeTicketArtifactForState(
       artifacts,
       currentState,
@@ -1259,7 +1287,7 @@ export function createKcc20PsktBuilderEngine(
       "computeBudget",
     );
 
-    const feeTicketArtifacts = await readFeeTicketArtifacts();
+    const feeTicketArtifacts = await readFeeTicketArtifacts(network);
     const rootState = {
       ownerIdentifier: hexToBytes(rootOwner),
       ownerScheme: 0,
@@ -1320,6 +1348,11 @@ export function createKcc20PsktBuilderEngine(
       network,
       "active FeeTicket root UTXO address",
     );
+    const previousRoot = artifactScriptSha256(rootArtifactInfo.artifact, "FeeTicket root") === previousArtifactPin(FEE_TICKET_ARTIFACT_PATH).scriptSha256;
+    const utilityArtifactKey = previousRoot ? previousArtifactPin(KCC20_ARTIFACT_PATH).key : KCC20_ARTIFACT_PATH;
+    if (artifactScriptSha256(kcc20Artifact, "utility token") !== KCC20_ARTIFACT_SCRIPT_SHA256[utilityArtifactKey]) {
+      throw new Error("FeeTicket root and utility token must use compatible artifacts");
+    }
     if (quantity > 1 && !rootArtifactInfo.supportsBatchCreate) {
       throw new Error("FeeTicket batch creation requires a batch-capable root");
     }
@@ -1610,7 +1643,7 @@ export function createKcc20PsktBuilderEngine(
       env.KCC20_FEE_TICKET_COMPUTE_BUDGET || DEFAULT_COMPUTE_BUDGET,
       "computeBudget",
     );
-    const artifacts = await readFeeTicketArtifacts();
+    const artifacts = await readFeeTicketArtifacts(network);
     const states = ticketUtxos.map((utxo) =>
       kcc20FeeTicketStateFromUtxo(utxo, request.owner),
     );
@@ -1839,7 +1872,7 @@ export function createKcc20PsktBuilderEngine(
       env.KCC20_FEE_TICKET_COMPUTE_BUDGET || DEFAULT_COMPUTE_BUDGET,
       "computeBudget",
     );
-    const artifacts = await readFeeTicketArtifacts();
+    const artifacts = await readFeeTicketArtifacts(network);
     const states = ticketUtxos.map((utxo) =>
       kcc20FeeTicketStateFromUtxo(utxo, request.owner),
     );
@@ -3030,7 +3063,16 @@ export function createKcc20PsktBuilderEngine(
     return predicted;
   }
 
-  async function readFeeMarketArtifacts(wrapperVersion = 1) {
+  function normalizedRevisionHash(value) {
+    return value === undefined ? undefined : requireHex32(value, "artifact revision hash");
+  }
+
+  async function readFeeMarketArtifacts(wrapperVersion = 1, network, policyOrAccount) {
+    const previous = normalizedRevisionHash(policyOrAccount?.receiptTemplate?.hash ?? policyOrAccount?.self_template) ===
+      previousArtifactPin("KCC20FeeEscrowV1.placeholder.json").templateHash;
+    const previousTicket = normalizedRevisionHash(policyOrAccount?.ticketTemplate?.hash) ===
+      previousArtifactPin("KCC20FeeTicket.placeholder.json").templateHash;
+    if (previous || previousTicket) requirePreviousProtocolNetwork(network);
     if (wrapperVersion !== 1 && wrapperVersion !== 2) throw new Error("unsupported native fee wrapper version");
     const names = {
       receipt: "KCC20FeeEscrowV1", root: "KCC20OrderbookFeeRootV1",
@@ -3039,10 +3081,12 @@ export function createKcc20PsktBuilderEngine(
       wrapper: wrapperVersion === 2 ? "KCC20WrapperFeeV2" : "KCC20WrapperFeeV1", argentWrapper: "KCC20WrapperFeeArgentV2",
     };
     const entries = await Promise.all(Object.entries(names).map(async ([role, name]) => {
-      const key = `${name}.placeholder.json`;
+      const key = `${(role === "ticket" ? previousTicket || previous : previous) ? "Previous." : ""}${name}.placeholder.json`;
       const supplied = options.artifacts?.[key] ?? await options.artifactProvider?.(key);
-      const artifact = supplied?.artifact ?? supplied;
-      if (!artifact) throw new Error(`missing pinned ${name} artifact`);
+      const suppliedValue = supplied?.artifact ?? supplied;
+      if (!suppliedValue) throw new Error(`missing pinned ${name} artifact`);
+      const artifact = copyArtifactData(typeof suppliedValue === "string" ? JSON.parse(suppliedValue) : suppliedValue);
+      assertKcc20ArtifactScriptHash(key, normalizeSilverScriptArtifact(artifact));
       return [role, artifact];
     }));
     return Object.fromEntries(entries);
@@ -3050,11 +3094,11 @@ export function createKcc20PsktBuilderEngine(
 
   // Orders authenticate their exact bound wrapper hash. Existing callers need
   // no version hint; a hint, when supplied, must match the live source.
-  async function resolveFeeMarketArtifacts(wrapperVersion, source) {
+  async function resolveFeeMarketArtifacts(wrapperVersion, source, network) {
     const versions = wrapperVersion === undefined ? [1, 2] : [wrapperVersion];
     let failure;
     for (const version of versions) {
-      const artifacts = await readFeeMarketArtifacts(version);
+      const artifacts = await readFeeMarketArtifacts(version, network, source.policy);
       try {
         const wrapperProfile = resolveKcc20FeeMarketWrapperProfile({ ...source, artifacts });
         return { artifacts, wrapperProfile };
@@ -3127,6 +3171,7 @@ export function createKcc20PsktBuilderEngine(
     );
     requireTokenCapability(sourceProfile.profile, "wrap");
     const wrapperProfile = sourceProfile.profile.id === "argent-reference-kcc20-v1" ? "argent" : "native";
+    if (wrapperProfile === "native") assertKcc20ArtifactScriptHash(KCC20_ARTIFACT_PATH, sourceProfile.artifact);
     if (wrapperProfile === "native" && sourceProfile.profile.id !== "kaspacom-kcc20-last-call-v1") {
       throw new Error("unsupported fee-market token profile");
     }
@@ -3135,7 +3180,10 @@ export function createKcc20PsktBuilderEngine(
       params.priceScale === undefined ? undefined : parsePositiveU64(params.priceScale, "priceScale"),
       DEFAULT_KCC20_PRICE_SCALE,
     ));
-    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion);
+    if (normalizedRevisionHash(params.feePolicy?.receiptTemplate?.hash) === previousArtifactPin("KCC20FeeEscrowV1.placeholder.json").templateHash) {
+      throw new Error("New fee markets require current artifacts");
+    }
+    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion, network, params.feePolicy);
     if (wrapperProfile === "argent" && params.feePolicy?.creatorFeeBps !== 0) {
       throw new Error("Argent token profile cannot authorize creator fees");
     }
@@ -3357,7 +3405,7 @@ export function createKcc20PsktBuilderEngine(
         throw new Error("activation token holder is not controlled by the signing wallet");
       }
       const profile = await resolveKcc20ArtifactForState(state, requireKaspaAddress(source.address), network);
-      if (profile.profile.id !== "kaspacom-kcc20-last-call-v1") throw new Error("unsupported activation creator profile");
+      if (!profile.profile.nativeExtensions) throw new Error("unsupported activation creator profile");
       const extension = hexToBytes(String(params.creatorHolderExtensionHex || ""));
       if (extension.length !== 202 || extension[0] !== 1 ||
           bytesToHex(extension.subarray(1,33)) !== creatorConsent.owner ||
@@ -3388,7 +3436,7 @@ export function createKcc20PsktBuilderEngine(
     new DataView(serializedPayout.buffer).setBigUint64(3, BigInt(payoutScript.length), true);
     serializedPayout.set(payoutScript, 11);
     const rootPayoutScriptHash = bytesToHex(blake3(serializedPayout));
-    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion);
+    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion, network, params.feePolicy);
     const plan = prepareKcc20FeeMarketBinding({
       tokenId, feeTicketId, priceScale: BigInt(priceScale), policy: params.feePolicy,
       wrapperProfile, artifacts, marketId, rootOwner, rootOwnerScheme: 0,
@@ -3574,7 +3622,7 @@ export function createKcc20PsktBuilderEngine(
       tokenState, requireKaspaAddress(source.address), network);
     requireTokenCapability(tokenProfile.profile, "wrap");
     const wrapperProfile = tokenProfile.profile.id === "argent-reference-kcc20-v1" ? "argent" : "native";
-    if (wrapperProfile === "native" && tokenProfile.profile.id !== "kaspacom-kcc20-last-call-v1") {
+    if (wrapperProfile === "native" && !tokenProfile.profile.nativeExtensions) {
       throw new Error("unsupported fee-market token profile");
     }
     const activationWrapper = wrapperProfile === "native" && params.wrapperVersion === 2;
@@ -3603,7 +3651,7 @@ export function createKcc20PsktBuilderEngine(
     new DataView(serializedPayout.buffer).setBigUint64(3, BigInt(payoutScript.length), true);
     serializedPayout.set(payoutScript, 11);
     const payoutHash = bytesToHex(blake3(serializedPayout));
-    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion);
+    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion, network, params.feePolicy);
     const plan = prepareKcc20FeeMarketWrappedHolder({
       tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId, recipientOwner,
@@ -3811,7 +3859,7 @@ export function createKcc20PsktBuilderEngine(
       reserveState, requireKaspaAddress(reserveUtxo.address), network);
     requireTokenCapability(tokenProfile.profile, "unwrap");
     const wrapperProfile = tokenProfile.profile.id === "argent-reference-kcc20-v1" ? "argent" : "native";
-    if (wrapperProfile === "native" && tokenProfile.profile.id !== "kaspacom-kcc20-last-call-v1") {
+    if (wrapperProfile === "native" && !tokenProfile.profile.nativeExtensions) {
       throw new Error("unsupported fee-market token profile");
     }
     const kw = kaspaWasm;
@@ -3826,7 +3874,7 @@ export function createKcc20PsktBuilderEngine(
     if (String(wrappedUtxo.state?.payout_script_hash).toLowerCase() !== payoutHash) {
       throw new Error("wrapped holder refund destination differs from wallet");
     }
-    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion);
+    const artifacts = await readFeeMarketArtifacts(params.wrapperVersion, network, params.feePolicy);
     const planInput = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId, recipientOwner,
       recipientOwnerScheme: 0, recipientPayoutScriptHash: payoutHash };
@@ -4055,7 +4103,7 @@ export function createKcc20PsktBuilderEngine(
     const payoutHash = bytesToHex(blake3(payoutBytes));
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: sources[0]?.state?.wrapper_spk_hash });
+      wrapperScriptHash: sources[0]?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const planInput = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId,
       recipientOwner: owner, recipientOwnerScheme: 0,
@@ -4241,7 +4289,7 @@ export function createKcc20PsktBuilderEngine(
     const payoutHash = bytesToHex(blake3(payoutBytes));
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: source?.state?.wrapper_spk_hash });
+      wrapperScriptHash: source?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const planInput = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId, owner, ownerScheme: 0,
       payoutScriptHash: payoutHash, holderAmount, askAmount, askUnitPrice };
@@ -4396,7 +4444,7 @@ export function createKcc20PsktBuilderEngine(
     }
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: source?.state?.wrapper_spk_hash });
+      wrapperScriptHash: source?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const planInput = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId, owner, ownerScheme: 0,
       payoutScriptHash: payoutHash, holderAmount: askAmount, askAmount, askUnitPrice };
@@ -4540,7 +4588,7 @@ export function createKcc20PsktBuilderEngine(
     const payoutHash = bytesToHex(blake3(payoutBytes));
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: rootUtxo?.state?.wrapper_spk_hash });
+      wrapperScriptHash: rootUtxo?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const planInput = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId,
       rootOwner: requireHex32(rootUtxo.state.owner, "root owner"),
@@ -4695,7 +4743,7 @@ export function createKcc20PsktBuilderEngine(
     }
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: source?.state?.wrapper_spk_hash });
+      wrapperScriptHash: source?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const planInput = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId,
       rootOwner: owner, rootOwnerScheme: 0, rootPayoutScriptHash: payoutHash,
@@ -4811,7 +4859,7 @@ export function createKcc20PsktBuilderEngine(
       throw new Error("fee-market ticket must be owned by the taker wallet");
     }
     const address = requireKaspaAddress(ticketRequest.address);
-    const info = selectFeeTicketArtifactForState(await readFeeTicketArtifacts(),
+    const info = selectFeeTicketArtifactForState(await readFeeTicketArtifacts(network),
       state, address, network, "fee-market FeeTicket");
     const pinned = templateParts(normalizeSilverScriptArtifact(info.artifact));
     const expected = params.feePolicy.ticketTemplate;
@@ -4892,7 +4940,7 @@ export function createKcc20PsktBuilderEngine(
     }
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: askUtxo?.state?.wrapper_spk_hash });
+      wrapperScriptHash: askUtxo?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const planInput = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId,
       recipientOwner: buyer, recipientOwnerScheme: 0,
@@ -5130,7 +5178,7 @@ export function createKcc20PsktBuilderEngine(
     const buyerPayoutHash = bytesToHex(blake3(payoutBytes));
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: asks[0]?.state?.wrapper_spk_hash });
+      wrapperScriptHash: asks[0]?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const base = { tokenId, feeTicketId, priceScale, policy: params.feePolicy,
       wrapperProfile, artifacts, marketId };
     const policyId = prepareKcc20FeeMarketGenesis(base).policyId;
@@ -5423,14 +5471,14 @@ export function createKcc20PsktBuilderEngine(
     const sellerPayoutHash = bytesToHex(blake3(sellerPayoutBytes));
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: params.feePolicy,
-      wrapperScriptHash: source?.state?.wrapper_spk_hash });
+      wrapperScriptHash: source?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     let ticket = null;
     if (ticketRequest) {
       const ticketState = kcc20FeeTicketStateFromUtxo(ticketRequest, request.owner);
       if (ticketState.mode !== 2 || bytesToHex(ticketState.ownerIdentifier) !== seller) {
         throw new Error("fee-market ticket must be owned by the selling wallet");
       }
-      const ticketArtifacts = await readFeeTicketArtifacts();
+      const ticketArtifacts = await readFeeTicketArtifacts(network);
       const address = requireKaspaAddress(ticketRequest.address);
       const info = selectFeeTicketArtifactForState(ticketArtifacts,
         ticketState, address, network, "fee-market FeeTicket");
@@ -5857,14 +5905,16 @@ export function createKcc20PsktBuilderEngine(
     const p2sh = accountOwnerScheme === 3;
     if (delegated && !indexedRecipient) throw new Error("fee recipient authority is required");
     const network = request.network || env.KASPA_NETWORK || "testnet-10";
-    const artifact = (await readFeeMarketArtifacts()).receipt;
+    const artifact = (await readFeeMarketArtifacts(1, network, indexedAccount.state)).receipt;
     const recipientKey = "KCC20FeeRecipientV1.placeholder.json";
     const recipientSupplied = delegated ? (options.artifacts?.[recipientKey] ?? await options.artifactProvider?.(recipientKey)) : null;
     const recipientArtifact = recipientSupplied?.artifact ?? recipientSupplied;
     const kw = kaspaWasm;
     const { CovenantBinding, Encoding, Hash, RpcClient, Transaction,
       TransactionOutput, payToAddressScript, payToScriptHashScript } = kw;
-    const payoutSpk = payToAddressScript(walletAddress);
+    const payoutSpk = party === "protocol" && !isPreviousArtifact("KCC20FeeEscrowV1.placeholder.json", artifact)
+      ? new kw.ScriptPublicKey(0, `20${KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT}ac`)
+      : payToAddressScript(walletAddress);
     const payoutScript = hexToBytes(String(payoutSpk.script));
     const payoutBytes = new Uint8Array(2 + payoutScript.length);
     new DataView(payoutBytes.buffer).setUint16(0, Number(payoutSpk.version), true);
@@ -5954,7 +6004,7 @@ export function createKcc20PsktBuilderEngine(
         params.fundingOutpoint);
       const fundingChangeIndex = outputs.length;
       outputs.push(new TransactionOutput(utxoAmountSompi(fundingEntry) - priorityFee,
-        payoutSpk));
+        payToAddressScript(walletAddress)));
       const inputs = [
         ...checkedReceipts.map((item, index) => ({
           previousOutpoint: item.entry.outpoint, utxo: item.entry,
@@ -6131,7 +6181,7 @@ export function createKcc20PsktBuilderEngine(
       throw new Error("fee account rotation must change authority");
     }
     const network = request.network || env.KASPA_NETWORK || "testnet-10";
-    const artifact = (await readFeeMarketArtifacts()).receipt;
+    const artifact = (await readFeeMarketArtifacts(1, network, indexedAccount.state)).receipt;
     const recipientKey = "KCC20FeeRecipientV1.placeholder.json";
     const recipientSupplied = delegated ? (options.artifacts?.[recipientKey] ?? await options.artifactProvider?.(recipientKey)) : null;
     const recipientArtifact = recipientSupplied?.artifact ?? recipientSupplied;
@@ -6349,9 +6399,16 @@ export function createKcc20PsktBuilderEngine(
       DEFAULT_KCC20_PRICE_SCALE,
     );
     assertWrapperArtifactPriceScale(priceScale);
+    if (artifactScriptSha256(sourceProfile.artifact, "native artifact") === previousArtifactPin(KCC20_ARTIFACT_PATH).scriptSha256) {
+      throw new Error("New wrapper markets require current artifacts");
+    }
     const wrapperArtifact = await readStaticArtifact(
       sourceProfile.profile.wrapper.artifactKey,
     );
+    if (sourceProfile.profile.nativeExtensions) {
+      assertKcc20ArtifactScriptHash(KCC20_ARTIFACT_PATH, sourceProfile.artifact);
+      assertKcc20ArtifactScriptHash(WRAPPER_ARTIFACT_PATH, wrapperArtifact);
+    }
     const wrappedArtifacts = await readWrappedArtifacts();
     const wrappedArtifact = wrappedArtifacts[0].artifact;
     const wrapperState = {
@@ -7956,7 +8013,7 @@ export function createKcc20PsktBuilderEngine(
     );
 
     const wrappedArtifacts = await readWrappedArtifacts();
-    const ticketArtifacts = ticketUtxo ? await readFeeTicketArtifacts() : null;
+    const ticketArtifacts = ticketUtxo ? await readFeeTicketArtifacts(network) : null;
     const askState = kcc20V3WrappedStateFromUtxo(
       askUtxo,
       canonicalTokenId,
@@ -8379,7 +8436,7 @@ export function createKcc20PsktBuilderEngine(
     );
 
     const wrappedArtifacts = await readWrappedArtifacts();
-    const ticketArtifacts = ticketUtxo ? await readFeeTicketArtifacts() : null;
+    const ticketArtifacts = ticketUtxo ? await readFeeTicketArtifacts(network) : null;
     const bidState = kcc20V3WrappedStateFromUtxo(
       bidUtxo,
       canonicalTokenId,
@@ -8967,7 +9024,7 @@ export function createKcc20PsktBuilderEngine(
     );
     const wrappedArtifacts = await readWrappedArtifacts();
     const ticketArtifacts = params.feeTicketId
-      ? await readFeeTicketArtifacts()
+      ? await readFeeTicketArtifacts(network)
       : null;
 
     const legs = fills.map((fill, index) => {
@@ -9517,7 +9574,7 @@ export function createKcc20PsktBuilderEngine(
     const wrappedArtifacts = await readWrappedArtifacts();
     const wrappedArtifact = wrappedArtifacts[0].artifact;
     const ticketArtifacts = params.feeTicketId
-      ? await readFeeTicketArtifacts()
+      ? await readFeeTicketArtifacts(network)
       : null;
 
     const usedHolderOutpoints = new Set();
@@ -10274,7 +10331,7 @@ export function createKcc20PsktBuilderEngine(
     );
     const wrappedArtifacts = await readWrappedArtifacts();
     const ticketArtifacts = params.feeTicketId
-      ? await readFeeTicketArtifacts()
+      ? await readFeeTicketArtifacts(network)
       : null;
     const holderState = kcc20V3WrappedStateFromUtxo(
       holderUtxo,
@@ -11322,7 +11379,7 @@ export function createKcc20PsktBuilderEngine(
     const policy = decodeKcc20EscrowPolicy(hexToBytes(ask.state.feePolicy));
     const { artifacts, wrapperProfile } = await resolveFeeMarketArtifacts(params.wrapperVersion, { tokenId, marketId,
       feeTicketId, priceScale, policy: policy,
-      wrapperScriptHash: ask?.state?.wrapper_spk_hash });
+      wrapperScriptHash: ask?.state?.wrapper_spk_hash }, request.network || env.KASPA_NETWORK || "testnet-10");
     const genesis = prepareKcc20FeeMarketGenesis({ tokenId, feeTicketId,
       priceScale, policy, wrapperProfile, artifacts });
     const policyId = genesis.policyId;
@@ -11593,7 +11650,7 @@ export function createKcc20PsktBuilderEngine(
     }
 
     const wrappedArtifacts = await readWrappedArtifacts();
-    const ticketArtifacts = ticketUtxo ? await readFeeTicketArtifacts() : null;
+    const ticketArtifacts = ticketUtxo ? await readFeeTicketArtifacts(network) : null;
     const askState = kcc20V3WrappedStateFromUtxo(
       askUtxo,
       canonicalTokenId,
@@ -14134,6 +14191,9 @@ export function createKcc20PsktBuilderEngine(
       params.protocolFeeRecipient || KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT,
       "protocol fee recipient",
     );
+    if (feeRecipient !== KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT) {
+      throw new Error("protocolFeeRecipient must be the fixed KaspaCom protocol recipient");
+    }
     const premintOwnerScheme = parseOwnerScheme(
       params.premintOwnerScheme ?? 0,
       "premintOwnerScheme",
@@ -14192,6 +14252,7 @@ export function createKcc20PsktBuilderEngine(
     }
 
     const artifact = await readStaticArtifact(KCC20_ARTIFACT_PATH);
+    assertKcc20ArtifactScriptHash(KCC20_ARTIFACT_PATH, artifact);
     const displayScale = priceScale;
     const remainingSupply = maxSupply - premintSupply;
     const mintLaneCount =
@@ -17265,7 +17326,8 @@ export function createKcc20PsktBuilderEngine(
   function profileForArtifact(artifact) {
     const parts = templateParts(artifact);
     const hash = bytesToHex(templateHash(parts.prefix, parts.suffix));
-    const profile = tokenProfiles.profiles.find((p) => p.templateHash === hash);
+    const profile = [...tokenProfiles.profiles, PREVIOUS_PROTOCOL.nativeProfile]
+      .find((p) => p.templateHash === hash);
     if (!profile) throw new Error("token artifact has no bundled profile");
     return profile;
   }

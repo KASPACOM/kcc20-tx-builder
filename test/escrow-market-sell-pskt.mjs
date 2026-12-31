@@ -12,6 +12,9 @@ import {
 } from "../dist/index.js";
 
 kw.initSync({ module: readFileSync(new URL("../examples/vendor/kaspa/kaspa_bg.wasm", import.meta.url)) });
+const previousRevision = process.env.KCC20_TEST_PREVIOUS_ARTIFACTS === "1";
+const previousTicket = previousRevision || process.env.KCC20_TEST_PREVIOUS_TICKET === "1";
+const artifactPrefix = role => previousRevision || (role === "ticket" && previousTicket) ? "Previous." : "";
 const names = {
   receipt: "KCC20FeeEscrowV1", root: "KCC20OrderbookFeeRootV1",
   holder: "KCC20OrderbookFeeHolderV1", ask: "KCC20OrderbookFeeAskV1",
@@ -19,10 +22,11 @@ const names = {
   wrapper: "KCC20WrapperFeeV1", argentWrapper: "KCC20WrapperFeeArgentV2",
 };
 const artifacts = Object.fromEntries(Object.entries(names).map(([role, name]) => [
-  role, JSON.parse(readFileSync(new URL(`../artifacts/${name}.placeholder.json`, import.meta.url))),
+  role, JSON.parse(readFileSync(new URL(`../artifacts/${artifactPrefix(role)}${name}.placeholder.json`, import.meta.url))),
 ]));
-const artifactMap = Object.fromEntries(Object.entries(names).map(([role, name]) => [
-  `${name}.placeholder.json`, artifacts[role],
+const artifactMap = Object.fromEntries(Object.entries(names).flatMap(([role, name]) => [
+  [`${name}.placeholder.json`, JSON.parse(readFileSync(new URL(`../artifacts/${name}.placeholder.json`, import.meta.url)))],
+  [`Previous.${name}.placeholder.json`, JSON.parse(readFileSync(new URL(`../artifacts/Previous.${name}.placeholder.json`, import.meta.url)))],
 ]));
 const hex = bytes => Buffer.from(bytes).toString("hex");
 const tuple = role => {

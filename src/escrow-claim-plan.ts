@@ -1,5 +1,7 @@
+import { previousArtifactPin } from "./artifact-revisions.js";
 import { calculateKcc20FeeClaim, KCC20_ESCROW_MAX_INT, type Kcc20FeeReceiptAmounts } from "./escrow-fee.js";
 import { kcc20FeeClaimCommitment } from "./escrow-policy.js";
+import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 
 const ZERO = "00".repeat(32);
 const HEX_32 = /^[0-9a-f]{64}$/i;
@@ -57,6 +59,12 @@ export function planKcc20FeeClaimTransition(input: {
   /** Serialized ScriptPublicKey including its two-byte little-endian version. */
   payoutScriptPublicKey: Uint8Array;
 }) {
+  if (input.party === "protocol" && hex32(input.escrowTemplate.hash, "escrow template hash") !==
+      previousArtifactPin("KCC20FeeEscrowV1.placeholder.json").templateHash) {
+    const expected = `000020${KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT}ac`;
+    const actual = Array.from(input.payoutScriptPublicKey, byte => byte.toString(16).padStart(2, "0")).join("");
+    if (actual !== expected) throw new Error("protocol claim must pay the fixed KaspaCom protocol recipient");
+  }
   const amounts = calculateKcc20FeeClaim(input.receipts, input.party);
   const first = input.receipts[0]!;
   const account = input.account;

@@ -5,7 +5,7 @@ import { blake2b } from "@noble/hashes/blake2b";
 import { verifyKcc20FeeReceiptForClaim } from "../dist/index.js";
 
 const artifact = JSON.parse(readFileSync(new URL("../artifacts/KCC20FeeEscrowV1.placeholder.json", import.meta.url)));
-const scriptHash = "6d7bffe991458166952a8c80c80f5583c37aec7fab7a6960e2a12ea346e02976";
+const scriptHash = "eaf2d67428cdb666a03527e7932026f4f8ef632438f9dc1a96237fa286ac07ae";
 const tokenId = "01".repeat(32);
 const marketId = "02".repeat(32);
 const policyId = "03".repeat(32);
@@ -19,8 +19,8 @@ const state = {
   protocol_amount: "50000000", creator_amount: "50000000", owner: zero,
   owner_scheme: 0, guard_template: zero, guard_prefix: "0", guard_suffix: "0",
   action_hash: zero,
-  self_template: "4f76258921097a2c778865573434179b4c37b0f6e1a87865bd09bd22f4dbb12e",
-  self_prefix: "1", self_suffix: "24713", roleName: "receipt",
+  self_template: "2aefad05eb704d3412cc3558c4a2d6a1abba2e72f6ca724818cad70740599a3d",
+  self_prefix: "1", self_suffix: "24765", roleName: "receipt",
 };
 const indexed = {
   txidHex: txid, vout: 0, covenantIdHex: marketId, scriptHashHex: scriptHash,
@@ -101,7 +101,7 @@ test("receipt authentication rejects altered entitlements and state anchors", ()
     { creator_amount: "49999999" }, { protocol_amount: "49999999" },
     { creator_amount: "0", protocol_amount: "0" },
     { policy: "09".repeat(32) }, { owner: "09".repeat(32) },
-    { self_template: "09".repeat(32) }, { self_suffix: "24714" },
+    { self_template: "09".repeat(32) }, { self_suffix: "24766" },
     { action_hash: "09".repeat(32) },
   ]) assert.throws(() => verify({ indexed: { ...indexed, state: { ...state, ...changedState } } }));
 });

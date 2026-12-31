@@ -81,16 +81,13 @@ assert.deepEqual(Object.keys(bootstrapArtifact.contracts.KCC20SnapshotBootstrap.
 assert.equal(bootstrapArtifact.program_information.administrative_signatures, 0);
 
 for (const artifact of [bootstrapArtifact, controllerArtifact]) {
-  assert.equal(
-    Object.hasOwn(artifact.generation, "silverscript_release_asset"),
-    false,
-    "tracked artifacts must not depend on the host release asset",
-  );
-  assert.equal(
-    Object.hasOwn(artifact.generation, "silverscript_release_asset_sha256"),
-    false,
-    "tracked artifacts must not depend on the host release-asset hash",
-  );
+  assert.ok(["verified-source", "verified-release"].includes(artifact.generation.compiler_build));
+  if (artifact.generation.compiler_build === "verified-release") {
+    const release = Object.values(standardsLock.silverscriptKcc20.releaseAssets).find(
+      item => item.name === artifact.generation.silverscript_release_asset);
+    assert.ok(release, "compiler release must be pinned in standards.lock.json");
+    assert.equal(artifact.generation.silverscript_release_asset_sha256, release.sha256);
+  }
   assert.equal(artifact.generation.silverscript_tag, standardsLock.silverscriptKcc20.tag);
   assert.equal(artifact.generation.silverscript_commit, standardsLock.silverscriptKcc20.commit);
   assert.equal(artifact.generation.silverscript_tree, standardsLock.silverscriptKcc20.tree);
@@ -499,10 +496,64 @@ console.log('1, 2, 8, and wide 5 shard deployment order, atomic start, mutation 
 
 for (const cellSompi of ['', '0', '-1', '49999999', '050000000', '50000000.0', '1e8', '9223372036854775808', 50000000, null]) {
   assert.throws(() => prepareSnapshotDeployment(kw, {
-    cellSompi, migrationId: hex(migration), shards: [],
+    cellSompi, migrationId: hex(migration), creator: hex(bytes(0x50)), ticker: "CELL", shards: [],
   }, artifacts), /cellSompi/, String(cellSompi));
 }
 console.log('explicit 0.5 KAS and default 2 KAS deployment principals verified without changing mass gates');
 
 assert(priorityShapes >= 10);
 console.log(`snapshot priority conservation passed for ${priorityShapes} transaction shapes`);
+
+
+// Read-side reconstruction of a previously accepted snapshot with nondefault metadata.
+{
+  const { reconstructSnapshotDeployment } = await import('../dist/snapshot-deployment.js');
+  const { verifyExistingSnapshotDeploymentTransaction } = await import('../dist/snapshot-verification.js');
+  const old = {
+    kcc20Artifact: await readJson('artifacts/Previous.KCC20.placeholder.json'),
+    bootstrapArtifact: await readJson('artifacts/Previous.KCC20SnapshotBootstrap.placeholder.json'),
+    controllerArtifact: await readJson('artifacts/Previous.KCC20SnapshotController.placeholder.json'),
+  };
+  const definition = { migrationId: hex(migration), manifestCommitment: hex(manifest), context: hex(context),
+    creator: hex(bytes(0x50)), ticker: 'OLD', displayScale: '100', totalSupply: '1000', claimNotBeforeDaaScore: '100',
+    historicalMetadata: { name: 'Existing snapshot', treasury: hex(bytes(0x61)), protocolFeeRecipient: hex(bytes(0x62)), protocolFeeBps: '200' },
+    shards: [{ shardIndex: 0, globalIndexStart: 0, holderCount: 1, depth: 1, allocationTotal: '1000', initialRoot: hex(root) }],
+  };
+  const plan = () => reconstructSnapshotDeployment(kw, definition, old, 'testnet-10');
+  const controller = plan();
+  const c = originalbuildControllerGenesisUnsignedTransaction(kw, { ...old, plan: controller.plan, fundingInput: funding(), changeAddress, feeSompi: 300000n }).unsignedTransaction;
+  definition.shards[0].controllerId = c.outputs[0].covenant.covenantId;
+  definition.shards[0].genesisOutpoint = { transactionId: c.id, index: 0 };
+  const bootstrap = plan();
+  const b = originalbuildBootstrapGenesisUnsignedTransaction(kw, { ...old, plan: bootstrap.plan, fundingInput: funding(), changeAddress, feeSompi: 300000n }).unsignedTransaction;
+  definition.bootstrapId = b.outputs[0].covenant.covenantId;
+  definition.bootstrapOutpoint = { transactionId: b.id, index: 0 };
+  const prepared = plan();
+  const payload = snapshotStartPayload(definition, prepared);
+  const parsed = parseSnapshotKcc20DeploymentPayload(payload);
+  const payloadArgs = Object.fromEntries(JSON.parse(new TextDecoder().decode(payload)).tn10.args.map(arg => [arg.name, arg.value]));
+  assert.equal(payloadArgs.protocolFeeRecipient, definition.historicalMetadata.protocolFeeRecipient);
+  assert.equal(payloadArgs.treasury, definition.historicalMetadata.treasury);
+  assert.equal(Number(payloadArgs.protocolFeeBps), 200);
+  assert.equal(parsed.holderExtensionCommitment, prepared.holderExtensionCommitment);
+  const started = originalbuildSnapshotStartUnsignedTransaction(kw, { ...old, plan: prepared.plan, changeAddress, feeSompi: 300000n, fundingInput: funding(10000000000n), payload,
+    bootstrapInput: covenantInput(b, buildSnapshotBootstrapScriptForState(old.bootstrapArtifact, bootstrap.plan.bootstrapState), definition.bootstrapId),
+    controllerInputs: [covenantInput(c, buildSnapshotControllerScriptForState(old.controllerArtifact, controller.plan.controllerState), definition.shards[0].controllerId)],
+  });
+  const args = { definition, artifacts: old, stage: 'snapshot-start', walletAddress: changeAddress, maximumFeeSompi: '300000', signingInputIndexes: [2], transactionJson: JSON.stringify(started.unsignedTransaction) };
+  verifyExistingSnapshotDeploymentTransaction(kw, args, 'testnet-10');
+  // Mutating the provider after planning cannot change the artifact graph used by verification.
+  const originals = structuredClone(old);
+  let mutated = false;
+  const observedWasm = { ...kw, payToAddressScript(...values) {
+    if (!mutated) { mutated = true; old.kcc20Artifact.script[0] ^= 1; }
+    return kw.payToAddressScript(...values);
+  } };
+  verifyExistingSnapshotDeploymentTransaction(observedWasm, args, 'testnet-10');
+  assert.equal(mutated, true);
+  Object.assign(old, originals);
+
+  assert.throws(() => verifyExistingSnapshotDeploymentTransaction(kw, { ...args, definition: { ...definition, historicalMetadata: undefined } }, 'testnet-10'));
+  assert.throws(() => verifySnapshotDeploymentTransaction(kw, args), /artifact.*(hash|mismatch)/i);
+}
+console.log('previous DEV snapshot metadata reconstruction passed');

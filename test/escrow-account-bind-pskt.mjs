@@ -243,3 +243,16 @@ test("fee account binding excludes its account outpoint from funding", async () 
   });
   await assert.rejects(f.engine.build(f.request), /pinned funding UTXO.*unavailable/);
 });
+
+test("account genesis rejects a previous artifact supplied under the current key", async () => {
+  const previous = JSON.parse(readFileSync(new URL("../artifacts/Previous.KCC20FeeEscrowV1.placeholder.json", import.meta.url)));
+  const engine = createKcc20PsktBuilderEngine({ wasm: kw,
+    artifacts: { "KCC20FeeEscrowV1.placeholder.json": previous },
+    rpcClientFactory: () => { throw new Error("must reject before contacting node"); },
+  });
+  await assert.rejects(engine.build({ schema: "kcc20-in-process-pskt-builder-input/v1", request: {
+    builderKey: "kcc20fee.create-account", network: "testnet-10",
+    owner: { walletAddress: wallet, kcc20Owner: owner },
+    params: { tokenId, principalSompi: "50000000" },
+  }}), /script hash|artifact.*mismatch/i);
+});

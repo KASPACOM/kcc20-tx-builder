@@ -19,6 +19,14 @@ const artifactSources = [
   ["kcc20-wrapper", "KCC20Wrapper"],
   ["kcc20-fee-ticket", "KCC20FeeTicket"],
   ["kcc20-vesting", "KCC20Vesting"],
+  ["kcc20-fee-escrow-v1", "KCC20FeeEscrowV1"],
+  ["kcc20-fee-recipient-v1", "KCC20FeeRecipientV1"],
+  ["kcc20-orderbook-fee-root-v1", "KCC20OrderbookFeeRootV1"],
+  ["kcc20-orderbook-fee-holder-v1", "KCC20OrderbookFeeHolderV1"],
+  ["kcc20-orderbook-fee-ask-v1", "KCC20OrderbookFeeAskV1"],
+  ["kcc20-orderbook-fee-bid-v1", "KCC20OrderbookFeeBidV1"],
+  ["kcc20-wrapper-fee-v1", "KCC20WrapperFeeV1"],
+  ["kcc20-wrapper-fee-argent-v1", "KCC20WrapperFeeArgentV1"],
   ["kcc20-wrapper-fee-argent-v2", "KCC20WrapperFeeArgentV2"],
   ["kcc20-wrapper-fee-v2", "KCC20WrapperFeeV2"],
 ];
@@ -47,6 +55,7 @@ for (const [stem, name] of artifactSources) {
     `wallet-lab/vendor/${stem}/${name}.placeholder.json`,
   ]) {
     try {
+      execFileSync("git", ["-c", `safe.directory=${resolve(contracts)}`, "-C", resolve(contracts), "cat-file", "-e", `${contractsCommit}:${relativePath}`], { stdio: "ignore" });
       execFileSync(
         "git",
         [
@@ -73,6 +82,20 @@ const registryRaw = await readFile(
   resolve(contracts, "wallet-lab/vendor/token-profiles/registry.json"),
   "utf8",
 );
+for (const relativePath of [
+  "wallet-lab/vendor/token-profiles/registry.json",
+  "wallet-lab/vendor/token-profiles/registry.sha256",
+  "wallet-lab/vendor/kcc20-fee-policy-v1/manifest.json",
+  "wallet-lab/standards.lock.json",
+]) {
+  try {
+    execFileSync("git", ["-c", `safe.directory=${resolve(contracts)}`, "-C", resolve(contracts), "cat-file", "-e", `${contractsCommit}:${relativePath}`], { stdio: "ignore" });
+    execFileSync("git", ["-c", `safe.directory=${resolve(contracts)}`, "-C", resolve(contracts), "diff", "--quiet",
+      contractsCommit, "--", relativePath], { stdio: "ignore" });
+  } catch {
+    throw Error(`contracts input ${relativePath} differs from pinned commit ${contractsCommit}`);
+  }
+}
 const digest = (
   await readFile(
     resolve(contracts, "wallet-lab/vendor/token-profiles/registry.sha256"),
@@ -107,6 +130,20 @@ for (const [dir, name] of artifactSources) {
       sha(Uint8Array.from(after.script)),
     )
     .replaceAll(sha(old), sha(raw));
+  if (name === "KCC20FeeEscrowV1") {
+    const receiptPath = new URL("src/escrow-receipt.ts", root);
+    const receiptSource = await readFile(receiptPath, "utf8");
+    await writeFile(receiptPath, receiptSource.replace(
+      sha(JSON.stringify(before)), sha(JSON.stringify(after)),
+    ));
+  }
+  const marketPath = new URL("src/escrow-market-artifacts.ts", root);
+  const marketSource = await readFile(marketPath, "utf8");
+  const escapedKey = filename.replaceAll(".", "\\.");
+  await writeFile(marketPath, marketSource.replace(
+    new RegExp(`(\\["${escapedKey}", "${name}", ")[0-9a-f]{64}`),
+    `$1${sha(JSON.stringify(after))}`,
+  ));
   if (name.startsWith("KCC20Snapshot")) {
     pins = pins.replace(
       `scriptLength: ${before.script.length}`,
@@ -133,6 +170,11 @@ pins = pins.replace(
   /(KCC20_SNAPSHOT_TOKEN_TEMPLATE_PIN = Object.freeze\(\{[\s\S]*?suffixLength: )\d+/,
   `$1${native.scriptLength - native.stateLayout.start - native.stateLayout.len}`,
 );
+const policyPath = new URL("artifacts/KCC20FeePolicyV1.manifest.json", root);
+const oldPolicy = await readFile(policyPath);
+const newPolicy = await readFile(resolve(contracts, "wallet-lab/vendor/kcc20-fee-policy-v1/manifest.json"));
+pins = pins.replaceAll(sha(oldPolicy), sha(newPolicy));
+await writeFile(policyPath, newPolicy);
 await writeFile(new URL("src/artifacts.ts", root), pins);
 for (const p of registry.profiles.filter((p) => !p.nativeExtensions)) {
   if (!/^[A-Za-z0-9.-]+\.json$/.test(p.artifactKey))

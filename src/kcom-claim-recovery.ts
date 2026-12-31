@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { KCOM_CANONICAL_TOKEN_ARTIFACT_KEY } from "./artifact-revisions.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { buildKcc20ScriptForState, buildKcc20TransferSigScript,
   normalizeSilverScriptArtifact, ownerAuthorizationWitness, templateParts } from "./abi.js";
@@ -31,7 +32,7 @@ export async function buildKcomClaimRecovery({ options, kw, req, p, codec, graph
   const extension = requireHex32(state.extension, "campaign token extension");
   requireHex32(state.treasury, "frozen treasury");
   const canonical = normalizeSilverScriptArtifact(canonicalArtifact);
-  assertKcc20ArtifactScriptHash("KCC20.placeholder.json", canonical);
+  assertKcc20ArtifactScriptHash(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY, canonical);
   const parts = templateParts(canonical);
   if (bytesToHex(parts.hash) !== TOKEN_HASH || parts.prefix.length !== 1 || parts.suffix.length !== 25264)
     throw new Error("Canonical token template does not match recovery covenant");

@@ -1,3 +1,6 @@
+import { requireHex32 } from './sale-common.js';
+import { copyArtifactData, isPreviousArtifact, requirePreviousProtocolNetwork } from './artifact-revisions.js';
+import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { bytesToHex, asciiToBytes32 } from "./encoding.js";
 import { assertKcc20ArtifactScriptHash } from "./artifacts.js";
 import {
@@ -33,6 +36,8 @@ export interface SnapshotDeploymentDefinition {
   shards: SnapshotDeploymentShard[];
   /** Exact committed controller, reserve and bootstrap principal; defaults to 2 KAS. */
   cellSompi?: string;
+  /** Approved historical commitments, used only to reconstruct previous DEV deployments. */
+  historicalMetadata?: { name?: string; treasury?: string; protocolFeeRecipient?: string; protocolFeeBps?: string };
   bootstrapId?: string;
   bootstrapOutpoint?: { transactionId: string; index: number };
 }
@@ -42,11 +47,48 @@ export interface SnapshotArtifacts {
   kcc20Artifact: any;
 }
 
+/** Shared current-deployment metadata rules, before any genesis funding. */
+export function normalizeCurrentSnapshotMetadata(metadata: Record<string, any>) {
+  for (const field of ["ticker", "name"]) {
+    const text = metadata[field];
+    if (typeof text !== "string" || text !== text.trim() || !/^[\x20-\x7e]{1,32}$/.test(text)) {
+      throw new Error(`snapshot ${field} must be 1..32 canonical printable ASCII bytes`);
+    }
+  }
+  const creator = requireHex32(metadata.creator, "snapshot creator");
+  const recipient = requireHex32(metadata.protocolFeeRecipient ?? KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT, "snapshot protocol recipient");
+  if (recipient !== KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT) throw new Error("snapshot requires the fixed KaspaCom protocol recipient");
+  if (requireHex32(metadata.treasury ?? creator, "snapshot treasury") !== creator ||
+    metadata.name !== metadata.ticker || BigInt(metadata.protocolFeeBps ?? 0) !== 0n) {
+    throw new Error("new snapshot metadata differs from the supported deployment policy");
+  }
+  return { ...metadata, ticker: metadata.ticker as string, name: metadata.name as string, creator, treasury: creator, protocolFeeRecipient: recipient, protocolFeeBps: 0 };
+}
+
 /** Pure deterministic planning. IDs must come from independently confirmed genesis outputs. */
 export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts) {
+  artifacts = copyArtifactData(artifacts);
   assertKcc20ArtifactScriptHash("KCC20.placeholder.json", artifacts.kcc20Artifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotBootstrap.placeholder.json", artifacts.bootstrapArtifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotController.placeholder.json", artifacts.controllerArtifact);
+  const metadata = normalizeCurrentSnapshotMetadata({ creator: definition.creator, ticker: definition.ticker, name: definition.ticker });
+  return planSnapshotDeployment(kw, { ...definition, creator: metadata.creator, ticker: metadata.ticker }, artifacts, KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT);
+}
+
+/** Read-side reconstruction of already accepted DEV programs; never used by genesis builders. */
+export function reconstructSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts, network: string) {
+  artifacts = copyArtifactData(artifacts);
+  const previous = isPreviousArtifact("KCC20.placeholder.json", artifacts.kcc20Artifact);
+  if (!previous) return prepareSnapshotDeployment(kw, definition, artifacts);
+  requirePreviousProtocolNetwork(network);
+  if (!isPreviousArtifact("KCC20SnapshotBootstrap.placeholder.json", artifacts.bootstrapArtifact)
+    || !isPreviousArtifact("KCC20SnapshotController.placeholder.json", artifacts.controllerArtifact)) {
+    throw new Error("Previous snapshot reconstruction requires exact matching artifacts");
+  }
+  return planSnapshotDeployment(kw, definition, artifacts, definition.historicalMetadata?.protocolFeeRecipient ?? definition.creator, definition.historicalMetadata);
+}
+
+function planSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts, protocolRecipient: string, historical?: SnapshotDeploymentDefinition["historicalMetadata"]) {
   const rawCell = definition.cellSompi === undefined
     ? SNAPSHOT_DEPLOYMENT_CELL_SOMPI.toString() : definition.cellSompi;
   if (typeof rawCell !== "string" || !/^[1-9][0-9]*$/.test(rawCell)) {
@@ -66,9 +108,9 @@ export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymen
   const extension = {
     kind: BigInt(definition.totalSupply) > 9_223_372_036_854_775_807n ? 2 : 1,
     creator: definition.creator, ticker: bytesToHex(asciiToBytes32(definition.ticker)),
-    name: bytesToHex(asciiToBytes32(definition.ticker)), displayScale: definition.displayScale,
+    name: bytesToHex(asciiToBytes32(historical?.name ?? definition.ticker)), displayScale: definition.displayScale,
     maxSupply: definition.totalSupply, mintLaneCount: 1, mintPolicy: 0, mintPriceSompi: "0",
-    treasury: definition.creator, protocolFeeRecipient: definition.creator, protocolFeeBps: "0",
+    treasury: historical?.treasury ?? definition.creator, protocolFeeRecipient: protocolRecipient, protocolFeeBps: historical?.protocolFeeBps ?? "0",
   };
   const metadata = buildSnapshotTokenMetadata({
     ...extension, migrationId: definition.migrationId, totalAllocation: definition.totalSupply,

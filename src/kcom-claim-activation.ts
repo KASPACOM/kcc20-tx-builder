@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { KCOM_CANONICAL_TOKEN_ARTIFACT_KEY } from "./artifact-revisions.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { decodeKcomSchedules, validateKcomSchedule } from "./kcom-configurable-schedule.js";
 import {
@@ -49,7 +50,7 @@ export async function buildKcomClaimActivation({ options, kw, req, p, codec, gra
     throw new Error("Entitlement exceeds vault token reserve");
 
   const canonical = normalizeSilverScriptArtifact(canonicalArtifact);
-  assertKcc20ArtifactScriptHash("KCC20.placeholder.json", canonical);
+  assertKcc20ArtifactScriptHash(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY, canonical);
   const parts = templateParts(canonical);
   if (bytesToHex(parts.hash) !== TOKEN_HASH || parts.prefix.length !== 1 || parts.suffix.length !== 25264)
     throw new Error("Canonical token template does not match activation covenant");

@@ -7,7 +7,7 @@ const kw = await loadPinnedKaspaWasm(process.env.SNAPSHOT_TEST_WASM);
 const read = name => JSON.parse(readFileSync(new URL(`../artifacts/${name}`, import.meta.url)));
 const vector = JSON.parse(readFileSync(new URL("./fixtures/kcom-claim-script-vectors.json", import.meta.url)));
 const graph = read("KCOMClaimGraph.artifact.json"), opening = read("KCOMClaimOpen.artifact.json");
-const canonical = read("KCC20.placeholder.json"), codec = kcomClaimCodec({ graph, opening });
+const canonical = read("Previous.KCC20.placeholder.json"), codec = kcomClaimCodec({ graph, opening });
 const graphId = vector.graphId, tokenId = vector.tokenId, zero = "00".repeat(32);
 const adminKeys = [5, 6].map(n => new kw.PrivateKey(n.toString(16).padStart(2, "0").repeat(32)));
 const adminPublicKeys = [vector.factoryState.first, vector.factoryState.second];
@@ -22,7 +22,7 @@ const entries = new Map([[sponsorAddress, [sponsor]]]);
 const rpc = { connect: async () => {}, disconnect: async () => {},
   getUtxosByAddresses: async ([address]) => ({ entries: entries.get(address) ?? [] }) };
 const options = { wasm: kw, artifacts: { "KCOMClaimGraph.artifact.json": graph,
-  "KCOMClaimOpen.artifact.json": opening, "KCC20.placeholder.json": canonical },
+  "KCOMClaimOpen.artifact.json": opening, "Previous.KCC20.placeholder.json": canonical },
   rpcClientFactory: () => rpc };
 const build = createKcomClaimPsktBuilder(options);
 const baseState = {
