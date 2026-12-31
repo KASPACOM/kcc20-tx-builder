@@ -18,7 +18,7 @@ const artifact = JSON.parse(
   ),
   canonical = JSON.parse(
     readFileSync(
-      new URL("../artifacts/KCC20.placeholder.json", import.meta.url),
+      new URL("../artifacts/Previous.KCC20.placeholder.json", import.meta.url),
     ),
   );
 const kw = await loadPinnedKaspaWasm(process.env.SNAPSHOT_TEST_WASM),
