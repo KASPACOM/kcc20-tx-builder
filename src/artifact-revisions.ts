@@ -29,15 +29,16 @@ export function copyArtifactData(value: unknown): any {
       throw new Error('Artifact must contain only JSON data');
     }
     active.add(input);
-    const descriptors = Object.getOwnPropertyDescriptors(input);
     const result: any = array ? [] : {};
-    const keys = Reflect.ownKeys(descriptors).filter(key => !(array && key === 'length'));
+    const keys = Reflect.ownKeys(input).filter(key => !(array && key === 'length'));
     if (array && keys.length !== (input as unknown[]).length) throw new Error('Artifact arrays must be dense JSON data');
     for (const key of keys) {
-      const descriptor = typeof key === 'string' ? descriptors[key] : undefined;
+      const descriptor = typeof key === 'string' ? Object.getOwnPropertyDescriptor(input, key) : undefined;
       if (!descriptor || !descriptor.enumerable || !('value' in descriptor)
         || (array && !/^(0|[1-9][0-9]*)$/.test(String(key)))) throw new Error('Artifact must contain only JSON data');
-      Object.defineProperty(result, key, { value: copy(descriptor.value), enumerable: true, writable: true, configurable: true });
+      const value = copy(descriptor.value);
+      if (key === '__proto__') Object.defineProperty(result, key, { value, enumerable: true, writable: true, configurable: true });
+      else result[key as string] = value;
     }
     active.delete(input);
     return result;
