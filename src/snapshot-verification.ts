@@ -1,3 +1,4 @@
+import { copyArtifactData } from './artifact-revisions.js';
 import { prepareSnapshotDeployment, reconstructSnapshotDeployment, type SnapshotArtifacts, type SnapshotDeploymentDefinition } from './snapshot-deployment.js';
 import * as tx from './snapshot-signerless-transactions.js';
 import type { ProtocolIdentifierMode } from './protocol-identifier.js';
@@ -29,11 +30,13 @@ interface SnapshotVerificationArgs {
   protocolIdentifier?: ProtocolIdentifierMode;
 }
 export function verifySnapshotDeploymentTransaction(kw: any, args: SnapshotVerificationArgs) {
+  args = { ...args, artifacts: copyArtifactData(args.artifacts) };
   return verifyPreparedSnapshotTransaction(kw, args, prepareSnapshotDeployment(kw, args.definition, args.artifacts));
 }
 
 /** Historical DEV verification only; the new deployment API stays current-only. */
 export function verifyExistingSnapshotDeploymentTransaction(kw: any, args: SnapshotVerificationArgs, network: string) {
+  args = { ...args, artifacts: copyArtifactData(args.artifacts) };
   if (args.stage !== 'snapshot-start') return verifySnapshotDeploymentTransaction(kw, args);
   return verifyPreparedSnapshotTransaction(kw, args, reconstructSnapshotDeployment(kw, args.definition, args.artifacts, network));
 }

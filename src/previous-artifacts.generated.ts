@@ -247,3 +247,22 @@ export const PREVIOUS_PROTOCOL = {
     }
   }
 } as const;
+export const PREVIOUS_ARTIFACT_CANONICAL_SHA256 = {
+  "KCC20.placeholder.json": "2c299e2d354fd3d0e61b0987778d18bd0e5f17ccfdee614eb98a48fcf5779a8b",
+  "KCC20Wrapper.placeholder.json": "0eba9f91c89c180f3683e61e11bae9ab9b8cfe8674e98e58e9f2b2b1e920be83",
+  "KCC20Orderbook.placeholder.json": "edccee543863845cfd8f5e377c470d4758f2d4f4b9aee9da67021b50c3cb6a56",
+  "KCC20FeeTicket.placeholder.json": "e23161b7cd34e72e048c6671306b63e71d959f9dc009d68c37c9bcb6701cb434",
+  "KCC20Vesting.placeholder.json": "f601cec732bee5d1eeb4b796441bcd12960db5bc61233a84101cf3cf8ea11827",
+  "KCC20SnapshotBootstrap.placeholder.json": "5e1b6cc34f010310c5e537b9f868945b2b3a3656b4d943cd9e60160860e8cc27",
+  "KCC20SnapshotController.placeholder.json": "62c16f7324dd0edeeda43600e2f1c25a0e542df9626770e8eac02745f2655b21",
+  "KCC20FeeEscrowV1.placeholder.json": "b1992bc105a51aa731db8917690e44c8540c60f934d316d2bc81a77009e87a4c",
+  "KCC20FeeRecipientV1.placeholder.json": "2dfced5813f0e2eb1faa79693574adb89f824d6d8c4860b04707997cb162e6a2",
+  "KCC20OrderbookFeeRootV1.placeholder.json": "7c94c7a10f5e09f02641620cafee9121abe02a22aed25e456feabbbef05683b1",
+  "KCC20OrderbookFeeHolderV1.placeholder.json": "7421b22c292eefd592ddbb374b2028cd5ce375507e151b53b80d7502508628be",
+  "KCC20OrderbookFeeAskV1.placeholder.json": "4d92a1877db24b6dd0d10017b55ec4612c2628d3aa2601cf6b5ca179c2ad4ac6",
+  "KCC20OrderbookFeeBidV1.placeholder.json": "afde078d7775fe97e59387203c52265b6b94921834df2e5b2ebd8818da35aa38",
+  "KCC20WrapperFeeV1.placeholder.json": "e38211a8fc4f7de7ef5b7926bbbb4aea67c2a93250998517a5137416aa8dc018",
+  "KCC20WrapperFeeV2.placeholder.json": "f0d0774393dac5f86c17c1883dcb2d9cf293bdacaba65715e48123ad5b4ca113",
+  "KCC20WrapperFeeArgentV1.placeholder.json": "8ebdea29941f38f7e24e7366332949ef282cd18e065a289f249a25faaa353bdd",
+  "KCC20WrapperFeeArgentV2.placeholder.json": "0828f443f3aa432e71d0c6e4d228e8e8a31ff2700b31b4922f720f6338d94a35"
+} as const;

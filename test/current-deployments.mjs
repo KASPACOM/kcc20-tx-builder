@@ -231,3 +231,59 @@ for (const stage of ['controller', 'bootstrap']) {
     await assert.rejects(engine.build(input(`kcc20-snapshot.deploy-${stage}`, params)), /deployment must reject before RPC/);
   });
 }
+
+test('previous artifact identity ignores JSON key order but preserves the complete ABI and script', async () => {
+  const { isPreviousArtifact } = await import('../dist/artifact-revisions.js');
+  const reorder = value => value === null || typeof value !== 'object' ? value
+    : Array.isArray(value) ? value.map(reorder)
+    : Object.fromEntries(Object.keys(value).reverse().map(key => [key, reorder(value[key])]));
+  for (const [key, pin] of Object.entries(PREVIOUS_PROTOCOL.artifacts)) {
+    const reordered = reorder(artifacts[pin.key]);
+    assert.equal(isPreviousArtifact(key, reordered), true, key);
+    reordered.script[0] ^= 1;
+    assert.equal(isPreviousArtifact(key, reordered), false, key);
+  }
+  const { reconstructSnapshotDeployment } = await import('../dist/snapshot-deployment.js');
+  const selected = { kcc20Artifact: artifacts['Previous.KCC20.placeholder.json'], controllerArtifact: artifacts['Previous.KCC20SnapshotController.placeholder.json'], bootstrapArtifact: artifacts['Previous.KCC20SnapshotBootstrap.placeholder.json'] };
+  const definition = { migrationId: '11'.repeat(32), manifestCommitment: '22'.repeat(32), context: '33'.repeat(32), creator: owner, ticker: 'OLD', displayScale: '1', totalSupply: '100', claimNotBeforeDaaScore: '1', shards: [{ shardIndex: 0, globalIndexStart: 0, holderCount: 1, depth: 1, allocationTotal: '100', initialRoot: '44'.repeat(32) }] };
+  assert.deepEqual(reconstructSnapshotDeployment(kw, definition, reorder(selected), 'testnet-10'), reconstructSnapshotDeployment(kw, definition, selected, 'testnet-10'));
+});
+
+test('artifact authentication rejects serialization hooks and accessors without executing them', async () => {
+  const { isPreviousArtifact, copyArtifactData } = await import('../dist/artifact-revisions.js');
+  const { reconstructSnapshotDeployment } = await import('../dist/snapshot-deployment.js');
+  const original = artifacts['Previous.KCC20.placeholder.json'];
+  let called = false;
+  const forged = { ...original, script: [1], toJSON() { called = true; return original; } };
+  assert.equal(isPreviousArtifact('KCC20.placeholder.json', forged), false);
+  assert.throws(() => reconstructSnapshotDeployment(kw, {}, { kcc20Artifact: forged }, 'testnet-10'), /JSON data/);
+  const accessor = { ...original };
+  Object.defineProperty(accessor, 'script', { enumerable: true, get() { called = true; return original.script; } });
+  assert.equal(isPreviousArtifact('KCC20.placeholder.json', accessor), false);
+  assert.throws(() => copyArtifactData(accessor), /JSON data/);
+  assert.equal(called, false);
+  const copied = copyArtifactData(original);
+  assert.notEqual(copied.script, original.script);
+  copied.script[0] ^= 1;
+  assert.equal(isPreviousArtifact('KCC20.placeholder.json', original), true);
+  assert.equal(isPreviousArtifact('KCC20.placeholder.json', copied), false);
+});
+
+test('previous market roles and policies accept reordered authenticated artifacts', async () => {
+  const { buildKcc20FeeMarketRoleScript, verifyKcc20FeeMarketArtifacts } = await import('../dist/escrow-market-artifacts.js');
+  const { templateParts, normalizeSilverScriptArtifact } = await import('../dist/abi.js');
+  const reorder = value => value === null || typeof value !== 'object' ? value : Array.isArray(value) ? value.map(reorder) : Object.fromEntries(Object.keys(value).reverse().map(key => [key, reorder(value[key])]));
+  const names = { receipt: 'KCC20FeeEscrowV1', root: 'KCC20OrderbookFeeRootV1', holder: 'KCC20OrderbookFeeHolderV1', ask: 'KCC20OrderbookFeeAskV1', bid: 'KCC20OrderbookFeeBidV1', ticket: 'KCC20FeeTicket', wrapper: 'KCC20WrapperFeeV1' };
+  const selected = Object.fromEntries(Object.entries(names).map(([role, name]) => [role, artifacts[`Previous.${name}.placeholder.json`]]));
+  const policy = { version: 1, creatorFeeBps: 0, protocolAccountId: '04'.repeat(32), creatorAccountId: '00'.repeat(32) };
+  for (const role of ['receipt', 'root', 'holder', 'ask', 'bid', 'ticket']) {
+    const parts = templateParts(normalizeSilverScriptArtifact(selected[role]));
+    policy[`${role}Template`] = { hash: Buffer.from(parts.hash).toString('hex'), prefixLength: parts.prefixLength, suffixLength: parts.suffixLength };
+  }
+  assert.deepEqual(verifyKcc20FeeMarketArtifacts({ policy, artifacts: reorder(selected), wrapperProfile: 'native' }), verifyKcc20FeeMarketArtifacts({ policy, artifacts: selected, wrapperProfile: 'native' }));
+  for (const role of ['root', 'holder', 'ask', 'bid', 'wrapper']) {
+    const fields = Object.values(selected[role].contracts)[0].runtime_state.fields;
+    const state = Object.fromEntries(fields.map(({name, type}) => [name, type.kind === 'fixed_bytes' ? '00'.repeat(type.len) : type.kind === 'bool' ? false : type.kind === 'byte' ? 0 : '0']));
+    assert.deepEqual(buildKcc20FeeMarketRoleScript({ role, state, artifact: reorder(selected[role]) }), buildKcc20FeeMarketRoleScript({ role, state, artifact: selected[role] }));
+  }
+});

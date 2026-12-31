@@ -1,4 +1,4 @@
-import { isPreviousArtifact, requirePreviousProtocolNetwork } from './artifact-revisions.js';
+import { copyArtifactData, isPreviousArtifact, requirePreviousProtocolNetwork } from './artifact-revisions.js';
 import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { bytesToHex, asciiToBytes32 } from "./encoding.js";
 import { assertKcc20ArtifactScriptHash } from "./artifacts.js";
@@ -48,6 +48,7 @@ export interface SnapshotArtifacts {
 
 /** Pure deterministic planning. IDs must come from independently confirmed genesis outputs. */
 export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts) {
+  artifacts = copyArtifactData(artifacts);
   assertKcc20ArtifactScriptHash("KCC20.placeholder.json", artifacts.kcc20Artifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotBootstrap.placeholder.json", artifacts.bootstrapArtifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotController.placeholder.json", artifacts.controllerArtifact);
@@ -56,6 +57,7 @@ export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymen
 
 /** Read-side reconstruction of already accepted DEV programs; never used by genesis builders. */
 export function reconstructSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts, network: string) {
+  artifacts = copyArtifactData(artifacts);
   const previous = isPreviousArtifact("KCC20.placeholder.json", artifacts.kcc20Artifact);
   if (!previous) return prepareSnapshotDeployment(kw, definition, artifacts);
   requirePreviousProtocolNetwork(network);

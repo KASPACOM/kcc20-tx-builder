@@ -542,6 +542,17 @@ console.log(`snapshot priority conservation passed for ${priorityShapes} transac
   });
   const args = { definition, artifacts: old, stage: 'snapshot-start', walletAddress: changeAddress, maximumFeeSompi: '300000', signingInputIndexes: [2], transactionJson: JSON.stringify(started.unsignedTransaction) };
   verifyExistingSnapshotDeploymentTransaction(kw, args, 'testnet-10');
+  // Mutating the provider after planning cannot change the artifact graph used by verification.
+  const originals = structuredClone(old);
+  let mutated = false;
+  const observedWasm = { ...kw, payToAddressScript(...values) {
+    if (!mutated) { mutated = true; old.kcc20Artifact.script[0] ^= 1; }
+    return kw.payToAddressScript(...values);
+  } };
+  verifyExistingSnapshotDeploymentTransaction(observedWasm, args, 'testnet-10');
+  assert.equal(mutated, true);
+  Object.assign(old, originals);
+
   assert.throws(() => verifyExistingSnapshotDeploymentTransaction(kw, { ...args, definition: { ...definition, historicalMetadata: undefined } }, 'testnet-10'));
   assert.throws(() => verifySnapshotDeploymentTransaction(kw, args), /artifact.*(hash|mismatch)/i);
 }
