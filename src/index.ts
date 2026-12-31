@@ -63,3 +63,5 @@ export * from "./kcom-artifact-profile.js";
 export * from "./network-fee.js";
 
 export * from "./protocol-identifier.js";
+
+export { KCOM_CANONICAL_TOKEN_ARTIFACT_KEY, KCOM_TOKEN_TEMPLATE_PIN } from "./artifact-revisions.js";

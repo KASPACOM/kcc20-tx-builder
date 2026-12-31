@@ -1,3 +1,4 @@
+import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { prepareSnapshotDeployment, type SnapshotArtifacts, type SnapshotDeploymentDefinition } from './snapshot-deployment.js';
 import * as tx from './snapshot-signerless-transactions.js';
 import type { ProtocolIdentifierMode } from './protocol-identifier.js';
@@ -16,7 +17,7 @@ export function snapshotStartPayload(definition: SnapshotDeploymentDefinition, p
     manifestCommitment: definition.manifestCommitment,
     reserves: plan.reserves,
     treasury: definition.creator,
-    protocolFeeRecipient: definition.creator,
+    protocolFeeRecipient: KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT,
     protocolFeeBps: 0,
   });
 }

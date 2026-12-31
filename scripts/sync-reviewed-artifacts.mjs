@@ -88,7 +88,7 @@ for (const relativePath of [
   "wallet-lab/standards.lock.json",
 ]) {
   try {
-    execFileSync("git", ["-C", resolve(contracts), "diff", "--quiet",
+    execFileSync("git", ["-c", `safe.directory=${resolve(contracts)}`, "-C", resolve(contracts), "diff", "--quiet",
       contractsCommit, "--", relativePath], { stdio: "ignore" });
   } catch {
     throw Error(`contracts input ${relativePath} differs from pinned commit ${contractsCommit}`);

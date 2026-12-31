@@ -2,7 +2,7 @@
 import { blake3 } from "@noble/hashes/blake3";
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex, hexToBytes, concatByteArrays } from "./encoding.js";
-import { KCC20_SNAPSHOT_TOKEN_TEMPLATE_PIN } from "./artifacts.js";
+import { KCOM_TOKEN_TEMPLATE_PIN } from "./artifact-revisions.js";
 
 export const KCOM_CLAIM_FORMAT = "kcom-claim-eligibility/v1" as const;
 export const KCOM_CLAIM_DECIMALS = 8;
@@ -432,7 +432,7 @@ export function reviewKcomClaimActivation(input: {
   const tge = integer(input.tgeMs, "TGE");
   check(tge >= 500000000000n && tge <= 9000000000000000n, "TGE outside reviewed contract bounds");
   hex32(input.extensionCommitment, "token extension");
-  const template = KCC20_SNAPSHOT_TOKEN_TEMPLATE_PIN;
+  const template = KCOM_TOKEN_TEMPLATE_PIN;
   return {
     status: "offline-preview-not-an-activation-transaction" as const,
     settlementReferenceHash: report.contentHash,

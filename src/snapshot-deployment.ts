@@ -1,3 +1,4 @@
+import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { bytesToHex, asciiToBytes32 } from "./encoding.js";
 import { assertKcc20ArtifactScriptHash } from "./artifacts.js";
 import {
@@ -68,7 +69,7 @@ export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymen
     creator: definition.creator, ticker: bytesToHex(asciiToBytes32(definition.ticker)),
     name: bytesToHex(asciiToBytes32(definition.ticker)), displayScale: definition.displayScale,
     maxSupply: definition.totalSupply, mintLaneCount: 1, mintPolicy: 0, mintPriceSompi: "0",
-    treasury: definition.creator, protocolFeeRecipient: definition.creator, protocolFeeBps: "0",
+    treasury: definition.creator, protocolFeeRecipient: KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT, protocolFeeBps: "0",
   };
   const metadata = buildSnapshotTokenMetadata({
     ...extension, migrationId: definition.migrationId, totalAllocation: definition.totalSupply,

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { KCOM_CANONICAL_TOKEN_ARTIFACT_KEY } from "./artifact-revisions.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import {
   buildKcc20ScriptForState,
@@ -170,9 +171,9 @@ export function createKcomClaimPsktBuilder(options) {
       return buildKcomClaimInitialize({ options, kw, req, p, codec, address });
     const graphId = requireHex32(p.graphId, "graph covenant id");
     if (req.builderKey === "kcom-claim.activate")
-      return buildKcomClaimActivation({ options, kw, req, p, codec, graphId, address, canonicalArtifact: await load("KCC20.placeholder.json"), vestingArtifact: await load(files.vesting) });
+      return buildKcomClaimActivation({ options, kw, req, p, codec, graphId, address, canonicalArtifact: await load(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY), vestingArtifact: await load(files.vesting) });
     if (req.builderKey === "kcom-claim.recover")
-      return buildKcomClaimRecovery({ options, kw, req, p, codec, graphId, address, canonicalArtifact: await load("KCC20.placeholder.json") });
+      return buildKcomClaimRecovery({ options, kw, req, p, codec, graphId, address, canonicalArtifact: await load(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY) });
     if (req.builderKey === "kcom-claim.seal")
       return buildKcomClaimSeal({ options, kw, req, p, codec, graphId, address });
     if (req.builderKey === "kcom-claim.finish-settlement")
@@ -189,8 +190,8 @@ export function createKcomClaimPsktBuilder(options) {
       return buildKcomClaimSettle({ options, kw, req, p, codec, graphId, address });
     if (req.builderKey === "kcom-claim.create-shard" || req.builderKey === "kcom-claim.finish-initialization")
       return buildFactoryStep({ options, kw, req, p, codec, graphId, address });
-    const canonical = normalizeSilverScriptArtifact(await load("KCC20.placeholder.json"));
-    assertKcc20ArtifactScriptHash("KCC20.placeholder.json", canonical);
+    const canonical = normalizeSilverScriptArtifact(await load(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY));
+    assertKcc20ArtifactScriptHash(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY, canonical);
     const parts = templateParts(canonical);
     const s = p.vaultState;
     const budget = BigInt(s?.budget_raw ?? "-1");

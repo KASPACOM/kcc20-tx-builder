@@ -1,3 +1,4 @@
+import { PREVIOUS_ARTIFACT_SCRIPT_SHA256 } from "./artifact-revisions.js";
 import { Kcc20BuilderError } from "./errors.js";
 import type { ArtifactDescriptor, BuildContext } from "./models.js";
 import { sha256 } from "@noble/hashes/sha256";
@@ -7,6 +8,7 @@ export const KCC20_CURRENT_NATIVE_ARTIFACT_KEY =
   "KCC20.placeholder.json" as const;
 
 export const KCC20_ARTIFACT_SCRIPT_SHA256 = Object.freeze({
+  ...PREVIOUS_ARTIFACT_SCRIPT_SHA256,
   "KCC20SnapshotBootstrap.placeholder.json":
     "83dcc9c882a9cce2974c4702f4223bf3d40e081e38944af357d9388da09764b4",
   "KCC20SnapshotController.placeholder.json":

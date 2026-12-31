@@ -144,7 +144,7 @@ const build = createKcomVestingPsktBuilder({
 
   artifacts: {
     "KCOMVestingV2.artifact.json": artifact,
-    "KCC20.placeholder.json": canonical,
+    "Previous.KCC20.placeholder.json": canonical,
   },
   rpcClientFactory: () => rpc,
 });
@@ -171,7 +171,7 @@ const engine = createKcc20PsktBuilderEngine({
 
   artifacts: {
     "KCOMVestingV2.artifact.json": artifact,
-    "KCC20.placeholder.json": canonical,
+    "Previous.KCC20.placeholder.json": canonical,
   },
   rpcClientFactory: () => rpc,
 });
@@ -233,7 +233,7 @@ assert.equal(codec.availability(state,1799999999999n).nextTrancheMs,state.tge_ms
 const legacy = JSON.parse(readFileSync(new URL("../artifacts/KCOMVesting.artifact.json", import.meta.url)));
 const mixedEngine = createKcc20PsktBuilderEngine({ wasm: kw,
   artifacts: {"KCOMVesting.artifact.json": legacy, "KCOMVestingV2.artifact.json": artifact,
-    "KCC20.placeholder.json": canonical}, rpcClientFactory: () => rpc });
+    "Previous.KCC20.placeholder.json": canonical}, rpcClientFactory: () => rpc });
 const legacyState = {...state};
 for (const field of ["period_ms", "first_period", "period_count", "tge_bps"]) delete legacyState[field];
 const legacyInput = input("kcom-vesting.deploy", {artifactProfile: "kcom-production", state: legacyState});

@@ -81,16 +81,13 @@ assert.deepEqual(Object.keys(bootstrapArtifact.contracts.KCC20SnapshotBootstrap.
 assert.equal(bootstrapArtifact.program_information.administrative_signatures, 0);
 
 for (const artifact of [bootstrapArtifact, controllerArtifact]) {
-  assert.equal(
-    Object.hasOwn(artifact.generation, "silverscript_release_asset"),
-    false,
-    "tracked artifacts must not depend on the host release asset",
-  );
-  assert.equal(
-    Object.hasOwn(artifact.generation, "silverscript_release_asset_sha256"),
-    false,
-    "tracked artifacts must not depend on the host release-asset hash",
-  );
+  assert.ok(["verified-source", "verified-release"].includes(artifact.generation.compiler_build));
+  if (artifact.generation.compiler_build === "verified-release") {
+    const release = Object.values(standardsLock.silverscriptKcc20.releaseAssets).find(
+      item => item.name === artifact.generation.silverscript_release_asset);
+    assert.ok(release, "compiler release must be pinned in standards.lock.json");
+    assert.equal(artifact.generation.silverscript_release_asset_sha256, release.sha256);
+  }
   assert.equal(artifact.generation.silverscript_tag, standardsLock.silverscriptKcc20.tag);
   assert.equal(artifact.generation.silverscript_commit, standardsLock.silverscriptKcc20.commit);
   assert.equal(artifact.generation.silverscript_tree, standardsLock.silverscriptKcc20.tree);

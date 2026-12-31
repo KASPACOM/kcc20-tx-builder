@@ -143,7 +143,7 @@ const build = createKcomVestingPsktBuilder({
   wasm: kw,
   artifacts: {
     "KCOMVesting.artifact.json": artifact,
-    "KCC20.placeholder.json": canonical,
+    "Previous.KCC20.placeholder.json": canonical,
   },
   rpcClientFactory: () => rpc,
 });
@@ -170,7 +170,7 @@ const engine = createKcc20PsktBuilderEngine({
   wasm: kw,
   artifacts: {
     "KCOMVesting.artifact.json": artifact,
-    "KCC20.placeholder.json": canonical,
+    "Previous.KCC20.placeholder.json": canonical,
   },
   rpcClientFactory: () => rpc,
 });

@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-unused-vars */
 // @ts-nocheck
+import { previousArtifactPin, requirePreviousProtocolNetwork } from "./artifact-revisions.js";
+import { KCC20_SNAPSHOT_ARTIFACT_PINS } from "./artifacts.js";
+import { BUNDLED_TOKEN_PROFILES } from "./token-profiles.generated.js";
+import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder } from "./protocol-identifier.js";
 import { blake2b } from "@noble/hashes/blake2b";
 import { sha256 } from "@noble/hashes/sha256";
@@ -223,6 +227,8 @@ export function createKcc20SnapshotPsktBuilder(
       params.artifactPins,
       true,
       true,
+      network,
+      false,
     );
     const shard = snapshotShard(params.shard);
     const allShards = normalizedSignerlessShards(
@@ -305,6 +311,8 @@ export function createKcc20SnapshotPsktBuilder(
       params.artifactPins,
       true,
       true,
+      network,
+      false,
     );
     const prepared = signerlessDeploymentPlans(params, artifacts);
     const rpc = rpcFor(network);
@@ -374,6 +382,8 @@ export function createKcc20SnapshotPsktBuilder(
     const artifacts = await readPinnedArtifacts(
       params.artifactPins,
       true,
+      true,
+      network,
       true,
     );
     const prepared = signerlessDeploymentPlans(params, artifacts);
@@ -460,6 +470,10 @@ export function createKcc20SnapshotPsktBuilder(
         params.tokenMetadata,
         "snapshot token metadata",
       );
+      if (!artifacts.previous && tokenMetadata.protocolFeeRecipient !== undefined &&
+          String(tokenMetadata.protocolFeeRecipient).toLowerCase() !== KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT) {
+        throw new Error("snapshot requires the fixed KaspaCom protocol recipient");
+      }
       const payload = buildSnapshotKcc20DeploymentPayload({
         creator: tokenMetadata.creator,
         ticker: tokenMetadata.ticker,
@@ -471,8 +485,9 @@ export function createKcc20SnapshotPsktBuilder(
         manifestCommitment: params.manifestCommitment,
         reserves: startPlan.reserves,
         treasury: tokenMetadata.treasury ?? tokenMetadata.creator,
-        protocolFeeRecipient:
-          tokenMetadata.protocolFeeRecipient ?? tokenMetadata.creator,
+        protocolFeeRecipient: artifacts.previous
+          ? (tokenMetadata.protocolFeeRecipient ?? tokenMetadata.creator)
+          : KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT,
         protocolFeeBps: tokenMetadata.protocolFeeBps ?? 0,
       });
       const built = buildSnapshotStartUnsignedTransaction(kaspaWasm, {
@@ -772,6 +787,8 @@ export function createKcc20SnapshotPsktBuilder(
     const artifacts = await readPinnedArtifacts(
       params.artifactPins,
       true,
+      true,
+      network,
       true,
     );
     const definition = snapshotDefinition(params, artifacts);
@@ -1347,22 +1364,40 @@ export function createKcc20SnapshotPsktBuilder(
     pins,
     requireController,
     requireBootstrap = false,
+    network,
+    allowPrevious = false,
   ) {
+    const previous = pins?.kcc20ArtifactSha256 === previousArtifactPin(KCC20_ARTIFACT_PATH).sha256;
+    if (previous) {
+      if (!allowPrevious) throw new Error("New snapshot deployments require current artifacts");
+      requirePreviousProtocolNetwork(network);
+    }
+    const native = BUNDLED_TOKEN_PROFILES.profiles.find(profile => profile.nativeExtensions);
+    for (const [field, key, current] of [
+      ["kcc20ArtifactSha256", KCC20_ARTIFACT_PATH, native.artifactSha256],
+      ["controllerArtifactSha256", CONTROLLER_ARTIFACT_PATH, KCC20_SNAPSHOT_ARTIFACT_PINS.controller.artifactSha256],
+      ["bootstrapArtifactSha256", BOOTSTRAP_ARTIFACT_PATH, KCC20_SNAPSHOT_ARTIFACT_PINS.bootstrap.artifactSha256],
+    ]) {
+      if (pins?.[field] !== (previous ? previousArtifactPin(key).sha256 : current)) {
+        throw new Error("snapshot artifact does not match the supported migration pin");
+      }
+    }
+    const keyFor = key => previous ? previousArtifactPin(key).key : key;
     const kcc20 = await readPinnedArtifact(
-      KCC20_ARTIFACT_PATH,
+      keyFor(KCC20_ARTIFACT_PATH),
       pins?.kcc20ArtifactSha256,
       "KCC20",
     );
     const controller = requireController
       ? await readPinnedArtifact(
-          CONTROLLER_ARTIFACT_PATH,
+          keyFor(CONTROLLER_ARTIFACT_PATH),
           pins?.controllerArtifactSha256,
           "KCC20SnapshotController",
         )
       : undefined;
     const bootstrap = requireBootstrap
       ? await readPinnedArtifact(
-          BOOTSTRAP_ARTIFACT_PATH,
+          keyFor(BOOTSTRAP_ARTIFACT_PATH),
           pins?.bootstrapArtifactSha256,
           "KCC20SnapshotBootstrap",
         )
@@ -1370,7 +1405,7 @@ export function createKcc20SnapshotPsktBuilder(
     dispatchTagFor(kcc20, "transfer");
     if (controller) dispatchTagFor(controller, "claim");
     if (bootstrap) dispatchTagFor(bootstrap, "start");
-    return { kcc20, controller, bootstrap };
+    return { kcc20, controller, bootstrap, previous };
   }
 
   async function readPinnedArtifact(path, expectedHash, contractName) {
@@ -1389,7 +1424,6 @@ export function createKcc20SnapshotPsktBuilder(
           supplied && typeof supplied === "object" && !Array.isArray(supplied)
             ? supplied
             : undefined;
-        const artifactValue = envelope?.artifact ?? supplied;
         const rawValue = envelope?.rawBytes ?? envelope?.rawText;
         const raw =
           rawValue instanceof Uint8Array
@@ -1404,10 +1438,12 @@ export function createKcc20SnapshotPsktBuilder(
             `${contractName} artifact provider must include the exact raw bytes`,
           );
         }
-        const parsed =
-          typeof artifactValue === "string"
-            ? JSON.parse(artifactValue)
-            : artifactValue;
+        // The executable artifact must come from the same bytes whose hash is
+        // checked below, never a separate parsed object supplied by the caller.
+        const parsed = JSON.parse(new TextDecoder().decode(raw));
+        if (envelope?.artifact && JSON.stringify(envelope.artifact) !== JSON.stringify(parsed)) {
+          throw new Error(`${contractName} parsed artifact differs from its raw bytes`);
+        }
         return {
           raw,
           artifact: normalizeSilverScriptArtifact(parsed),

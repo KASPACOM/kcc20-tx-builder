@@ -1,3 +1,4 @@
+import { isPreviousArtifact, previousArtifactPin } from "./artifact-revisions.js";
 import { sha256 } from "@noble/hashes/sha256";
 import { blake2b } from "@noble/hashes/blake2b";
 import { normalizeSilverScriptArtifact, templateParts } from "./abi.js";
@@ -18,8 +19,11 @@ const PINS = {
 const WRAPPER_V2_PIN = ["KCC20WrapperFeeV2.placeholder.json", "KCC20WrapperFeeV2", "680871c15036eec2332ba01fdbf4fd754b747d5e0afa42ddde92444d0ca556d3"] as const;
 
 function artifactPin(role: Kcc20FeeArtifactRole, artifact: unknown) {
-  return role === "wrapper" && (artifact as { contract_name?: string })?.contract_name === "KCC20WrapperFeeV2"
+  const pin = role === "wrapper" && (artifact as { contract_name?: string })?.contract_name === "KCC20WrapperFeeV2"
     ? WRAPPER_V2_PIN : PINS[role];
+  const previous = previousArtifactPin(pin[0]);
+  return isPreviousArtifact(pin[0], artifact)
+    ? [previous.key, previous.contract, previous.canonicalSha256] as const : pin;
 }
 
 export type Kcc20FeeArtifactRole = keyof typeof PINS;

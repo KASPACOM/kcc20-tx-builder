@@ -1,36 +1,32 @@
 # DEV protocol recipient candidate
 
-Source contracts: https://github.com/KASPACOM/kaspa-covenants/pull/904.
+Contracts: https://github.com/KASPACOM/kaspa-covenants/pull/904.
 
-New token deployments reject a protocol fee recipient other than
+New native token deployments and protocol escrow claim payouts use
 `ce2100e68197c8e695bd781d07e2bd5de7ed77f5a97668884190531bdc632c01`.
-Protocol escrow claims pay that key's P2PK destination, independently of the
-authorized account signer. Creator claims retain their destination. Fee amounts,
-FeeTicket rules and account authorization are unchanged.
+Creator destinations, fee amounts and account authorization are unchanged.
 
-The artifact sync command now includes fee role programs, policy manifest and
-canonical JSON pins, alongside the existing native token and snapshot artifacts.
+Backend, frontend and TX builder creation paths use current artifacts only.
+Existing DEV TN10 inputs support the current and immediately previous release.
+The archived previous programs are exact bytes from contracts revision
+`abe30449edb61435e2cebeb11cee404934fe245c`; unknown artifacts are rejected.
+Existing KCOM campaign fixtures use their original token binding. New fee markets
+can bind the existing DEV FeeTicket root without using an old wrapper or receipt.
+Production creation remains current-only; previous-input selection is DEV-only.
 
-## Release status
+## Verification
 
-This is not a published package or a deployment-ready update.
+- `npm test`: current creation guards, payouts, trading and claim regressions.
+- `npm run test:previous-dev`: existing wraps, unwraps, orders and sweeps, then
+  current markets using previous DEV tickets.
+- `node --test test/escrow-recipient-pskt.mjs`: 1–5 receipt claims for both revisions,
+  preserved opposing entitlements and funding change returned to its owner.
+- KCOM fixture tests retain exact original contract pins.
+- Hosted contracts CI covers consensus execution and mass proof.
 
-- General builder tests, artifact pin verification and signed claim/sweep
-  construction are covered by the normal package suite.
-- Contract consensus execution and mass proof are tracked in contract PR #904.
-- Existing KCOM activation fails with the replacement native token artifact:
-  `Canonical token template does not match activation covenant`.
-- Existing token, wrapper, ticket and receipt inputs still require their
-  original immutable scripts. Retaining those artifacts before rollout requires
-  agreement on the compatibility scope.
-- Funded DEV proof, final review, publication and consumer rollout remain open.
+Run `scripts/sync-reviewed-artifacts.mjs <contracts>` for current programs and
+`scripts/sync-previous-artifacts.mjs <contracts>` for the immutable previous set.
+Both must run before publishing the package. Artifact manifest verification runs
+in CI. Funded DEV proof and deployed consumer verification remain separate gates.
 
-Reproduce the observed regression without broadcasting:
-
-```bash
-npm run build
-SNAPSHOT_TEST_WASM=examples/vendor/kaspa node test/kcom-claim-activation.mjs
-```
-
-Do not bypass its template check or replace the KCOM contract pin to make the
-test pass. It protects the actual on-chain campaign's token binding.
+The candidate is not yet published or deployed.

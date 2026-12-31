@@ -868,8 +868,9 @@ try {
       },
       params: {
         artifactPins: {
-          kcc20ArtifactSha256: "0".repeat(64),
-          bootstrapArtifactSha256: "0".repeat(64),
+          kcc20ArtifactSha256: BUNDLED_TOKEN_PROFILES.profiles.find(p => p.nativeExtensions).artifactSha256,
+          bootstrapArtifactSha256: KCC20_SNAPSHOT_ARTIFACT_PINS.bootstrap.artifactSha256,
+          controllerArtifactSha256: KCC20_SNAPSHOT_ARTIFACT_PINS.controller.artifactSha256,
         },
       },
     },

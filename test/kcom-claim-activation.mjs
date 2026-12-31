@@ -13,7 +13,7 @@ const read = name => JSON.parse(readFileSync(new URL(`../artifacts/${name}`, imp
 const vectors = JSON.parse(readFileSync(new URL("./fixtures/kcom-claim-script-vectors.json", import.meta.url)));
 const graph = read("KCOMClaimGraph.artifact.json");
 const opening = read("KCOMClaimOpen.artifact.json");
-const canonical = read("KCC20.placeholder.json");
+const canonical = read("Previous.KCC20.placeholder.json");
 const vesting = read("KCOMVesting.artifact.json");
 const codec = kcomClaimCodec({ graph, opening });
 const graphId = vectors.graphId, tokenId = vectors.tokenId;
@@ -53,7 +53,7 @@ const rpc = {
 const build = createKcomClaimPsktBuilder({
   wasm: kw, artifacts: {
     "KCOMClaimGraph.artifact.json": graph, "KCOMClaimOpen.artifact.json": opening,
-    "KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
+    "Previous.KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
   }, rpcClientFactory: () => rpc,
 });
 const request = (extra = {}) => ({
@@ -66,7 +66,7 @@ const built = await build(request());
 const engine = createKcc20PsktBuilderEngine({
   wasm: kw, artifacts: {
     "KCOMClaimGraph.artifact.json": graph, "KCOMClaimOpen.artifact.json": opening,
-    "KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
+    "Previous.KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
   }, rpcClientFactory: () => rpc,
 });
 assert.equal((await engine.build(request())).metadata.positionId, first.positionId);
@@ -90,7 +90,7 @@ await assert.rejects(build(request({ token: { ...token.outpoint, index: 9 } })),
 const alteredFeeBuild = createKcomClaimPsktBuilder({
   wasm: kw, artifacts: {
     "KCOMClaimGraph.artifact.json": graph, "KCOMClaimOpen.artifact.json": opening,
-    "KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
+    "Previous.KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
   }, rpcClientFactory: () => rpc,
   transactionWithMinimumCalculatedFeeChange: (_runtime, transaction, changeIndex) => {
     assert.equal(changeIndex, 4);
@@ -102,7 +102,7 @@ await assert.rejects(alteredFeeBuild(request()), /changed a custody output/);
 const redirectedFeeBuild = createKcomClaimPsktBuilder({
   wasm: kw, artifacts: {
     "KCOMClaimGraph.artifact.json": graph, "KCOMClaimOpen.artifact.json": opening,
-    "KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
+    "Previous.KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
   }, rpcClientFactory: () => rpc,
   transactionWithMinimumCalculatedFeeChange: (_runtime, transaction, changeIndex) => {
     assert.equal(changeIndex, 4);
@@ -170,7 +170,7 @@ await assert.rejects(build(sealRequest({ collector: { ...collector.outpoint, ind
 const alteredSealFee = createKcomClaimPsktBuilder({
   wasm: kw, artifacts: {
     "KCOMClaimGraph.artifact.json": graph, "KCOMClaimOpen.artifact.json": opening,
-    "KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
+    "Previous.KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
   }, rpcClientFactory: () => rpc,
   transactionWithMinimumCalculatedFeeChange: (_runtime, transaction, changeIndex) => {
     assert.equal(changeIndex, 1);
@@ -200,7 +200,7 @@ await assert.rejects(build(finishRequest({ collector: { ...unfinished.outpoint, 
 const alteredFinishFee = createKcomClaimPsktBuilder({
   wasm: kw, artifacts: {
     "KCOMClaimGraph.artifact.json": graph, "KCOMClaimOpen.artifact.json": opening,
-    "KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
+    "Previous.KCC20.placeholder.json": canonical, "KCOMVesting.artifact.json": vesting,
   }, rpcClientFactory: () => rpc,
   transactionWithMinimumCalculatedFeeChange: (_runtime, transaction, changeIndex) => {
     assert.equal(changeIndex, 1);

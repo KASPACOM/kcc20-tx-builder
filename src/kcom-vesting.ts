@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { KCOM_CANONICAL_TOKEN_ARTIFACT_KEY } from "./artifact-revisions.js";
 import { withRequiredProtocolIdentifier as withProtocolIdentifier, protocolsForBuilder, outputScriptProofs } from "./protocol-identifier.js";
 import { KCOM_V2_PINS } from "./kcom-configurable-pins.js";
 import { kcomArtifactFiles } from "./kcom-artifact-profile.js";
@@ -143,9 +144,9 @@ export function createKcomVestingPsktBuilder(options) {
       state = p.state;
     codec.validate(state);
     const canonical = normalizeSilverScriptArtifact(
-      await load("KCC20.placeholder.json"),
+      await load(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY),
     );
-    assertKcc20ArtifactScriptHash("KCC20.placeholder.json", canonical);
+    assertKcc20ArtifactScriptHash(KCOM_CANONICAL_TOKEN_ARTIFACT_KEY, canonical);
     const parts = templateParts(canonical);
     if (
       state.token_template_hash !== bytesToHex(parts.hash) ||
