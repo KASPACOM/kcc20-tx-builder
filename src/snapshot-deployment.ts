@@ -1,3 +1,4 @@
+import { isPreviousArtifact, requirePreviousProtocolNetwork } from './artifact-revisions.js';
 import { KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT } from "./protocol.js";
 import { bytesToHex, asciiToBytes32 } from "./encoding.js";
 import { assertKcc20ArtifactScriptHash } from "./artifacts.js";
@@ -48,6 +49,22 @@ export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymen
   assertKcc20ArtifactScriptHash("KCC20.placeholder.json", artifacts.kcc20Artifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotBootstrap.placeholder.json", artifacts.bootstrapArtifact);
   assertKcc20ArtifactScriptHash("KCC20SnapshotController.placeholder.json", artifacts.controllerArtifact);
+  return planSnapshotDeployment(kw, definition, artifacts, KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT);
+}
+
+/** Read-side reconstruction of already accepted DEV programs; never used by genesis builders. */
+export function reconstructSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts, network: string) {
+  const previous = isPreviousArtifact("KCC20.placeholder.json", artifacts.kcc20Artifact);
+  if (!previous) return prepareSnapshotDeployment(kw, definition, artifacts);
+  requirePreviousProtocolNetwork(network);
+  if (!isPreviousArtifact("KCC20SnapshotBootstrap.placeholder.json", artifacts.bootstrapArtifact)
+    || !isPreviousArtifact("KCC20SnapshotController.placeholder.json", artifacts.controllerArtifact)) {
+    throw new Error("Previous snapshot reconstruction requires exact matching artifacts");
+  }
+  return planSnapshotDeployment(kw, definition, artifacts, definition.creator);
+}
+
+function planSnapshotDeployment(kw: any, definition: SnapshotDeploymentDefinition, artifacts: SnapshotArtifacts, protocolRecipient: string) {
   const rawCell = definition.cellSompi === undefined
     ? SNAPSHOT_DEPLOYMENT_CELL_SOMPI.toString() : definition.cellSompi;
   if (typeof rawCell !== "string" || !/^[1-9][0-9]*$/.test(rawCell)) {
@@ -69,7 +86,7 @@ export function prepareSnapshotDeployment(kw: any, definition: SnapshotDeploymen
     creator: definition.creator, ticker: bytesToHex(asciiToBytes32(definition.ticker)),
     name: bytesToHex(asciiToBytes32(definition.ticker)), displayScale: definition.displayScale,
     maxSupply: definition.totalSupply, mintLaneCount: 1, mintPolicy: 0, mintPriceSompi: "0",
-    treasury: definition.creator, protocolFeeRecipient: KCC20_PLATFORM_PROTOCOL_FEE_RECIPIENT, protocolFeeBps: "0",
+    treasury: definition.creator, protocolFeeRecipient: protocolRecipient, protocolFeeBps: "0",
   };
   const metadata = buildSnapshotTokenMetadata({
     ...extension, migrationId: definition.migrationId, totalAllocation: definition.totalSupply,

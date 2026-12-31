@@ -73,3 +73,19 @@ test('previous DEV archive matches its committed raw and canonical artifact pins
     assert.equal(createHash('sha256').update(JSON.stringify(artifacts[pin.key])).digest('hex'), pin.canonicalSha256, pin.key);
   }
 });
+
+test('previous snapshot reconstruction preserves commitments without enabling previous genesis', async () => {
+  const { prepareSnapshotDeployment, reconstructSnapshotDeployment } = await import('../dist/snapshot-deployment.js');
+  const selected = { kcc20Artifact: artifacts['Previous.KCC20.placeholder.json'],
+    controllerArtifact: artifacts['Previous.KCC20SnapshotController.placeholder.json'],
+    bootstrapArtifact: artifacts['Previous.KCC20SnapshotBootstrap.placeholder.json'] };
+  const definition = { migrationId: '11'.repeat(32), manifestCommitment: '22'.repeat(32), context: '33'.repeat(32),
+    creator: owner, ticker: 'OLD', displayScale: '1', totalSupply: '100', claimNotBeforeDaaScore: '1',
+    shards: [{ shardIndex: 0, globalIndexStart: 0, holderCount: 1, depth: 1, allocationTotal: '100', initialRoot: '44'.repeat(32) }] };
+  assert.throws(() => prepareSnapshotDeployment(kw, definition, selected), /artifact.*(hash|mismatch)/i);
+  const result = reconstructSnapshotDeployment(kw, definition, selected, 'testnet-10');
+  assert.equal(result.extension.protocolFeeRecipient, owner);
+  assert.throws(() => reconstructSnapshotDeployment(kw, definition, selected, 'mainnet'), /DEV TN10 only/);
+  assert.throws(() => reconstructSnapshotDeployment(kw, definition, { ...selected,
+    controllerArtifact: artifacts['KCC20SnapshotController.placeholder.json'] }, 'testnet-10'), /exact matching/);
+});

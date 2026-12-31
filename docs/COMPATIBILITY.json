@@ -2,7 +2,7 @@
   "schema": "kcc20-example-compatibility/v1",
   "packageVersion": "0.8.4-protocol.20261231.1",
   "contractsRepository": "https://github.com/KASPACOM/kaspa-covenants",
-  "contractsCommit": "117eabb4e51eaa1bc0f9f234ae50a9fcf2ae9ec3",
+  "contractsCommit": "42cd857dfc43b73236b09a7d6500f5b0de21e41e",
   "compiler": {
     "repository": "https://github.com/kaspanet/silverscript",
     "tag": "v1.0.0",

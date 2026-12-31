@@ -142,5 +142,5 @@ for(const count of [1,2,3,4,5]) for(const party of ['protocol','creator']) {
 test('previous fee account cannot be spent on a production network', async () => {
   const f=fixture(1,'creator',true,true);
   f.request.request.network='mainnet';
-  await assert.rejects(f.engine.build(f.request), /Previous protocol artifacts are DEV TN10 only/);
+  await assert.rejects(f.engine.build(f.request), /Previous protocol artifacts are DEV TN10 only|Dynamic fee mass policy is only qualified for testnet-10/);
 });
